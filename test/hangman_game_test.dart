@@ -1,0 +1,84 @@
+import 'dart:math';
+
+import 'package:family_games/games/hangman/hangman_game.dart';
+import 'package:family_games/games/team.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  HangmanGame gameWith(String word) =>
+      HangmanGame(words: [word], random: Random(1));
+
+  test('a letter without accent finds the letters with one', () {
+    final game = gameWith('Île');
+    game.call('I');
+    expect(game.shown, ['Î', null, null]);
+    game.call('L');
+    game.call('E');
+    expect(game.phase, HangmanPhase.won);
+    expect(game.scoreOf(Team.blue), 1);
+  });
+
+  test('spaces, hyphens and apostrophes show from the start', () {
+    final game = gameWith("Sous-marin d'or");
+    expect(game.shown.where((char) => char != null).join(), "- '");
+  });
+
+  test('the man is hanged after the last error, with no point', () {
+    final game = gameWith('Chat');
+    for (final letter in 'BDEFGIJK'.split('')) {
+      game.call(letter);
+    }
+    expect(game.errors, HangmanGame.maxErrors);
+    expect(game.phase, HangmanPhase.lost);
+    expect(game.scoreOf(Team.blue), 0);
+    expect(game.shown, ['C', 'H', 'A', 'T']);
+  });
+
+  test('a letter called twice counts once', () {
+    final game = gameWith('Chat');
+    game.call('Z');
+    game.call('Z');
+    expect(game.errors, 1);
+  });
+
+  test('saying the word scores, then the other team plays', () {
+    final game = gameWith('Chat');
+    game.sayWord();
+    expect(game.scoreOf(Team.blue), 1);
+    game.nextWord();
+    expect(game.team, Team.red);
+    expect(game.phase, HangmanPhase.playing);
+    expect(game.called, isEmpty);
+  });
+
+  test('a word does not come back before the others', () {
+    final game = HangmanGame(
+      words: ['Chat', 'Chien', 'Lapin'],
+      random: Random(3),
+    );
+    final seen = <String>{game.word};
+    for (var i = 0; i < 2; i++) {
+      game.sayWord();
+      game.nextWord();
+      seen.add(game.word);
+    }
+    expect(seen, hasLength(3));
+  });
+
+  test('no proper noun and no famous character in the hangman', () {
+    expect(hangmanWords, isNot(contains('Tour Eiffel')));
+    expect(hangmanWords, isNot(contains('Harry Potter')));
+  });
+
+  test('every hangman word can be found with the keyboard', () {
+    for (final word in hangmanWords) {
+      for (final char in word.split('')) {
+        expect(
+          baseLetter(char) != null || " -'".contains(char),
+          isTrue,
+          reason: '$char in $word',
+        );
+      }
+    }
+  });
+}

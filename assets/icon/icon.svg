@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <rect width="1024" height="1024" fill="#14161F"/>
+  <g transform="translate(-8,14)">
+    <g fill="#D5C6EC" stroke="#14161F" stroke-width="14" stroke-linejoin="round">
+      <path d="M272,440 Q272,640 215,696 Q215,720 239,720 L401,720 Q425,720 425,696 Q368,640 368,440 Z"/>
+      <ellipse cx="320" cy="452" rx="74" ry="18"/>
+      <circle cx="320" cy="400" r="72"/>
+    </g>
+    <g fill="#F2C4A8" stroke="#14161F" stroke-width="14" stroke-linejoin="round">
+      <path d="M428,395 Q428,630 365,696 Q365,720 389,720 L571,720 Q595,720 595,696 Q532,630 532,395 Z"/>
+      <ellipse cx="480" cy="408" rx="80" ry="20"/>
+      <circle cx="480" cy="350" r="80"/>
+    </g>
+    <g fill="#B8D8C2" stroke="#14161F" stroke-width="14" stroke-linejoin="round">
+      <path d="M590,535 Q590,660 545,696 Q545,720 569,720 L691,720 Q715,720 715,696 Q670,660 670,535 Z"/>
+      <ellipse cx="630" cy="545" rx="62" ry="15"/>
+      <circle cx="630" cy="500" r="60"/>
+    </g>
+    <g fill="#F0D59A" stroke="#14161F" stroke-width="14" stroke-linejoin="round">
+      <path d="M715,590 Q715,670 675,696 Q675,720 699,720 L801,720 Q825,720 825,696 Q785,670 785,590 Z"/>
+      <ellipse cx="750" cy="598" rx="54" ry="13"/>
+      <circle cx="750" cy="560" r="52"/>
+    </g>
+    <g fill="#1C1F2B">
+      <circle cx="296" cy="390" r="10"/><circle cx="344" cy="390" r="10"/>
+      <circle cx="454" cy="340" r="11"/><circle cx="506" cy="340" r="11"/>
+      <circle cx="611" cy="492" r="8"/><circle cx="649" cy="492" r="8"/>
+      <circle cx="733" cy="553" r="7"/><circle cx="767" cy="553" r="7"/>
+      <path d="M294,412 Q320,450 346,412 Q320,426 294,412 Z"/>
+      <path d="M450,364 Q480,406 510,364 Q480,380 450,364 Z"/>
+      <path d="M608,509 Q630,541 652,509 Q630,521 608,509 Z"/>
+      <path d="M731,569 Q750,597 769,569 Q750,580 731,569 Z"/>
+    </g>
+  </g>
+</svg>

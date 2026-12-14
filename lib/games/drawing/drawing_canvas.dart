@@ -1,0 +1,204 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../theme.dart';
+
+class _Stroke {
+  _Stroke(this.color, this.width);
+
+  final Color color;
+  final double width;
+  final List<Offset> points = [];
+}
+
+const _inks = [
+  Color(0xFF14161F),
+  Color(0xFFD64545),
+  Color(0xFF3B6FD6),
+  Color(0xFF2E9E5B),
+  Color(0xFFE8A93B),
+];
+
+/// A white sheet to draw on, with a finger or a stylus.
+class DrawingCanvas extends StatefulWidget {
+  const DrawingCanvas({super.key, required this.scale});
+
+  final double scale;
+
+  @override
+  State<DrawingCanvas> createState() => _DrawingCanvasState();
+}
+
+class _DrawingCanvasState extends State<DrawingCanvas> {
+  final List<_Stroke> _strokes = [];
+  Color _ink = _inks.first;
+  bool _eraser = false;
+
+  void _start(Offset point) {
+    final s = widget.scale;
+    final stroke = _eraser
+        ? _Stroke(Colors.white, 48 * s)
+        : _Stroke(_ink, 8 * s);
+    setState(() => _strokes.add(stroke..points.add(point)));
+  }
+
+  void _extend(Offset point) {
+    if (_strokes.isEmpty) return;
+    setState(() => _strokes.last.points.add(point));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = widget.scale;
+    return Column(
+      children: [
+        Expanded(
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(24 * s),
+            child: Listener(
+              onPointerDown: (event) => _start(event.localPosition),
+              onPointerMove: (event) => _extend(event.localPosition),
+              child: CustomPaint(
+                painter: _StrokesPainter(_strokes),
+                child: const SizedBox.expand(),
+              ),
+            ),
+          ),
+        ),
+        SizedBox(height: 14 * s),
+        Row(
+          children: [
+            for (final ink in _inks)
+              _ToolButton(
+                scale: s,
+                selected: !_eraser && ink == _ink,
+                label: 'Couleur',
+                onTap: () => setState(() {
+                  _ink = ink;
+                  _eraser = false;
+                }),
+                child: Container(
+                  margin: EdgeInsets.all(10 * s),
+                  decoration: BoxDecoration(
+                    color: ink,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white24),
+                  ),
+                ),
+              ),
+            _ToolButton(
+              scale: s,
+              selected: _eraser,
+              label: 'Gomme',
+              onTap: () => setState(() => _eraser = true),
+              child: Icon(
+                Icons.auto_fix_normal_rounded,
+                size: 30 * s,
+                color: AppColors.text,
+              ),
+            ),
+            const Spacer(),
+            _ToolButton(
+              scale: s,
+              selected: false,
+              label: 'Annuler le dernier trait',
+              onTap: () => setState(() {
+                if (_strokes.isNotEmpty) _strokes.removeLast();
+              }),
+              child: Icon(
+                Icons.undo_rounded,
+                size: 30 * s,
+                color: AppColors.text,
+              ),
+            ),
+            _ToolButton(
+              scale: s,
+              selected: false,
+              label: 'Tout effacer',
+              onTap: () => setState(_strokes.clear),
+              child: Icon(
+                Icons.delete_outline_rounded,
+                size: 30 * s,
+                color: AppColors.text,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _ToolButton extends StatelessWidget {
+  const _ToolButton({
+    required this.scale,
+    required this.selected,
+    required this.label,
+    required this.onTap,
+    required this.child,
+  });
+
+  final double scale;
+  final bool selected;
+  final String label;
+  final VoidCallback onTap;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final size = 60 * scale < 44 ? 44.0 : 60 * scale;
+    return Padding(
+      padding: EdgeInsets.only(right: 8 * scale),
+      child: Semantics(
+        button: true,
+        selected: selected,
+        label: label,
+        child: Material(
+          color: selected ? AppColors.border : AppColors.surface,
+          shape: const CircleBorder(),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: SizedBox(width: size, height: size, child: child),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _StrokesPainter extends CustomPainter {
+  _StrokesPainter(this.strokes);
+
+  final List<_Stroke> strokes;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawRect(Offset.zero & size, Paint()..color = Colors.white);
+    for (final stroke in strokes) {
+      final paint = Paint()
+        ..color = stroke.color
+        ..strokeWidth = stroke.width
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round
+        ..style = PaintingStyle.stroke;
+      final points = stroke.points;
+      if (points.length == 1) {
+        canvas.drawCircle(
+          points.first,
+          stroke.width / 2,
+          paint..style = PaintingStyle.fill,
+        );
+        continue;
+      }
+      final path = Path()..moveTo(points.first.dx, points.first.dy);
+      for (final point in points.skip(1)) {
+        path.lineTo(point.dx, point.dy);
+      }
+      canvas.drawPath(path, paint);
+    }
+  }
+
+  // The strokes list changes in place, so always repaint.
+  @override
+  bool shouldRepaint(_StrokesPainter oldDelegate) => true;
+}

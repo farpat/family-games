@@ -1,0 +1,89 @@
+import 'dart:ui' show ImageFilter;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../theme.dart';
+import 'pill_button.dart';
+
+/// Back to the game list. Asks first once a team has scored, so that a
+/// wrong tap does not lose the game.
+class MenuButton extends StatelessWidget {
+  const MenuButton({super.key, required this.scale, required this.hasScore});
+
+  final double scale;
+  final bool hasScore;
+
+  Future<void> _leave(BuildContext context) async {
+    final navigator = Navigator.of(context);
+    if (hasScore && !await _confirm(context)) return;
+    navigator.pop();
+  }
+
+  Future<bool> _confirm(BuildContext context) async {
+    final s = scale;
+    final leave = await showDialog<bool>(
+      context: context,
+      barrierColor: Colors.black.withValues(alpha: 0.45),
+      // The game behind is blurred, so the question stands out.
+      builder: (context) => BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        child: Dialog(
+          backgroundColor: AppColors.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(32 * s),
+            side: BorderSide(color: AppColors.border, width: 2 * s),
+          ),
+          child: Padding(
+            padding: EdgeInsets.all(40 * s),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'Quitter la partie ?',
+                  style: appText(44 * s, weight: 800),
+                ),
+                SizedBox(height: 8 * s),
+                Text(
+                  'Les scores seront perdus.',
+                  style: appText(26 * s, weight: 500, color: AppColors.muted),
+                ),
+                SizedBox(height: 32 * s),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    PillButton(
+                      label: 'Continuer à jouer',
+                      light: true,
+                      fontSize: 26,
+                      scale: s,
+                      onPressed: () => Navigator.of(context).pop(false),
+                    ),
+                    SizedBox(width: 20 * s),
+                    PillButton(
+                      label: 'Quitter',
+                      fontSize: 26,
+                      scale: s,
+                      onPressed: () => Navigator.of(context).pop(true),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    return leave ?? false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return PillButton(
+      label: 'Menu',
+      icon: Icons.arrow_back_rounded,
+      fontSize: 22,
+      scale: scale,
+      onPressed: () => _leave(context),
+    );
+  }
+}
