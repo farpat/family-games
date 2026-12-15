@@ -70,6 +70,11 @@ class _ForeheadWaitState extends State<ForeheadWait> {
                         'Pose le téléphone sur ton front',
                         style: appText(60 * s, weight: 800),
                       ),
+                      SizedBox(height: 8 * s),
+                      Text(
+                        'Si le jeu est sur la télé, tourne-lui le dos',
+                        style: appText(32 * s, weight: 600),
+                      ),
                       Text(
                         '$_left',
                         style: appText(220 * s, weight: 800, height: 1.2),

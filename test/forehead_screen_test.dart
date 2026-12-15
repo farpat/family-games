@@ -17,12 +17,14 @@ void main() {
       tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      final tvCalls = <String>[];
+      final hidingCalls = <String>[];
       for (final channel in ['secure', 'tv']) {
         tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
           MethodChannel('family_games/$channel'),
           (call) async {
-            if (channel == 'tv') tvCalls.add(call.method);
+            if (call.method case 'show' || 'enable') {
+              hidingCalls.add(call.method);
+            }
             return null;
           },
         );
@@ -39,8 +41,8 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       await tester.pump(const Duration(seconds: 1));
       expect(find.text('Répondez par oui ou par non'), findsOneWidget);
-      // The player may look at the TV: it is covered for the whole turn.
-      expect(tvCalls.toSet(), {'show'});
+      // The team reads the word on the TV: nothing hides the phone.
+      expect(hidingCalls, isEmpty);
 
       if (button != null) {
         await tester.tap(find.text(button));

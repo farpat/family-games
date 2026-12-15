@@ -44,6 +44,7 @@ class TurnGameScreen extends StatefulWidget {
     this.clockInBand = false,
     this.chainWords = false,
     this.showWord = false,
+    this.hiddenFromTv = true,
     this.readyLabel = 'Voir mon mot',
     this.secretPage,
     this.playingPage,
@@ -63,6 +64,9 @@ class TurnGameScreen extends StatefulWidget {
   /// The player reads the word all along the turn (Tabou): the phone stays
   /// hidden from the TV, which gets the clock when it is a second screen.
   final bool showWord;
+
+  /// False when the TV may show the word, like the phone.
+  final bool hiddenFromTv;
 
   /// Keeps the clock in the side band, when the play area needs all its
   /// room (a drawing). Otherwise the clock sits big above the play area.
@@ -141,10 +145,11 @@ class _TurnGameScreenState extends State<TurnGameScreen>
     playing: _game.phase == TurnPhase.playing,
   );
 
-  /// True while the word is on the phone.
+  /// True while the phone has a word that the TV must not show.
   bool get _wordShown =>
-      _game.phase == TurnPhase.secret ||
-      (_game.phase == TurnPhase.playing && widget.showWord);
+      widget.hiddenFromTv &&
+      (_game.phase == TurnPhase.secret ||
+          (_game.phase == TurnPhase.playing && widget.showWord));
 
   /// The TV board follows the turn while the word is on the phone.
   void _sendToTv() {
@@ -153,7 +158,7 @@ class _TurnGameScreenState extends State<TurnGameScreen>
 
   /// The TV is covered first, then the word is drawn.
   Future<void> _reveal() async {
-    await SecretScreen.cover(_board);
+    if (widget.hiddenFromTv) await SecretScreen.cover(_board);
     if (mounted) {
       _game.reveal();
     } else {

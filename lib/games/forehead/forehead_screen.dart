@@ -23,8 +23,8 @@ class ForeheadScreen extends StatelessWidget {
       info: foreheadInfo,
       bank: foreheadWords,
       turnSeconds: turnSeconds,
-      // The player who guesses may look at the TV.
-      showWord: true,
+      // The player turns their back to the TV, and the team reads it there.
+      hiddenFromTv: false,
       themeForTeam: false,
       readyLabel: 'C\'est parti',
       secretPage: (context, game, scale) =>
