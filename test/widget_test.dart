@@ -5,7 +5,29 @@ import 'package:family_games/menu_screen.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+/// The last cards of the menu are a swipe away.
+Future<void> openGame(WidgetTester tester, String title) async {
+  await tester.ensureVisible(find.text(title));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(title));
+  await tester.pumpAndSettle();
+}
+
 void main() {
+  testWidgets('the menu leaves the app', (tester) async {
+    final calls = <String>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        calls.add(call.method);
+        return null;
+      },
+    );
+    await tester.pumpWidget(const FamilyGamesApp());
+    await tester.tap(find.text('Quitter'));
+    expect(calls, contains('SystemNavigator.pop'));
+  });
+
   for (final size in [const Size(1280, 800), const Size(844, 390)]) {
     testWidgets('menu opens the game at $size', (tester) async {
       tester.view.physicalSize = size;
@@ -13,8 +35,7 @@ void main() {
       addTearDown(tester.view.reset);
 
       await tester.pumpWidget(const FamilyGamesApp());
-      await tester.tap(find.text('Deux lettres'));
-      await tester.pumpAndSettle();
+      await openGame(tester, 'Deux lettres');
       // No setting for Deux lettres: only the start button.
       expect(find.text('Temps par tour'), findsNothing);
       await tester.tap(find.text('Démarrer'));
@@ -42,8 +63,7 @@ void main() {
       addTearDown(tester.view.reset);
 
       await tester.pumpWidget(const FamilyGamesApp());
-      await tester.tap(find.text('Pendu'));
-      await tester.pumpAndSettle();
+      await openGame(tester, 'Pendu');
       await tester.tap(find.text('Démarrer'));
       await tester.pumpAndSettle();
       expect(find.text('Équipe bleue'), findsOneWidget);
@@ -68,8 +88,7 @@ void main() {
       addTearDown(tester.view.reset);
 
       await tester.pumpWidget(const FamilyGamesApp());
-      await tester.tap(find.text("Jeu de l'oie"));
-      await tester.pumpAndSettle();
+      await openGame(tester, "Jeu de l'oie");
       await tester.tap(find.text('Démarrer le jeu'));
       await tester.pumpAndSettle();
 
@@ -109,8 +128,7 @@ void main() {
         addTearDown(tester.view.reset);
 
         await tester.pumpWidget(const FamilyGamesApp());
-        await tester.tap(find.text(title));
-        await tester.pumpAndSettle();
+        await openGame(tester, title);
         await tester.tap(find.text('30 s'));
         await tester.pump();
         await tester.tap(find.text('Démarrer le jeu'));
