@@ -81,7 +81,7 @@ class _DrawingCanvasState extends State<DrawingCanvas> {
                   decoration: BoxDecoration(
                     color: ink,
                     shape: BoxShape.circle,
-                    border: Border.all(color: Colors.white24),
+                    border: Border.all(color: AppColors.muted, width: 2),
                   ),
                 ),
               ),
@@ -153,8 +153,13 @@ class _ToolButton extends StatelessWidget {
         selected: selected,
         label: label,
         child: Material(
-          color: selected ? AppColors.border : AppColors.surface,
-          shape: const CircleBorder(),
+          color: AppColors.wood,
+          shape: CircleBorder(
+            side: BorderSide(
+              color: selected ? AppColors.text : AppColors.woodEdge,
+              width: selected ? 4 : 1.5,
+            ),
+          ),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: onTap,

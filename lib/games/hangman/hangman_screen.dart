@@ -2,8 +2,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../sounds.dart';
 import '../../theme.dart';
+import '../../widgets/game_card.dart';
 import '../../widgets/menu_button.dart';
-import '../../widgets/pill_button.dart';
+import '../../widgets/paper_card.dart';
+import '../../widgets/block.dart';
+import '../../words/word_kind.dart';
+import '../../words/word_stock.dart';
+import '../game_info.dart';
 import '../team.dart';
 import 'hangman_game.dart';
 
@@ -19,7 +24,11 @@ class HangmanScreen extends StatefulWidget {
 }
 
 class _HangmanScreenState extends State<HangmanScreen> {
-  late final HangmanGame _game = widget.game ?? HangmanGame();
+  late final HangmanGame _game =
+      widget.game ??
+      HangmanGame(
+        freshWord: () => WordStock.shared.take(WordKind.hangman)?.word,
+      );
   late int _shownCalls = _game.called.length;
   late HangmanPhase _shownPhase = _game.phase;
 
@@ -45,7 +54,7 @@ class _HangmanScreenState extends State<HangmanScreen> {
       }
     } else if (newCall) {
       final last = _game.called.last;
-      (_game.isInWord(last) ? Sound.tick : Sound.buzz).play();
+      (_game.isInWord(last) ? Sound.tile : Sound.wrong).play();
     }
   }
 
@@ -89,13 +98,19 @@ class _HangmanScreenState extends State<HangmanScreen> {
                     Expanded(
                       child: Padding(
                         padding: EdgeInsets.symmetric(vertical: 16 * s),
-                        child: CustomPaint(
-                          painter: _Gallows(
-                            strokes: game.errors,
-                            hanged: game.phase == HangmanPhase.lost,
-                            width: 8 * s,
+                        // The man is drawn on a sheet of paper.
+                        child: PaperCard(
+                          scale: s,
+                          radius: 18,
+                          padding: EdgeInsets.all(18 * s),
+                          child: CustomPaint(
+                            painter: _Gallows(
+                              strokes: game.errors,
+                              hanged: game.phase == HangmanPhase.lost,
+                              width: 8 * s,
+                            ),
+                            child: const SizedBox.expand(),
                           ),
-                          child: const SizedBox.expand(),
                         ),
                       ),
                     ),
@@ -110,34 +125,36 @@ class _HangmanScreenState extends State<HangmanScreen> {
                 ),
               ),
               Expanded(
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    32 * s,
-                    insets.top + 24 * s,
-                    edge + 32 * s,
-                    insets.bottom + 24 * s,
-                  ),
-                  child: Column(
-                    children: [
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: _Scores(game: game, scale: s),
-                      ),
-                      Expanded(
-                        child: Center(
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: _Word(game: game, scale: s),
+                child: GameTable(
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      32 * s,
+                      insets.top + 24 * s,
+                      edge + 32 * s,
+                      insets.bottom + 24 * s,
+                    ),
+                    child: Column(
+                      children: [
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: _Scores(game: game, scale: s),
+                        ),
+                        Expanded(
+                          child: Center(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: _Word(game: game, scale: s),
+                            ),
                           ),
                         ),
-                      ),
-                      SizedBox(
-                        height: 280 * s,
-                        child: game.phase == HangmanPhase.playing
-                            ? _Keyboard(game: game, scale: s)
-                            : _End(game: game, scale: s),
-                      ),
-                    ],
+                        SizedBox(
+                          height: 280 * s,
+                          child: game.phase == HangmanPhase.playing
+                              ? _Keyboard(game: game, scale: s)
+                              : _End(game: game, scale: s),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -167,31 +184,30 @@ class _Scores extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = scale;
-    return Text.rich(
-      TextSpan(
-        children: [
-          for (final team in Team.values) ...[
-            if (team != Team.values.first)
-              TextSpan(
-                text: '   ',
-                style: appText(28 * s, color: AppColors.faint),
-              ),
-            TextSpan(
-              text: '${team.name.split(' ').last} ',
-              style: appText(26 * s, weight: 600, color: team.buzzer),
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final team in Team.values)
+          Container(
+            margin: EdgeInsets.only(left: 14 * s),
+            padding: EdgeInsets.symmetric(horizontal: 20 * s, vertical: 4 * s),
+            decoration: BoxDecoration(
+              color: team.band,
+              borderRadius: BorderRadius.circular(14 * s),
+              border: Border.all(color: AppColors.paper, width: 2 * s),
             ),
-            TextSpan(
-              text: '${game.scoreOf(team)}',
-              style: appText(32 * s, weight: 800, color: team.buzzer),
+            child: Text(
+              '${team.shortName} ${game.scoreOf(team)}',
+              style: appText(28 * s, weight: 800),
             ),
-          ],
-        ],
-      ),
+          ),
+      ],
     );
   }
 }
 
-/// The word: found letters, a line under each letter still to find.
+/// The word: a letter tile for each found letter, an empty place for each
+/// letter still to find.
 class _Word extends StatelessWidget {
   const _Word({required this.game, required this.scale});
 
@@ -201,45 +217,62 @@ class _Word extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = scale;
-    final missed = game.phase == HangmanPhase.lost;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         for (final (index, char) in game.shown.indexed)
           if (char == ' ')
-            SizedBox(width: 40 * s)
+            SizedBox(width: 36 * s)
           else
-            Container(
-              width: 62 * s,
-              margin: EdgeInsets.symmetric(horizontal: 5 * s),
-              padding: EdgeInsets.only(bottom: 4 * s),
-              decoration: baseLetter(game.word[index]) == null
-                  ? null
-                  : BoxDecoration(
-                      border: Border(
-                        bottom: BorderSide(
-                          color: AppColors.muted,
-                          width: 5 * s,
-                        ),
-                      ),
-                    ),
-              alignment: Alignment.center,
-              child: Text(
-                char ?? ' ',
-                style: appText(
-                  72 * s,
-                  weight: 800,
-                  height: 1.1,
-                  // Letters the team did not find, shown at the end.
-                  color:
-                      missed &&
-                          !game.called.contains(baseLetter(game.word[index]))
-                      ? const Color(0xFFE89A9F)
-                      : AppColors.text,
-                ),
-              ),
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 4 * s),
+              child: _tile(game.word[index], char, s),
             ),
       ],
+    );
+  }
+
+  Widget _tile(String letter, String? shown, double s) {
+    final base = baseLetter(letter);
+    // A hyphen or an apostrophe is no tile.
+    if (base == null) return Text(letter, style: appText(72 * s, weight: 800));
+    if (shown == null) {
+      return Padding(
+        padding: EdgeInsets.only(bottom: 8 * s),
+        child: Container(
+          width: 72 * s,
+          height: 88 * s,
+          decoration: BoxDecoration(
+            color: Colors.black.withValues(alpha: 0.28),
+            borderRadius: BorderRadius.circular(14 * s),
+            border: Border.all(color: AppColors.muted, width: 2.5 * s),
+          ),
+        ),
+      );
+    }
+    // Letters the team did not find, shown at the end.
+    final missed =
+        game.phase == HangmanPhase.lost && !game.called.contains(base);
+    return Block(
+      scale: s,
+      thickness: 8,
+      radius: 14,
+      color: missed ? const Color(0xFFF2B3B6) : AppColors.paper,
+      child: SizedBox(
+        width: 72 * s,
+        height: 88 * s,
+        child: Center(
+          child: Text(
+            shown,
+            style: appText(
+              62 * s,
+              weight: 800,
+              height: 1.1,
+              color: AppColors.ink,
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -260,7 +293,7 @@ class _Keyboard extends StatelessWidget {
       builder: (context, box) {
         final gap = 8 * s;
         final key = (box.maxWidth - 9 * gap) / 10;
-        final height = ((box.maxHeight - 3 * gap - 64 * s) / 3).clamp(0.0, key);
+        final height = ((box.maxHeight - 3 * gap) / 3).clamp(0.0, key);
         return Column(
           children: [
             for (final row in _rows) ...[
@@ -280,7 +313,13 @@ class _Keyboard extends StatelessWidget {
                     SizedBox(
                       height: height,
                       width: key * 3,
-                      child: _SayWord(game: game, scale: s),
+                      child: BlockButton(
+                        label: 'Mot dit, +1',
+                        color: hangmanInfo.color,
+                        verticalPadding: 4,
+                        scale: s,
+                        onPressed: game.sayWord,
+                      ),
                     ),
                   ],
                 ],
@@ -306,63 +345,43 @@ class _Key extends StatelessWidget {
     final s = scale;
     final called = game.called.contains(letter);
     final right = called && game.isInWord(letter);
-    final (background, foreground) = switch ((called, right)) {
-      (false, _) => (AppColors.text, AppColors.ink),
-      (true, true) => (const Color(0xFF5E8F6E), AppColors.text),
-      (true, false) => (AppColors.surface, AppColors.faint),
-    };
     return Semantics(
       button: true,
+      enabled: !called,
       label: letter,
       excludeSemantics: true,
-      child: Material(
-        color: background,
-        borderRadius: BorderRadius.circular(14 * s),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: called ? null : () => game.call(letter),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: called ? null : () => game.call(letter),
+        // A called letter is pushed down for good.
+        child: Block(
+          scale: s,
+          thickness: 7,
+          radius: 14,
+          pressed: called ? 1 : 0,
+          color: switch ((called, right)) {
+            (false, _) => AppColors.paper,
+            (true, true) => const Color(0xFFB8D8C2),
+            (true, false) => AppColors.feltShade,
+          },
+          edgeColor: called ? Colors.transparent : AppColors.tileEdge,
           child: Center(
             child: FittedBox(
               fit: BoxFit.scaleDown,
               child: Text(
                 letter,
-                style: appText(34 * s, weight: 800, color: foreground).copyWith(
-                  decoration: called && !right
-                      ? TextDecoration.lineThrough
-                      : null,
-                  decorationColor: foreground,
-                ),
+                style:
+                    appText(
+                      36 * s,
+                      weight: 800,
+                      color: called && !right ? AppColors.faint : AppColors.ink,
+                    ).copyWith(
+                      decoration: called && !right
+                          ? TextDecoration.lineThrough
+                          : null,
+                      decorationColor: AppColors.faint,
+                    ),
               ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// The team said the whole word out loud.
-class _SayWord extends StatelessWidget {
-  const _SayWord({required this.game, required this.scale});
-
-  final HangmanGame game;
-  final double scale;
-
-  @override
-  Widget build(BuildContext context) {
-    final s = scale;
-    return Material(
-      color: AppColors.surface,
-      borderRadius: BorderRadius.circular(14 * s),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: game.sayWord,
-        child: Center(
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 8 * s),
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text('Mot dit, +1', style: appText(26 * s, weight: 700)),
             ),
           ),
         ),
@@ -394,10 +413,10 @@ class _End extends StatelessWidget {
               style: appText(56 * s, weight: 800),
             ),
             SizedBox(height: 28 * s),
-            PillButton(
+            BlockButton(
               label: 'Au tour de l\'${next.name.toLowerCase()}',
               icon: Icons.arrow_forward_rounded,
-              light: true,
+              color: AppColors.paper,
               fontSize: 30,
               scale: s,
               onPressed: game.nextWord,
@@ -423,7 +442,7 @@ class _Gallows extends CustomPainter {
     final origin = Offset((size.width - side) / 2, (size.height - side) / 2);
     Offset at(double x, double y) => origin + Offset(x * side, y * side);
     final paint = Paint()
-      ..color = hanged ? const Color(0xFFE89A9F) : AppColors.text
+      ..color = hanged ? AppColors.alert : AppColors.ink
       ..strokeWidth = width
       ..strokeCap = StrokeCap.round
       ..style = PaintingStyle.stroke;

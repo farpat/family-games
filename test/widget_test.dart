@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:family_games/main.dart';
+import 'package:family_games/menu_screen.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -28,7 +31,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text("L'équipe bleue a buzzé"), findsNothing);
 
-      await tester.tap(find.text('Passer, nouveau tirage'));
+      await tester.tap(find.text('Nouveau tirage'));
       await tester.pumpAndSettle();
       expect(find.text('Manche 2'), findsOneWidget);
     });
@@ -45,7 +48,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Équipe bleue'), findsOneWidget);
       // The theme would make the word too easy.
-      expect(find.textContaining('THÈME'), findsNothing);
+      expect(find.textContaining('Thème'), findsNothing);
 
       await tester.tap(find.bySemanticsLabel('Z'));
       await tester.pump();
@@ -75,10 +78,6 @@ void main() {
         expect(find.text(title), findsOneWidget);
         expect(find.text('Équipe bleue'), findsWidgets);
 
-        await tester.tap(find.text('Voir mon mot'));
-        await tester.pumpAndSettle();
-        expect(find.text('Changer de mot'), findsOneWidget);
-
         final secureCalls = <String>[];
         tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
           const MethodChannel('family_games/secure'),
@@ -88,11 +87,31 @@ void main() {
           },
         );
 
+        // The word waits until the TV is covered.
+        final covered = Completer<void>();
+        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          const MethodChannel('family_games/tv'),
+          (call) => covered.future,
+        );
+        await tester.tap(find.text('Voir mon mot'));
+        await tester.pump(const Duration(seconds: 1));
+        expect(find.text('Changer de mot'), findsNothing);
+        covered.complete();
+        // The answer of the TV arrives, then the word is drawn.
+        await tester.pump();
+        await tester.pumpAndSettle();
+        expect(find.text('Changer de mot'), findsOneWidget);
+
+        secureCalls.clear();
         final tvCalls = <String>[];
+        final tvThemes = <String>{};
         tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
           const MethodChannel('family_games/tv'),
           (call) async {
             tvCalls.add(call.method);
+            if (call.arguments case {'theme': final String theme}) {
+              tvThemes.add(theme);
+            }
             return null;
           },
         );
@@ -107,14 +126,19 @@ void main() {
         if (title != 'Dessin à deviner') {
           // The word stays on the phone, hidden from the TV, which gets
           // the clock. The drawing must show on the TV: the word is held.
-          expect(find.textContaining('THÈME :'), findsOneWidget);
+          expect(find.textContaining('Thème :'), findsOneWidget);
           expect(find.text('Maintenir : mon mot'), findsNothing);
           expect(secureCalls, ['enable']);
           expect(tvCalls, everyElement('show'));
           expect(tvCalls, isNotEmpty);
+          // The theme would help the team too much in Tabou.
+          expect(tvThemes.single.isEmpty, title == 'Tabou');
         } else {
-          expect(tvCalls, isEmpty);
+          // The TV shows the drawing.
+          expect(secureCalls, ['disable']);
+          expect(tvCalls, ['hide']);
           secureCalls.clear();
+          tvCalls.clear();
           final peek = await tester.startGesture(
             tester.getCenter(find.text('Maintenir : mon mot')),
           );
@@ -124,6 +148,7 @@ void main() {
           await tester.pump(const Duration(milliseconds: 100));
           expect(find.text('Maintenir : mon mot'), findsOneWidget);
           expect(secureCalls, ['enable', 'disable']);
+          expect(tvCalls, ['show', 'hide']);
         }
         await tester.tap(find.text('Trouvé, +1'));
         if (title == 'Tabou') {
@@ -159,7 +184,7 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.text('Quitter'));
         await tester.pumpAndSettle();
-        expect(find.text('Jeux en famille'), findsOneWidget);
+        expect(find.byType(MenuScreen), findsOneWidget);
       });
     }
   }

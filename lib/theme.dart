@@ -3,15 +3,30 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 
 abstract final class AppColors {
-  static const background = Color(0xFF14161F);
-  static const surface = Color(0xFF1F2231);
-  static const border = Color(0xFF3A3E52);
+  /// The text on the cloth, and the paper of the cards and the tiles.
   static const text = Color(0xFFF5F3EE);
-  static const muted = Color(0xFFB9BCCB);
-  static const faint = Color(0xFF8F93A8);
+  static const paper = text;
+  static const muted = Color(0xFFDEDFD6);
+  static const faint = Color(0xFFB5BDB4);
+
+  /// The text on the paper.
   static const ink = Color(0xFF14161F);
+  static const inkMuted = Color(0xFF55586A);
+
+  /// On the paper: the last seconds, the forbidden words, the hanged man.
+  static const alert = Color(0xFFA3262E);
+
+  /// The second choice buttons.
+  static const wood = Color(0xFF633C22);
+  static const woodEdge = Color(0xFFD0A67A);
+
+  /// The side of a letter tile.
+  static const tileEdge = Color(0xFFB5AFA3);
+
+  /// The cloth of the card table, under every screen.
+  static const felt = Color(0xFF24564A);
+  static const feltShade = Color(0xFF16342C);
   static const peach = Color(0xFFF2C4A8);
-  static const onPeach = Color(0xFF2B1A14);
 }
 
 /// Text in the app font. The font is variable, so the weight goes

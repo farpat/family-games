@@ -3,14 +3,20 @@ package io.github.farpat.family_games
 import android.app.Presentation
 import android.content.Context
 import android.hardware.display.DisplayManager
+import android.graphics.Color
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.Display
+import android.view.View
+import android.view.ViewGroup
 import android.view.WindowManager
 import io.flutter.FlutterInjector
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.android.FlutterView
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.engine.dart.DartExecutor
+import io.flutter.embedding.engine.renderer.FlutterUiDisplayListener
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
@@ -18,6 +24,29 @@ class MainActivity : FlutterActivity() {
     private var tvChannel: MethodChannel? = null
     private var presentation: TvPresentation? = null
     private var lastTvState: Any? = null
+    private val handler = Handler(Looper.getMainLooper())
+
+    /// True while a secret word can be on the phone.
+    private var secret = false
+    private val clearSecure = Runnable {
+        window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+    }
+    private val dismissTv = Runnable { hideTv() }
+
+    /// Hides the phone while a TV that has just been plugged in gets its board.
+    private var curtain: View? = null
+
+    private val displayListener = object : DisplayManager.DisplayListener {
+        override fun onDisplayAdded(displayId: Int) = coverNewTv()
+        override fun onDisplayRemoved(displayId: Int) = Unit
+        override fun onDisplayChanged(displayId: Int) = Unit
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        getSystemService(DisplayManager::class.java)
+            .registerDisplayListener(displayListener, handler)
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -25,45 +54,115 @@ class MainActivity : FlutterActivity() {
         // while the app is open.
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         // A secret word must not show on the TV: a secure window is black
-        // in screen mirroring and in screenshots.
+        // in screen mirroring and in screenshots. A cable TV can still show a
+        // secure window, so the TV also gets its own board, below.
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "family_games/secure")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
-                    "enable" -> window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-                    "disable" -> window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
-                    else -> return@setMethodCallHandler result.notImplemented()
+                    "enable" -> {
+                        secret = true
+                        handler.removeCallbacks(clearSecure)
+                        handler.removeCallbacks(dismissTv)
+                        window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                        // Answers once the flag is on screen: the word is
+                        // drawn after that.
+                        handler.postDelayed({ result.success(null) }, APPLY_MS)
+                    }
+                    "disable" -> {
+                        secret = false
+                        // The last frame with the word leaves the screen first.
+                        handler.removeCallbacks(clearSecure)
+                        handler.postDelayed(clearSecure, LEAVE_MS)
+                        result.success(null)
+                    }
+                    else -> result.notImplemented()
                 }
-                result.success(null)
             }
         // When the phone casts as a second screen, the TV gets its own board.
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "family_games/tv")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
-                    "show" -> showTv(call.arguments)
-                    "hide" -> hideTv()
-                    else -> return@setMethodCallHandler result.notImplemented()
+                    "show" -> {
+                        handler.removeCallbacks(dismissTv)
+                        showTv(call.arguments) { result.success(null) }
+                    }
+                    "hide" -> {
+                        handler.removeCallbacks(dismissTv)
+                        handler.postDelayed(dismissTv, LEAVE_MS)
+                        result.success(null)
+                    }
+                    else -> result.notImplemented()
                 }
-                result.success(null)
             }
     }
 
-    private fun showTv(state: Any?) {
+    private fun tvDisplay(): Display? = getSystemService(DisplayManager::class.java)
+        .getDisplays(DisplayManager.DISPLAY_CATEGORY_PRESENTATION)
+        .firstOrNull()
+
+    /// Calls [onCovered] once the TV shows its board, or when there is no TV.
+    private fun showTv(state: Any?, onCovered: () -> Unit) {
         lastTvState = state
-        val display = getSystemService(DisplayManager::class.java)
-            .getDisplays(DisplayManager.DISPLAY_CATEGORY_PRESENTATION)
-            .firstOrNull()
+        val display = tvDisplay()
         if (display == null) {
             hideTv()
-            return
+            return onCovered()
         }
-        if (presentation?.display?.displayId != display.displayId) {
-            hideTv()
-            presentation = TvPresentation(this, display, tvEngine()).also {
-                it.setOnDismissListener { presentation = null }
-                it.show()
+        if (presentation?.display?.displayId == display.displayId) {
+            tvChannel?.invokeMethod("state", state)
+            return onCovered()
+        }
+        hideTv()
+        var answered = false
+        val answer = Runnable {
+            if (!answered) {
+                answered = true
+                onCovered()
             }
         }
-        tvChannel?.invokeMethod("state", state)
+        val board = TvPresentation(this, display, tvEngine()) {
+            handler.postDelayed(answer, APPLY_MS)
+        }
+        board.setOnDismissListener { if (presentation === board) presentation = null }
+        try {
+            board.show()
+            presentation = board
+            tvChannel?.invokeMethod("state", state)
+            // The game never waits for a TV that does not answer.
+            handler.postDelayed(answer, TV_TIMEOUT_MS)
+        } catch (_: WindowManager.InvalidDisplayException) {
+            // Unplugged in the meantime.
+            answer.run()
+        }
+    }
+
+    /// A TV comes while a word is on the phone: the phone goes black until
+    /// the TV has its board.
+    private fun coverNewTv() {
+        val state = lastTvState
+        if (!secret || state == null || tvDisplay() == null || presentation != null) return
+        if (curtain == null) {
+            curtain = View(this).also {
+                it.setBackgroundColor(Color.BLACK)
+                addContentView(
+                    it,
+                    ViewGroup.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                    ),
+                )
+            }
+        }
+        showTv(state) {
+            curtain?.let { (it.parent as? ViewGroup)?.removeView(it) }
+            curtain = null
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        // The board left the TV in onStop, but the word may still be here.
+        coverNewTv()
     }
 
     private fun hideTv() {
@@ -95,10 +194,21 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun onDestroy() {
+        getSystemService(DisplayManager::class.java).unregisterDisplayListener(displayListener)
+        handler.removeCallbacksAndMessages(null)
         hideTv()
         tvEngine?.destroy()
         tvEngine = null
         super.onDestroy()
+    }
+
+    private companion object {
+        /// Time for a window change to reach the screen.
+        const val APPLY_MS = 80L
+
+        /// Time for the last frame with the word to leave the screen.
+        const val LEAVE_MS = 150L
+        const val TV_TIMEOUT_MS = 2000L
     }
 }
 
@@ -107,6 +217,7 @@ private class TvPresentation(
     context: Context,
     display: Display,
     private val engine: FlutterEngine,
+    private val onFirstFrame: () -> Unit,
 ) : Presentation(context, display) {
     private var view: FlutterView? = null
 
@@ -114,6 +225,10 @@ private class TvPresentation(
         super.onCreate(savedInstanceState)
         window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         val flutterView = FlutterView(context)
+        flutterView.addOnFirstFrameRenderedListener(object : FlutterUiDisplayListener {
+            override fun onFlutterUiDisplayed() = onFirstFrame()
+            override fun onFlutterUiNoLongerDisplayed() = Unit
+        })
         setContentView(flutterView)
         flutterView.attachToFlutterEngine(engine)
         engine.lifecycleChannel.appIsResumed()

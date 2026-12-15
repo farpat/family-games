@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
+import '../../words/secret_word.dart';
 import '../team.dart';
 import 'word_banks.dart';
 
@@ -25,6 +26,7 @@ class TurnGame extends ChangeNotifier {
     required this.bank,
     this.turnSeconds = 60,
     this.chainWords = false,
+    this.freshWord,
     Random? random,
   }) : _random = random ?? Random();
 
@@ -36,6 +38,9 @@ class TurnGame extends ChangeNotifier {
   int foundThisTurn = 0;
 
   final WordBank bank;
+
+  /// A new word of the AI. The bank is used when there is none.
+  final SecretWord? Function()? freshWord;
   final Random _random;
   final Map<Team, int> _scores = {for (final team in Team.values) team: 0};
   final Set<String> _usedWords = {};
@@ -47,6 +52,9 @@ class TurnGame extends ChangeNotifier {
   int turnsPlayed = 0;
   String theme = '';
   String word = '';
+
+  /// Forbidden words that come with a word of the AI.
+  List<String> forbidden = const [];
 
   /// True when the last word was found before the end of the time.
   bool found = false;
@@ -130,9 +138,22 @@ class TurnGame extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// A random word not played yet in this game. Once every word was played,
+  /// A word of the AI, or a random word of the bank not played yet in this
+  /// game. Once every word was played,
   /// they all come back.
   void _drawWord() {
+    var fresh = freshWord?.call();
+    while (fresh != null && _usedWords.contains(fresh.word)) {
+      fresh = freshWord?.call();
+    }
+    if (fresh != null) {
+      theme = fresh.theme;
+      word = fresh.word;
+      forbidden = fresh.forbidden;
+      _usedWords.add(fresh.word);
+      return;
+    }
+    forbidden = const [];
     final all = [
       for (final entry in bank.entries)
         for (final word in entry.value) (entry.key, word),

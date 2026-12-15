@@ -3,7 +3,7 @@ import 'dart:ui' show ImageFilter;
 import 'package:material_ui/material_ui.dart';
 
 import '../theme.dart';
-import 'pill_button.dart';
+import 'block.dart';
 
 /// Back to the game list. Asks first once a team has scored, so that a
 /// wrong tap does not lose the game.
@@ -28,10 +28,9 @@ class MenuButton extends StatelessWidget {
       builder: (context) => BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
         child: Dialog(
-          backgroundColor: AppColors.surface,
+          backgroundColor: AppColors.paper,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(32 * s),
-            side: BorderSide(color: AppColors.border, width: 2 * s),
           ),
           child: Padding(
             padding: EdgeInsets.all(40 * s),
@@ -40,26 +39,30 @@ class MenuButton extends StatelessWidget {
               children: [
                 Text(
                   'Quitter la partie ?',
-                  style: appText(44 * s, weight: 800),
+                  style: appText(44 * s, weight: 800, color: AppColors.ink),
                 ),
                 SizedBox(height: 8 * s),
                 Text(
                   'Les scores seront perdus.',
-                  style: appText(26 * s, weight: 500, color: AppColors.muted),
+                  style: appText(
+                    26 * s,
+                    weight: 500,
+                    color: AppColors.inkMuted,
+                  ),
                 ),
                 SizedBox(height: 32 * s),
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    PillButton(
+                    BlockButton(
                       label: 'Continuer à jouer',
-                      light: true,
+                      color: AppColors.peach,
                       fontSize: 26,
                       scale: s,
                       onPressed: () => Navigator.of(context).pop(false),
                     ),
                     SizedBox(width: 20 * s),
-                    PillButton(
+                    BlockButton(
                       label: 'Quitter',
                       fontSize: 26,
                       scale: s,
@@ -78,7 +81,7 @@ class MenuButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return PillButton(
+    return BlockButton(
       label: 'Menu',
       icon: Icons.arrow_back_rounded,
       fontSize: 22,

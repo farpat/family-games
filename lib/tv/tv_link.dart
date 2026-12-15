@@ -4,6 +4,8 @@ import 'package:flutter/services.dart';
 typedef TvState = ({
   String team,
   int teamColor,
+
+  /// Empty when the team must not know it.
   String theme,
   int secondsLeft,
   int seconds,
@@ -36,6 +38,8 @@ abstract final class TvLink {
   static Future<void> _call(String method, [Object? arguments]) async {
     try {
       await _channel.invokeMethod<void>(method, arguments);
+    } on PlatformException {
+      // No board: the TV stays black, and the game goes on.
     } on MissingPluginException {
       // Tests and platforms without the channel.
     }

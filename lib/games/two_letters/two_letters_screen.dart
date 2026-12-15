@@ -1,14 +1,19 @@
 import 'dart:math';
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../sounds.dart';
 import '../../theme.dart';
+import '../../widgets/block.dart';
+import '../../widgets/game_card.dart';
 import '../../widgets/menu_button.dart';
-import '../../widgets/pill_button.dart';
 import '../../widgets/buzzer_panel.dart';
 import '../team.dart';
+import 'draw_timeline.dart';
 import 'two_letters_game.dart';
+
+typedef _Draw = ({String theme, String first, String second});
 
 class TwoLettersScreen extends StatefulWidget {
   const TwoLettersScreen({super.key, this.game});
@@ -27,9 +32,16 @@ class _TwoLettersScreenState extends State<TwoLettersScreen>
   /// Plays the draw of each round: the theme, then each letter.
   late final AnimationController _draw = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 2200),
+    duration: const Duration(milliseconds: drawMs),
   );
   late int _drawnRound = _game.round;
+
+  /// The draw on screen, and the one before: the reels start from it.
+  _Draw _shown = (theme: '', first: '', second: '');
+  _Draw _previous = (theme: '', first: '', second: '');
+
+  /// Reels already locked in this draw.
+  int _lockedReels = 0;
 
   /// Time left to the team that buzzed to say its word.
   late final AnimationController _countdown = AnimationController(
@@ -48,12 +60,32 @@ class _TwoLettersScreenState extends State<TwoLettersScreen>
         _game.release();
       }
     });
+    _draw.addListener(_onDrawTick);
     _playDraw();
   }
 
   void _playDraw() {
-    Sound.drumroll.play();
+    _previous = _shown;
+    _shown = (
+      theme: _game.theme,
+      first: _game.firstLetter,
+      second: _game.secondLetter,
+    );
+    _lockedReels = 0;
+    Sound.draw.play();
     _draw.forward(from: 0);
+  }
+
+  /// The phone taps in the hand each time a reel locks.
+  void _onDrawTick() {
+    final ms = _draw.value * drawMs;
+    final locked = [
+      themeReel,
+      firstLetterReel,
+      secondLetterReel,
+    ].where((reel) => reel.isLocked(ms)).length;
+    if (locked > _lockedReels) HapticFeedback.mediumImpact();
+    _lockedReels = locked;
   }
 
   void _onGameChanged() {
@@ -67,7 +99,7 @@ class _TwoLettersScreenState extends State<TwoLettersScreen>
       if (buzzed == null) {
         _countdown.stop();
       } else {
-        Sound.buzz.play();
+        (buzzed == Team.blue ? Sound.buzzBlue : Sound.buzzRed).play();
         _countdown.forward(from: 0);
       }
     }
@@ -110,10 +142,14 @@ class _TwoLettersScreenState extends State<TwoLettersScreen>
               Expanded(
                 // The board takes the color of the team that buzzed, so
                 // everyone sees at once who has the hand.
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  color: _game.buzzedTeam?.band ?? AppColors.background,
-                  child: _Board(game: _game, draw: _draw.value, scale: s),
+                child: GameTable(
+                  color: _game.buzzedTeam?.band ?? AppColors.felt,
+                  child: _Board(
+                    game: _game,
+                    from: _previous,
+                    ms: _draw.value * drawMs,
+                    scale: s,
+                  ),
                 ),
               ),
               _TeamPanel(
@@ -172,42 +208,29 @@ class _TeamPanel extends StatelessWidget {
   }
 }
 
-/// Shows [value] once [t] reaches [settleAt], and cycles through [pool]
-/// before, slower and slower like a slot machine.
-String _slot(List<String> pool, String value, double t, double settleAt) {
-  if (t >= settleAt) return value;
-  final progress = t / settleAt;
-  // Ease out: many changes at first, fewer near the end.
-  final ticks = (1 - pow(1 - progress, 2)) * 22;
-  return pool[(ticks.floor() + value.hashCode) % pool.length];
-}
-
-/// Small bounce when a slot stops.
-double _pop(double t, double settleAt) {
-  const length = 0.08;
-  if (t < settleAt || t > settleAt + length) return 1;
-  return 1 + 0.12 * sin((t - settleAt) / length * pi);
-}
-
 class _Board extends StatelessWidget {
-  const _Board({required this.game, required this.draw, required this.scale});
+  const _Board({
+    required this.game,
+    required this.from,
+    required this.ms,
+    required this.scale,
+  });
 
   final TwoLettersGame game;
 
-  /// Progress of the round draw, from 0 to 1.
-  final double draw;
+  /// What the reels show before they turn.
+  final _Draw from;
+
+  /// Time since the start of the draw.
+  final double ms;
   final double scale;
 
   @override
   Widget build(BuildContext context) {
     final s = scale;
     final buzzedTeam = game.buzzedTeam;
-    final drawing = draw < 1;
-    const themeAt = 0.4, firstAt = 0.65, secondAt = 0.88;
+    final drawing = ms < drawMs;
     final letterPool = letters.split('');
-    final theme = _slot(themes, game.theme, draw, themeAt);
-    final first = _slot(letterPool, game.firstLetter, draw, firstAt);
-    final second = _slot(letterPool, game.secondLetter, draw, secondAt);
     return SafeArea(
       left: false,
       right: false,
@@ -216,69 +239,76 @@ class _Board extends StatelessWidget {
         child: Column(
           children: [
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                MenuButton(scale: s, hasScore: game.hasScore),
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: MenuButton(scale: s, hasScore: game.hasScore),
+                  ),
+                ),
                 Text(
-                  'Manche ${game.round}',
-                  style: appText(22 * s, weight: 500, color: AppColors.muted),
+                  'Thème',
+                  style: appText(24 * s, weight: 600, color: AppColors.muted),
+                ),
+                Expanded(
+                  child: Text(
+                    'Manche ${game.round}',
+                    textAlign: TextAlign.end,
+                    style: appText(24 * s, weight: 600, color: AppColors.muted),
+                  ),
                 ),
               ],
             ),
-            SizedBox(height: 28 * s),
-            Text(
-              'THÈME',
-              style: appText(
-                22 * s,
-                color: AppColors.muted,
-                letterSpacing: 3 * s,
-              ),
-            ),
-            SizedBox(height: 6 * s),
-            Transform.scale(
-              scale: _pop(draw, themeAt),
-              child: Opacity(
-                opacity: draw < themeAt ? 0.5 : 1,
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    theme,
-                    textAlign: TextAlign.center,
-                    maxLines: 1,
-                    style: appText(72 * s, weight: 800, height: 1.05),
-                  ),
+            SizedBox(
+              height: 96 * s,
+              child: _ReelWindow(
+                reel: themeReel,
+                ms: ms,
+                cellHeight: 96 * s,
+                pool: themes,
+                from: from.theme,
+                value: game.theme,
+                style: appText(
+                  72 * s,
+                  weight: 800,
+                  height: 1.05,
+                  color: themeReel.isLocked(ms)
+                      ? AppColors.text
+                      : AppColors.faint,
                 ),
               ),
             ),
-            SizedBox(height: 28 * s),
+            SizedBox(height: 16 * s),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 _LetterTile(
-                  first,
+                  reel: firstLetterReel,
+                  ms: ms,
+                  pool: letterPool,
+                  from: from.first,
+                  value: game.firstLetter,
                   scale: s,
-                  pop: _pop(draw, firstAt),
-                  settled: draw >= firstAt,
                 ),
                 SizedBox(width: 32 * s),
                 _LetterTile(
-                  second,
+                  reel: secondLetterReel,
+                  ms: ms,
+                  pool: letterPool,
+                  from: from.second,
+                  value: game.secondLetter,
                   scale: s,
-                  pop: _pop(draw, secondAt),
-                  settled: draw >= secondAt,
                 ),
               ],
             ),
+            SizedBox(height: 20 * s),
             Expanded(
               child: Center(
                 // Shrinks on short screens instead of overflowing.
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: drawing
-                      ? Text(
-                          'Tirage en cours…',
-                          style: appText(28 * s, color: AppColors.muted),
-                        )
+                      ? const SizedBox.shrink()
                       : buzzedTeam == null
                       ? _Waiting(game: game, scale: s)
                       : Text(
@@ -295,42 +325,117 @@ class _Board extends StatelessWidget {
   }
 }
 
-class _LetterTile extends StatelessWidget {
-  const _LetterTile(
-    this.letter, {
-    required this.scale,
-    required this.pop,
-    required this.settled,
+/// A window on a reel: the cells go down behind it and stop on [value].
+class _ReelWindow extends StatelessWidget {
+  const _ReelWindow({
+    required this.reel,
+    required this.ms,
+    required this.cellHeight,
+    required this.pool,
+    required this.from,
+    required this.value,
+    required this.style,
   });
 
-  final String letter;
-  final double scale;
-  final double pop;
+  final Reel reel;
+  final double ms;
+  final double cellHeight;
+  final List<String> pool;
+  final String from;
+  final String value;
+  final TextStyle style;
 
-  /// False while the letter still spins: the tile stays dimmed.
-  final bool settled;
+  String _cell(int index) {
+    if (index == 0) return from;
+    return pool[(pool.indexOf(value) + index - reel.steps) % pool.length];
+  }
 
   @override
   Widget build(BuildContext context) {
-    final tile = Container(
-      width: 200 * scale,
-      height: 200 * scale,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: settled ? AppColors.text : AppColors.muted,
-        borderRadius: BorderRadius.circular(36 * scale),
+    final position = reel.positionAt(ms);
+    final base = position.floor();
+    // Once still, only the value is in the tree.
+    final cells = position == base ? [base] : [base, base + 1];
+    return ClipRect(
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          for (final index in cells)
+            Transform.translate(
+              offset: Offset(0, (position - index) * cellHeight),
+              child: Center(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(_cell(index), maxLines: 1, style: style),
+                ),
+              ),
+            ),
+        ],
       ),
-      child: Text(
-        letter,
-        style: appText(
-          150 * scale,
-          weight: 800,
-          color: AppColors.ink,
-          height: 1,
+    );
+  }
+}
+
+/// A thick letter tile. The letters turn inside; when the reel locks, the
+/// tile sinks under the hit, lights up, then comes back.
+class _LetterTile extends StatelessWidget {
+  const _LetterTile({
+    required this.reel,
+    required this.ms,
+    required this.pool,
+    required this.from,
+    required this.value,
+    required this.scale,
+  });
+
+  final Reel reel;
+  final double ms;
+  final List<String> pool;
+  final String from;
+  final String value;
+  final double scale;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = scale;
+    final impact = reel.impactAt(ms);
+    final turning = !reel.isLocked(ms);
+    final shade = AppColors.ink.withValues(alpha: turning ? 0.45 : 0);
+    return Block(
+      scale: s,
+      thickness: 12,
+      radius: 36,
+      pressed: impact,
+      color: Color.lerp(AppColors.text, AppColors.peach, impact)!,
+      child: Container(
+        width: 200 * s,
+        height: 188 * s,
+        // Dark at the top and the bottom: the reel looks round.
+        foregroundDecoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(36 * s),
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              shade,
+              shade.withValues(alpha: 0),
+              shade.withValues(alpha: 0),
+              shade,
+            ],
+            stops: const [0, 0.35, 0.65, 1],
+          ),
+        ),
+        child: _ReelWindow(
+          reel: reel,
+          ms: ms,
+          cellHeight: 188 * s,
+          pool: pool,
+          from: from,
+          value: value,
+          style: appText(150 * s, weight: 800, color: AppColors.ink, height: 1),
         ),
       ),
     );
-    return Transform.scale(scale: pop, child: tile);
   }
 }
 
@@ -350,9 +455,11 @@ class _Waiting extends StatelessWidget {
           textAlign: TextAlign.center,
           style: appText(26 * scale, weight: 500, color: AppColors.muted),
         ),
-        SizedBox(height: 20 * scale),
-        PillButton(
-          label: 'Passer, nouveau tirage',
+        SizedBox(height: 16 * scale),
+        BlockButton(
+          label: 'Nouveau tirage',
+          color: AppColors.peach,
+          fontSize: 30,
           scale: scale,
           onPressed: game.skip,
         ),

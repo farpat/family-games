@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import 'menu_screen.dart';
+import 'sounds.dart';
 import 'theme.dart';
 import 'tv/tv_app.dart';
 
@@ -12,6 +13,8 @@ Future<void> main() async {
     DeviceOrientation.landscapeRight,
   ]);
   await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+  // The reels of the draw move in time with this sound.
+  Sound.draw.prepare();
   runApp(const FamilyGamesApp());
 }
 
@@ -32,7 +35,7 @@ class FamilyGamesApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         brightness: Brightness.dark,
-        scaffoldBackgroundColor: AppColors.background,
+        scaffoldBackgroundColor: AppColors.feltShade,
         fontFamily: 'BricolageGrotesque',
       ),
       home: const MenuScreen(),

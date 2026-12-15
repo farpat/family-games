@@ -34,33 +34,12 @@ class ForbiddenScreen extends StatelessWidget {
       showWord: true,
       game: game,
       secretDetail: (context, game, s) => _ForbiddenList(
-        words: forbiddenFor(game.theme, game.word, count: forbiddenCount),
+        words: game.forbidden.isEmpty
+            ? forbiddenFor(game.theme, game.word, count: forbiddenCount)
+            : game.forbidden.take(forbiddenCount).toList(),
         scale: s,
       ),
-      playArea: (context, game, s) => Center(
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Column(
-            children: [
-              Text(
-                'THÈME',
-                style: appText(
-                  28 * s,
-                  color: AppColors.muted,
-                  letterSpacing: 4 * s,
-                ),
-              ),
-              SizedBox(height: 8 * s),
-              Text(game.theme, style: appText(110 * s, weight: 800)),
-              SizedBox(height: 8 * s),
-              Text(
-                'Ni le mot, ni ses mots tabous !',
-                style: appText(30 * s, weight: 500, color: AppColors.muted),
-              ),
-            ],
-          ),
-        ),
-      ),
+      themeForTeam: false,
     );
   }
 }
@@ -74,11 +53,10 @@ class _ForbiddenList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = scale;
-    const red = Color(0xFFE89A9F);
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(Icons.block_rounded, size: 36 * s, color: red),
+        Icon(Icons.block_rounded, size: 40 * s, color: AppColors.alert),
         for (final word in words)
           Padding(
             padding: EdgeInsets.only(left: 14 * s),
@@ -87,15 +65,11 @@ class _ForbiddenList extends StatelessWidget {
                 horizontal: 22 * s,
                 vertical: 10 * s,
               ),
-              decoration: ShapeDecoration(
-                shape: StadiumBorder(
-                  side: BorderSide(color: red, width: 2 * s),
-                ),
+              decoration: BoxDecoration(
+                color: AppColors.alert,
+                borderRadius: BorderRadius.circular(12 * s),
               ),
-              child: Text(
-                word,
-                style: appText(30 * s, weight: 700, color: red),
-              ),
+              child: Text(word, style: appText(30 * s, weight: 700)),
             ),
           ),
       ],

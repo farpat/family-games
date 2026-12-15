@@ -2,6 +2,9 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme.dart';
+import '../widgets/clock_face.dart';
+import '../widgets/game_card.dart';
+import '../widgets/paper_card.dart';
 
 /// The board on the TV, when the phone casts as a second screen: the team,
 /// the theme and the clock, never the secret word.
@@ -40,7 +43,7 @@ class _TvAppState extends State<TvApp> {
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         brightness: Brightness.dark,
-        scaffoldBackgroundColor: AppColors.background,
+        scaffoldBackgroundColor: AppColors.feltShade,
         fontFamily: 'BricolageGrotesque',
       ),
       home: switch (_state) {
@@ -64,87 +67,90 @@ class _Board extends StatelessWidget {
     final seconds = state['seconds']! as int;
     final left = state['secondsLeft']! as int;
     final found = state['found']! as int;
-    final hurry = left <= 10;
+    final theme = state['theme']! as String;
     return Scaffold(
-      backgroundColor: Color(state['teamColor']! as int),
-      body: Padding(
-        padding: EdgeInsets.all(40 * s),
-        child: Center(
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: !playing
-                ? Column(
-                    children: [
-                      Text(team, style: appText(90 * s, weight: 800)),
-                      SizedBox(height: 16 * s),
-                      Text(
-                        'Le joueur lit son mot…',
-                        style: appText(44 * s, color: AppColors.muted),
-                      ),
-                    ],
-                  )
-                : Row(
-                    children: [
-                      SizedBox(
-                        width: 320 * s,
-                        height: 320 * s,
-                        child: Stack(
-                          fit: StackFit.expand,
+      body: GameTable(
+        color: Color(state['teamColor']! as int),
+        child: Padding(
+          padding: EdgeInsets.all(40 * s),
+          child: Center(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: !playing
+                  ? Column(
+                      children: [
+                        Text(team, style: appText(90 * s, weight: 800)),
+                        SizedBox(height: 16 * s),
+                        Text(
+                          'Le joueur lit son mot…',
+                          style: appText(44 * s, color: AppColors.muted),
+                        ),
+                      ],
+                    )
+                  : Row(
+                      children: [
+                        TweenAnimationBuilder<double>(
+                          tween: Tween(end: left / seconds),
+                          duration: const Duration(seconds: 1),
+                          builder: (context, value, _) => ClockFace(
+                            left: value,
+                            secondsLeft: left,
+                            size: 340 * s,
+                          ),
+                        ),
+                        SizedBox(width: 72 * s),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            TweenAnimationBuilder<double>(
-                              tween: Tween(end: left / seconds),
-                              duration: const Duration(seconds: 1),
-                              builder: (context, value, _) =>
-                                  CircularProgressIndicator(
-                                    value: value,
-                                    strokeWidth: 22 * s,
-                                    strokeCap: StrokeCap.round,
-                                    color: hurry
-                                        ? const Color(0xFFE89A9F)
-                                        : AppColors.text,
-                                    backgroundColor: AppColors.text.withValues(
-                                      alpha: 0.12,
+                            Text(
+                              team,
+                              style: theme.isEmpty
+                                  ? appText(80 * s, weight: 800)
+                                  : appText(40 * s),
+                            ),
+                            if (theme.isNotEmpty) ...[
+                              SizedBox(height: 16 * s),
+                              PaperCard(
+                                scale: s,
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 40 * s,
+                                  vertical: 20 * s,
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Thème',
+                                      style: appText(
+                                        32 * s,
+                                        color: AppColors.inkMuted,
+                                      ),
                                     ),
-                                  ),
-                            ),
-                            Center(
-                              child: Text(
-                                '$left',
-                                style: appText(140 * s, weight: 800, height: 1),
+                                    Text(
+                                      theme,
+                                      style: appText(
+                                        92 * s,
+                                        weight: 800,
+                                        height: 1.05,
+                                        color: AppColors.ink,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
-                            ),
+                            ],
+                            if (found >= 0) ...[
+                              SizedBox(height: 24 * s),
+                              Text(
+                                '$found trouvé${found > 1 ? 's' : ''}',
+                                style: appText(56 * s, weight: 800),
+                              ),
+                            ],
                           ],
                         ),
-                      ),
-                      SizedBox(width: 72 * s),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(team, style: appText(40 * s)),
-                          SizedBox(height: 16 * s),
-                          Text(
-                            'THÈME',
-                            style: appText(
-                              28 * s,
-                              color: AppColors.muted,
-                              letterSpacing: 4 * s,
-                            ),
-                          ),
-                          Text(
-                            state['theme']! as String,
-                            style: appText(100 * s, weight: 800, height: 1.05),
-                          ),
-                          if (found >= 0) ...[
-                            SizedBox(height: 24 * s),
-                            Text(
-                              '$found trouvé${found > 1 ? 's' : ''}',
-                              style: appText(56 * s, weight: 800),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ],
-                  ),
+                      ],
+                    ),
+            ),
           ),
         ),
       ),

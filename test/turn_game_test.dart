@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:family_games/games/team.dart';
 import 'package:family_games/games/turns/turn_game.dart';
+import 'package:family_games/words/secret_word.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -69,5 +70,24 @@ void main() {
     game.foundWord();
     expect(game.phase, TurnPhase.ready);
     expect(game.scoreOf(Team.blue), 0);
+  });
+
+  test('plays the words of the AI first, then its bank', () {
+    final fresh = [
+      const SecretWord('Objet', 'Trottinette', ['Roues']),
+    ];
+    final game = TurnGame(
+      bank: bank,
+      chainWords: true,
+      freshWord: () => fresh.isEmpty ? null : fresh.removeAt(0),
+      random: Random(6),
+    );
+    game.reveal();
+    expect((game.theme, game.word), ('Objet', 'Trottinette'));
+    expect(game.forbidden, ['Roues']);
+
+    game.changeWord();
+    expect(bank[game.theme], contains(game.word));
+    expect(game.forbidden, isEmpty);
   });
 }

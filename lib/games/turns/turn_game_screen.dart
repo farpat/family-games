@@ -1,19 +1,23 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../secure_screen.dart';
+import '../../secret_screen.dart';
 import '../../sounds.dart';
 import '../../theme.dart';
 import '../../tv/tv_link.dart';
+import '../../words/word_stock.dart';
+import '../../widgets/block.dart';
+import '../../widgets/clock_face.dart';
+import '../../widgets/game_card.dart';
 import '../../widgets/menu_button.dart';
-import '../../widgets/pill_button.dart';
+import '../../widgets/paper_card.dart';
 import '../../widgets/team_score.dart';
+import '../../widgets/word_card.dart';
 import '../game_info.dart';
 import '../team.dart';
 import 'turn_game.dart';
 import 'word_banks.dart';
 
-/// Builds the play area of a turn: the theme for mimes, a canvas for
-/// drawing.
+/// Builds a part of a turn: the canvas of a drawing, the forbidden words.
 typedef PlayAreaBuilder =
     Widget Function(BuildContext context, TurnGame game, double scale);
 
@@ -25,8 +29,9 @@ class TurnGameScreen extends StatefulWidget {
     required this.info,
     required this.bank,
     required this.turnSeconds,
-    required this.playArea,
+    this.playArea,
     this.secretDetail,
+    this.themeForTeam = true,
     this.clockInBand = false,
     this.chainWords = false,
     this.showWord = false,
@@ -53,7 +58,13 @@ class TurnGameScreen extends StatefulWidget {
 
   /// Time of a turn until the players choose another one.
   final int turnSeconds;
-  final PlayAreaBuilder playArea;
+
+  /// Null when the player keeps the word on screen ([showWord]).
+  final PlayAreaBuilder? playArea;
+
+  /// False when the theme would help the team too much (Tabou): only the
+  /// player with the word sees it.
+  final bool themeForTeam;
 
   /// Injected by tests; the screen makes its own game otherwise.
   final TurnGame? game;
@@ -70,6 +81,10 @@ class _TurnGameScreenState extends State<TurnGameScreen>
         bank: widget.bank,
         turnSeconds: widget.turnSeconds,
         chainWords: widget.chainWords,
+        freshWord: switch (widget.info.words) {
+          null => null,
+          final kind => () => WordStock.shared.take(kind),
+        },
       );
   late final AnimationController _clock = AnimationController(vsync: this);
   TurnPhase _shownPhase = TurnPhase.ready;
@@ -95,24 +110,36 @@ class _TurnGameScreenState extends State<TurnGameScreen>
     _sendToTv();
   }
 
+  /// What the TV shows instead of the phone.
+  TvState get _board => (
+    team: _game.team.name,
+    teamColor: _game.team.band.toARGB32(),
+    theme: widget.themeForTeam ? _game.theme : '',
+    secondsLeft: _secondsLeft,
+    seconds: _game.turnSeconds,
+    // One word a turn: no count to show.
+    found: widget.chainWords ? _game.foundThisTurn : -1,
+    playing: _game.phase == TurnPhase.playing,
+  );
+
+  /// True while the word is on the phone.
+  bool get _wordShown =>
+      _game.phase == TurnPhase.secret ||
+      (_game.phase == TurnPhase.playing && widget.showWord);
+
   /// The TV board follows the turn while the word is on the phone.
   void _sendToTv() {
-    if (!widget.showWord) return;
-    final phase = _game.phase;
-    if (phase != TurnPhase.secret && phase != TurnPhase.playing) {
-      TvLink.hide();
-      return;
+    if (_wordShown) TvLink.show(_board);
+  }
+
+  /// The TV is covered first, then the word is drawn.
+  Future<void> _reveal() async {
+    await SecretScreen.cover(_board);
+    if (mounted) {
+      _game.reveal();
+    } else {
+      await SecretScreen.uncover();
     }
-    TvLink.show((
-      team: _game.team.name,
-      teamColor: _game.team.band.toARGB32(),
-      theme: _game.theme,
-      secondsLeft: _secondsLeft,
-      seconds: _game.turnSeconds,
-      // One word a turn: no count to show.
-      found: widget.chainWords ? _game.foundThisTurn : -1,
-      playing: phase == TurnPhase.playing,
-    ));
   }
 
   int _shownFound = 0;
@@ -121,18 +148,14 @@ class _TurnGameScreenState extends State<TurnGameScreen>
     final foundOne = _game.foundThisTurn > _shownFound;
     _shownFound = _game.foundThisTurn;
     if (_game.phase == _shownPhase) {
+      if (_shownPhase == TurnPhase.secret) Sound.card.play();
       // A found word in a chained turn, which goes on.
       if (foundOne) Sound.found.play();
       _sendToTv();
       return;
     }
     _shownPhase = _game.phase;
-    if (_shownPhase == TurnPhase.secret ||
-        (_shownPhase == TurnPhase.playing && widget.showWord)) {
-      SecureScreen.enable();
-    } else {
-      SecureScreen.disable();
-    }
+    if (_shownPhase == TurnPhase.secret) Sound.card.play();
     if (_shownPhase == TurnPhase.playing) {
       _secondsLeft = _game.turnSeconds;
       _clock.duration = Duration(seconds: _game.turnSeconds);
@@ -144,13 +167,16 @@ class _TurnGameScreenState extends State<TurnGameScreen>
     if (_shownPhase == TurnPhase.result) {
       (_game.found ? Sound.found : Sound.gong).play();
     }
-    _sendToTv();
+    if (_wordShown) {
+      SecretScreen.cover(_board);
+    } else {
+      SecretScreen.uncover();
+    }
   }
 
   @override
   void dispose() {
-    SecureScreen.disable();
-    if (widget.showWord) TvLink.hide();
+    SecretScreen.uncover();
     _game.removeListener(_onGameChanged);
     _clock.dispose();
     if (widget.game == null) _game.dispose();
@@ -164,13 +190,19 @@ class _TurnGameScreenState extends State<TurnGameScreen>
       body: ListenableBuilder(
         listenable: _game,
         builder: (context, _) => switch (_game.phase) {
-          TurnPhase.ready => _Ready(widget: widget, game: _game, scale: s),
+          TurnPhase.ready => _Ready(
+            widget: widget,
+            game: _game,
+            scale: s,
+            onReveal: _reveal,
+          ),
           TurnPhase.secret => _Secret(widget: widget, game: _game, scale: s),
           TurnPhase.playing => _Playing(
             widget: widget,
             game: _game,
             clock: _clock,
             scale: s,
+            board: () => _board,
           ),
           TurnPhase.result => _Result(game: _game, scale: s),
         },
@@ -241,27 +273,6 @@ class _GameTitle extends StatelessWidget {
   }
 }
 
-/// What to do with the word, in the colour of the game: « Mime ce mot ».
-class _Task extends StatelessWidget {
-  const _Task({required this.info, required this.scale});
-
-  final GameInfo info;
-  final double scale;
-
-  @override
-  Widget build(BuildContext context) {
-    final s = scale;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(info.icon, size: 40 * s, color: info.color),
-        SizedBox(width: 12 * s),
-        Text(info.task, style: appText(36 * s, weight: 800, color: info.color)),
-      ],
-    );
-  }
-}
-
 class _Scores extends StatelessWidget {
   const _Scores({required this.game, required this.scale});
 
@@ -289,7 +300,14 @@ class _Scores extends StatelessWidget {
 }
 
 class _Ready extends StatelessWidget {
-  const _Ready({required this.widget, required this.game, required this.scale});
+  const _Ready({
+    required this.widget,
+    required this.game,
+    required this.scale,
+    required this.onReveal,
+  });
+
+  final VoidCallback onReveal;
 
   final TurnGameScreen widget;
   final TurnGame game;
@@ -298,66 +316,78 @@ class _Ready extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = scale;
-    return Container(
+    return GameTable(
       color: game.team.band,
-      padding: _pagePadding(context, s),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              MenuButton(scale: s, hasScore: game.hasScore),
-              const Spacer(),
-              _GameTitle(info: widget.info, scale: s),
-            ],
-          ),
-          Expanded(
-            child: Center(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Row(
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Au tour de',
-                          style: appText(32 * s, color: AppColors.muted),
-                        ),
-                        Text(
-                          game.team.name,
-                          style: appText(84 * s, weight: 800, height: 1.05),
-                        ),
-                        SizedBox(height: 8 * s),
-                        Text(
-                          widget.info.description,
-                          style: appText(
-                            32 * s,
-                            weight: 600,
-                            color: widget.info.color,
+      child: Padding(
+        padding: _pagePadding(context, s),
+        child: Column(
+          children: [
+            Row(
+              children: [
+                MenuButton(scale: s, hasScore: game.hasScore),
+                const Spacer(),
+                _GameTitle(info: widget.info, scale: s),
+              ],
+            ),
+            Expanded(
+              child: Center(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(
+                    children: [
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Au tour de',
+                            style: appText(32 * s, color: AppColors.muted),
+                          ),
+                          Text(
+                            game.team.name,
+                            style: appText(84 * s, weight: 800, height: 1.05),
+                          ),
+                          SizedBox(height: 8 * s),
+                          Text(
+                            widget.info.description,
+                            style: appText(
+                              32 * s,
+                              weight: 600,
+                              color: widget.info.color,
+                            ),
+                          ),
+                          SizedBox(height: 28 * s),
+                          BlockButton(
+                            label: 'Voir mon mot',
+                            icon: Icons.visibility_rounded,
+                            color: AppColors.paper,
+                            fontSize: 32,
+                            scale: s,
+                            onPressed: onReveal,
+                          ),
+                        ],
+                      ),
+                      SizedBox(width: 96 * s),
+                      ExcludeSemantics(
+                        child: GestureDetector(
+                          onTap: onReveal,
+                          child: Transform.rotate(
+                            angle: 0.04,
+                            child: CardBack(info: widget.info, scale: s),
                           ),
                         ),
-                        SizedBox(height: 28 * s),
-                        PillButton(
-                          label: 'Voir mon mot',
-                          icon: Icons.visibility_rounded,
-                          light: true,
-                          fontSize: 32,
-                          scale: s,
-                          onPressed: game.reveal,
-                        ),
+                      ),
+                      // 0 - 0 says nothing yet: the scores come after a turn.
+                      if (game.turnsPlayed > 0) ...[
+                        SizedBox(width: 96 * s),
+                        _Scores(game: game, scale: s),
                       ],
-                    ),
-                    // 0 - 0 says nothing yet: the scores come after a turn.
-                    if (game.turnsPlayed > 0) ...[
-                      SizedBox(width: 96 * s),
-                      _Scores(game: game, scale: s),
                     ],
-                  ],
+                  ),
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -377,61 +407,43 @@ class _Secret extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = scale;
-    return Container(
-      color: AppColors.background,
-      padding: _pagePadding(context, s),
-      child: _WithMenu(
-        game: game,
-        scale: s,
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Column(
-            children: [
-              _Task(info: widget.info, scale: s),
-              SizedBox(height: 8 * s),
-              Text(
-                'THÈME : ${game.theme.toUpperCase()}',
-                style: appText(
-                  26 * s,
-                  color: AppColors.muted,
-                  letterSpacing: 3 * s,
-                ),
-              ),
-              SizedBox(height: 12 * s),
-              Text(
-                game.word,
-                textAlign: TextAlign.center,
-                style: appText(96 * s, weight: 800, height: 1.05),
-              ),
-              if (widget.secretDetail case final detail?) ...[
+    return GameTable(
+      child: Padding(
+        padding: _pagePadding(context, s),
+        child: _WithMenu(
+          game: game,
+          scale: s,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Column(
+              children: [
+                _cardOf(context, widget, game, s),
                 SizedBox(height: 16 * s),
-                detail(context, game, s),
+                Text(
+                  'Cet écran ne s\'affiche pas sur la télé.',
+                  style: appText(24 * s, weight: 500, color: AppColors.muted),
+                ),
+                SizedBox(height: 24 * s),
+                Row(
+                  children: [
+                    BlockButton(
+                      label: 'Changer de mot',
+                      scale: s,
+                      onPressed: game.changeWord,
+                    ),
+                    SizedBox(width: 24 * s),
+                    BlockButton(
+                      label: 'C\'est parti',
+                      icon: Icons.play_arrow_rounded,
+                      color: AppColors.paper,
+                      fontSize: 32,
+                      scale: s,
+                      onPressed: game.start,
+                    ),
+                  ],
+                ),
               ],
-              SizedBox(height: 16 * s),
-              Text(
-                'Cet écran ne s\'affiche pas sur la télé.',
-                style: appText(24 * s, weight: 500, color: AppColors.faint),
-              ),
-              SizedBox(height: 40 * s),
-              Row(
-                children: [
-                  PillButton(
-                    label: 'Changer de mot',
-                    scale: s,
-                    onPressed: game.changeWord,
-                  ),
-                  SizedBox(width: 24 * s),
-                  PillButton(
-                    label: 'C\'est parti',
-                    icon: Icons.play_arrow_rounded,
-                    light: true,
-                    fontSize: 32,
-                    scale: s,
-                    onPressed: game.start,
-                  ),
-                ],
-              ),
-            ],
+            ),
           ),
         ),
       ),
@@ -445,8 +457,10 @@ class _Playing extends StatefulWidget {
     required this.game,
     required this.clock,
     required this.scale,
+    required this.board,
   });
 
+  final TvState Function() board;
   final TurnGameScreen widget;
   final TurnGame game;
   final AnimationController clock;
@@ -463,23 +477,20 @@ class _PlayingState extends State<_Playing> {
 
   Future<void> _startPeek() async {
     _held = true;
-    // The TV goes black before the word is drawn.
-    await SecureScreen.enable();
+    await SecretScreen.cover(widget.board());
     if (mounted && _held) setState(() => _peeking = true);
   }
 
-  Future<void> _endPeek() async {
+  void _endPeek() {
     _held = false;
     if (!mounted) return;
     setState(() => _peeking = false);
-    // The word is gone from the screen before the TV gets it back.
-    await WidgetsBinding.instance.endOfFrame;
-    if (!_held) await SecureScreen.disable();
+    SecretScreen.uncover();
   }
 
   @override
   void dispose() {
-    if (_held) SecureScreen.disable();
+    if (_held) SecretScreen.uncover();
     super.dispose();
   }
 
@@ -546,9 +557,9 @@ class _PlayingState extends State<_Playing> {
               ],
               SizedBox(
                 width: double.infinity,
-                child: PillButton(
+                child: BlockButton(
                   label: 'Trouvé, +1',
-                  light: true,
+                  color: AppColors.paper,
                   fontSize: 28,
                   scale: s,
                   onPressed: game.foundWord,
@@ -557,7 +568,7 @@ class _PlayingState extends State<_Playing> {
               SizedBox(height: 16 * s),
               SizedBox(
                 width: double.infinity,
-                child: PillButton(
+                child: BlockButton(
                   label: widget.chainWords ? 'Passer' : 'Abandon',
                   fontSize: 24,
                   scale: s,
@@ -568,51 +579,66 @@ class _PlayingState extends State<_Playing> {
           ),
         ),
         Expanded(
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              24 * s,
-              insets.top + 24 * s,
-              edge + 24 * s,
-              insets.bottom + 24 * s,
-            ),
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                if (widget.clockInBand)
-                  widget.playArea(context, game, s)
-                else
-                  Column(
-                    children: [
-                      Expanded(
-                        flex: 5,
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: _Clock(
-                            clock: clock,
-                            seconds: game.turnSeconds,
-                            scale: s * 1.3,
+          child: GameTable(
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                24 * s,
+                insets.top + 24 * s,
+                edge + 24 * s,
+                insets.bottom + 24 * s,
+              ),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  if (widget.clockInBand)
+                    ?widget.playArea?.call(context, game, s)
+                  else
+                    Column(
+                      children: [
+                        Expanded(
+                          flex: 5,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: _Clock(
+                              clock: clock,
+                              seconds: game.turnSeconds,
+                              scale: s * 1.3,
+                            ),
                           ),
                         ),
-                      ),
-                      SizedBox(height: 16 * s),
-                      Expanded(
-                        flex: 6,
-                        child: widget.showWord
-                            ? _WordCard(widget: widget, game: game, scale: s)
-                            : widget.playArea(context, game, s),
-                      ),
-                    ],
-                  ),
-                if (widget.chainWords)
-                  Align(
-                    alignment: Alignment.topRight,
-                    child: Text(
-                      '${game.foundThisTurn} trouvé${game.foundThisTurn > 1 ? 's' : ''}',
-                      style: appText(36 * s, weight: 800),
+                        SizedBox(height: 16 * s),
+                        Expanded(
+                          flex: 6,
+                          child: Center(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: _cardOf(context, widget, game, s),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
-                if (_peeking) _PeekWord(widget: widget, game: game, scale: s),
-              ],
+                  if (widget.chainWords)
+                    Align(
+                      alignment: Alignment.topRight,
+                      child: Text(
+                        '${game.foundThisTurn} trouvé${game.foundThisTurn > 1 ? 's' : ''}',
+                        style: appText(36 * s, weight: 800),
+                      ),
+                    ),
+                  if (_peeking)
+                    // Hides the play area: the card has no room around it.
+                    ColoredBox(
+                      color: AppColors.feltShade,
+                      child: Center(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: _cardOf(context, widget, game, s),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
         ),
@@ -647,109 +673,46 @@ class _PeekButton extends StatelessWidget {
         onPointerDown: (_) => onStart(),
         onPointerUp: (_) => onEnd(),
         onPointerCancel: (_) => onEnd(),
-        child: Container(
-          width: double.infinity,
-          constraints: BoxConstraints(minHeight: 64 * s < 44 ? 44 : 64 * s),
-          padding: EdgeInsets.symmetric(horizontal: 12 * s),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: AppColors.muted, width: 2),
-            color: peeking ? AppColors.muted.withValues(alpha: 0.3) : null,
-          ),
-          alignment: Alignment.center,
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              peeking ? 'Mot affiché' : 'Maintenir : mon mot',
-              style: appText(22 * s, weight: 600),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// The word and its detail for the player, all along the turn.
-class _WordCard extends StatelessWidget {
-  const _WordCard({
-    required this.widget,
-    required this.game,
-    required this.scale,
-  });
-
-  final TurnGameScreen widget;
-  final TurnGame game;
-  final double scale;
-
-  @override
-  Widget build(BuildContext context) {
-    final s = scale;
-    return Center(
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Column(
-          children: [
-            _Task(info: widget.info, scale: s),
-            SizedBox(height: 8 * s),
-            Text(
-              'THÈME : ${game.theme.toUpperCase()}',
-              style: appText(
-                24 * s,
-                color: AppColors.muted,
-                letterSpacing: 3 * s,
+        child: Block(
+          scale: s,
+          thickness: 8,
+          radius: 22,
+          pressed: peeking ? 1 : 0,
+          color: AppColors.wood,
+          edgeColor: Color.lerp(AppColors.wood, Colors.black, 0.35)!,
+          borderColor: AppColors.woodEdge,
+          child: Container(
+            width: double.infinity,
+            constraints: BoxConstraints(minHeight: 64 * s < 44 ? 44 : 64 * s),
+            padding: EdgeInsets.symmetric(horizontal: 12 * s),
+            alignment: Alignment.center,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                peeking ? 'Mot affiché' : 'Maintenir : mon mot',
+                style: appText(22 * s, weight: 700),
               ),
             ),
-            SizedBox(height: 4 * s),
-            Text(game.word, style: appText(88 * s, weight: 800, height: 1.05)),
-            if (widget.secretDetail case final detail?) ...[
-              SizedBox(height: 16 * s),
-              detail(context, game, s),
-            ],
-          ],
+          ),
         ),
       ),
     );
   }
 }
 
-/// The word over the play area, while the TV is black.
-class _PeekWord extends StatelessWidget {
-  const _PeekWord({
-    required this.widget,
-    required this.game,
-    required this.scale,
-  });
-
-  final TurnGameScreen widget;
-  final TurnGame game;
-  final double scale;
-
-  @override
-  Widget build(BuildContext context) {
-    final s = scale;
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.background,
-        borderRadius: BorderRadius.circular(24 * s),
-      ),
-      padding: EdgeInsets.all(24 * s),
-      alignment: Alignment.center,
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Column(
-          children: [
-            Text(game.word, style: appText(96 * s, weight: 800)),
-            if (widget.secretDetail case final detail?) ...[
-              SizedBox(height: 16 * s),
-              detail(context, game, s),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-}
+/// The card of the secret word, the same on every screen that shows it.
+Widget _cardOf(
+  BuildContext context,
+  TurnGameScreen widget,
+  TurnGame game,
+  double s,
+) => WordCard(
+  info: widget.info,
+  theme: game.theme,
+  word: game.word,
+  scale: s,
+  detail: widget.secretDetail?.call(context, game, s),
+);
 
 class _Clock extends StatelessWidget {
   const _Clock({
@@ -764,35 +727,13 @@ class _Clock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = scale;
     return AnimatedBuilder(
       animation: clock,
-      builder: (context, _) {
-        final left = (seconds * (1 - clock.value)).ceil();
-        final hurry = left <= 10;
-        return SizedBox(
-          width: 190 * s,
-          height: 190 * s,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              CircularProgressIndicator(
-                value: 1 - clock.value,
-                strokeWidth: 14 * s,
-                strokeCap: StrokeCap.round,
-                color: hurry ? const Color(0xFFE89A9F) : AppColors.text,
-                backgroundColor: AppColors.text.withValues(alpha: 0.12),
-              ),
-              Center(
-                child: Text(
-                  '$left',
-                  style: appText(80 * s, weight: 800, height: 1),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
+      builder: (context, _) => ClockFace(
+        left: 1 - clock.value,
+        secondsLeft: (seconds * (1 - clock.value)).ceil(),
+        size: 200 * scale,
+      ),
     );
   }
 }
@@ -807,56 +748,74 @@ class _Result extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = scale;
     final next = game.team == Team.blue ? Team.red : Team.blue;
-    return Container(
-      color: game.found ? game.team.band : AppColors.background,
-      padding: _pagePadding(context, s),
-      child: _WithMenu(
-        game: game,
-        scale: s,
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Row(
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    game.chainWords
-                        ? 'Temps écoulé'
-                        : game.found
-                        ? 'Trouvé ! +1'
-                        : 'Temps écoulé',
-                    style: appText(72 * s, weight: 800, height: 1.05),
-                  ),
-                  SizedBox(height: 12 * s),
-                  if (game.chainWords)
+    return GameTable(
+      color: game.found ? game.team.band : AppColors.felt,
+      child: Padding(
+        padding: _pagePadding(context, s),
+        child: _WithMenu(
+          game: game,
+          scale: s,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
                     Text(
-                      game.foundThisTurn == 0
-                          ? 'Aucun mot trouvé'
-                          : '+${game.foundThisTurn} pour l\'${game.team.name.toLowerCase()}',
-                      style: appText(48 * s, weight: 800),
-                    )
-                  else ...[
-                    Text(
-                      'Le mot était :',
-                      style: appText(28 * s, color: AppColors.muted),
+                      game.chainWords
+                          ? 'Temps écoulé'
+                          : game.found
+                          ? 'Trouvé ! +1'
+                          : 'Temps écoulé',
+                      style: appText(72 * s, weight: 800, height: 1.05),
                     ),
-                    Text(game.word, style: appText(48 * s, weight: 800)),
+                    SizedBox(height: 12 * s),
+                    if (game.chainWords)
+                      Text(
+                        game.foundThisTurn == 0
+                            ? 'Aucun mot trouvé'
+                            : '+${game.foundThisTurn} pour l\'${game.team.name.toLowerCase()}',
+                        style: appText(48 * s, weight: 800),
+                      )
+                    else ...[
+                      Text(
+                        'Le mot était :',
+                        style: appText(28 * s, color: AppColors.muted),
+                      ),
+                      SizedBox(height: 8 * s),
+                      PaperCard(
+                        scale: s,
+                        radius: 18,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 28 * s,
+                          vertical: 10 * s,
+                        ),
+                        child: Text(
+                          game.word,
+                          style: appText(
+                            48 * s,
+                            weight: 800,
+                            color: AppColors.ink,
+                          ),
+                        ),
+                      ),
+                    ],
+                    SizedBox(height: 36 * s),
+                    BlockButton(
+                      label: 'Au tour de l\'${next.name.toLowerCase()}',
+                      icon: Icons.arrow_forward_rounded,
+                      color: AppColors.paper,
+                      fontSize: 30,
+                      scale: s,
+                      onPressed: game.nextTurn,
+                    ),
                   ],
-                  SizedBox(height: 36 * s),
-                  PillButton(
-                    label: 'Au tour de l\'${next.name.toLowerCase()}',
-                    icon: Icons.arrow_forward_rounded,
-                    light: true,
-                    fontSize: 30,
-                    scale: s,
-                    onPressed: game.nextTurn,
-                  ),
-                ],
-              ),
-              SizedBox(width: 96 * s),
-              _Scores(game: game, scale: s),
-            ],
+                ),
+                SizedBox(width: 96 * s),
+                _Scores(game: game, scale: s),
+              ],
+            ),
           ),
         ),
       ),

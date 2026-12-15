@@ -1,6 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../words/word_kind.dart';
+
 import '../theme.dart';
+
+/// The picture on the card of a game.
+enum GameArt { tiles, mime, drawing, forbidden, hangman }
 
 /// What a game shows of itself: on its menu card and on its first screen.
 class GameInfo {
@@ -9,6 +14,8 @@ class GameInfo {
     required this.description,
     required this.icon,
     required this.color,
+    required this.art,
+    this.words,
     this.task = '',
   });
 
@@ -19,6 +26,10 @@ class GameInfo {
   final String description;
   final IconData icon;
   final Color color;
+  final GameArt art;
+
+  /// The words the AI writes for this game, null when it needs none.
+  final WordKind? words;
 }
 
 const twoLettersInfo = GameInfo(
@@ -26,6 +37,7 @@ const twoLettersInfo = GameInfo(
   description: 'Le premier qui buzze avec un mot qui les contient marque.',
   icon: Icons.sort_by_alpha_rounded,
   color: AppColors.peach,
+  art: GameArt.tiles,
 );
 
 const mimesInfo = GameInfo(
@@ -33,6 +45,8 @@ const mimesInfo = GameInfo(
   description: 'Fais deviner un mot sans parler.',
   icon: Icons.theater_comedy_rounded,
   color: Color(0xFFB8D8C2),
+  art: GameArt.mime,
+  words: WordKind.mime,
   task: 'Mime ce mot',
 );
 
@@ -41,6 +55,8 @@ const drawingInfo = GameInfo(
   description: 'Dessine, ton équipe devine.',
   icon: Icons.brush_rounded,
   color: Color(0xFFD5C6EC),
+  art: GameArt.drawing,
+  words: WordKind.drawing,
   task: 'Dessine ce mot',
 );
 
@@ -49,6 +65,8 @@ const forbiddenInfo = GameInfo(
   description: 'Fais deviner sans dire les mots tabous.',
   icon: Icons.block_rounded,
   color: Color(0xFFF0D59A),
+  art: GameArt.forbidden,
+  words: WordKind.forbidden,
   task: 'Fais deviner ce mot',
 );
 
@@ -57,4 +75,6 @@ const hangmanInfo = GameInfo(
   description: 'Trouve le mot lettre par lettre.',
   icon: Icons.spellcheck_rounded,
   color: Color(0xFFB9D3EA),
+  art: GameArt.hangman,
+  words: WordKind.hangman,
 );

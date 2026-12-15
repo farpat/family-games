@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../games/team.dart';
 import '../sounds.dart';
 import '../theme.dart';
+import 'paper_card.dart';
 
 /// A team name, its score and the -/+ buttons to fix it by hand.
 class TeamScore extends StatelessWidget {
@@ -30,7 +31,27 @@ class TeamScore extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(team.name, style: appText(24 * s)),
-        Text('$score', style: appText(112 * s, weight: 800, height: 1)),
+        SizedBox(height: 8 * s),
+        PaperCard(
+          scale: s,
+          radius: 18,
+          child: SizedBox(
+            width: 168 * s,
+            height: 116 * s,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                '$score',
+                style: appText(
+                  100 * s,
+                  weight: 800,
+                  height: 1.1,
+                  color: AppColors.ink,
+                ),
+              ),
+            ),
+          ),
+        ),
         SizedBox(height: 12 * s),
         Row(
           mainAxisSize: MainAxisSize.min,
@@ -79,8 +100,13 @@ class _ScoreButton extends StatelessWidget {
       button: true,
       label: label,
       child: Material(
-        color: Colors.black.withValues(alpha: 0.25),
-        shape: const CircleBorder(),
+        color: AppColors.wood,
+        shape: CircleBorder(
+          side: BorderSide(
+            color: AppColors.woodEdge,
+            width: max(2 * scale, 1.5),
+          ),
+        ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onPressed,

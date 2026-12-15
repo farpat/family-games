@@ -2,8 +2,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../games/game_info.dart';
 import '../theme.dart';
+import '../words/word_stock.dart';
+import 'block.dart';
+import 'game_card.dart';
 import 'menu_button.dart';
-import 'pill_button.dart';
 
 /// A number the players choose before the game, such as the time of a turn.
 class GameSetting {
@@ -39,7 +41,8 @@ GameSetting timeSetting({
   unit: ' s',
 );
 
-/// The first screen of every game: its name, its settings, then start.
+/// The first screen of every game: its card on the left, its settings and
+/// the start button on the right.
 class GameSetupScreen extends StatefulWidget {
   const GameSetupScreen({
     super.key,
@@ -72,6 +75,13 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    // The words are ready when the players press start.
+    if (widget.info.words case final kind?) WordStock.shared.refill(kind);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final s = scaleOf(context, designHeight: 600);
     final info = widget.info;
@@ -79,92 +89,89 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
     final insets = MediaQuery.paddingOf(context);
     final side = insets.left > insets.right ? insets.left : insets.right;
     return Scaffold(
-      body: Padding(
-        padding: EdgeInsets.fromLTRB(
-          side + 48 * s,
-          insets.top + 32 * s,
-          side + 48 * s,
-          insets.bottom + 32 * s,
-        ),
-        child: Column(
-          children: [
-            Align(
-              alignment: Alignment.centerLeft,
-              child: MenuButton(scale: s, hasScore: false),
-            ),
-            Expanded(
-              child: Center(
+      body: GameTable(
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            side + 48 * s,
+            insets.top + 32 * s,
+            side + 48 * s,
+            insets.bottom + 32 * s,
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                flex: 2,
+                child: Column(
+                  children: [
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: MenuButton(scale: s, hasScore: false),
+                    ),
+                    SizedBox(height: 20 * s),
+                    Expanded(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: GameCard(info: info, scale: s * 1.4),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(width: 48 * s),
+              Expanded(
+                flex: 3,
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
                   child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Container(
-                        width: 128 * s,
-                        height: 128 * s,
-                        decoration: BoxDecoration(
-                          color: info.color,
-                          borderRadius: BorderRadius.circular(32 * s),
+                      if (settings.isEmpty)
+                        Text(
+                          'Tout est prêt',
+                          style: appText(52 * s, weight: 800),
                         ),
-                        child: Icon(
-                          info.icon,
-                          size: 80 * s,
-                          color: const Color(0xFF1C1F2B),
+                      for (final (index, setting) in settings.indexed) ...[
+                        if (index > 0) SizedBox(height: 32 * s),
+                        Text(
+                          setting.label,
+                          style: appText(34 * s, weight: 800),
                         ),
-                      ),
-                      SizedBox(height: 20 * s),
-                      Text(
-                        info.title,
-                        style: appText(
-                          80 * s,
-                          weight: 800,
-                          height: 1,
-                          color: info.color,
-                        ),
-                      ),
-                      SizedBox(height: 10 * s),
-                      Text(
-                        info.description,
-                        style: appText(
-                          30 * s,
-                          weight: 500,
-                          color: AppColors.muted,
-                        ),
-                      ),
-                      if (settings.isNotEmpty) SizedBox(height: 20 * s),
-                      for (final (index, setting) in settings.indexed)
-                        Padding(
-                          padding: EdgeInsets.only(top: 16 * s),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                setting.label,
-                                style: appText(26 * s, weight: 600),
-                              ),
-                              SizedBox(width: 12 * s),
-                              for (final value in setting.choices)
-                                Padding(
-                                  padding: EdgeInsets.only(left: 10 * s),
-                                  child: PillButton(
+                        SizedBox(height: 14 * s),
+                        Row(
+                          children: [
+                            for (final value in setting.choices)
+                              Padding(
+                                padding: EdgeInsets.only(right: 12 * s),
+                                child: Semantics(
+                                  selected: value == _values[index],
+                                  child: BlockButton(
                                     label: setting.nameOf(value),
-                                    light: value == _values[index],
-                                    fontSize: 24,
+                                    // Not by the color alone.
+                                    icon: value == _values[index]
+                                        ? Icons.check_rounded
+                                        : null,
+                                    color: value == _values[index]
+                                        ? AppColors.paper
+                                        : AppColors.wood,
                                     scale: s,
                                     onPressed: () =>
                                         setState(() => _values[index] = value),
                                   ),
                                 ),
-                            ],
-                          ),
+                              ),
+                          ],
                         ),
-                      SizedBox(height: 40 * s),
-                      PillButton(
+                      ],
+                      SizedBox(height: 48 * s),
+                      BlockButton(
                         label: settings.isEmpty
                             ? 'Démarrer'
                             : 'Démarrer le jeu',
                         icon: Icons.play_arrow_rounded,
-                        light: true,
-                        fontSize: 34,
+                        color: info.color,
+                        fontSize: 38,
                         scale: s,
                         onPressed: _start,
                       ),
@@ -172,8 +179,8 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

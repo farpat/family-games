@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../theme.dart';
 import '../game_info.dart';
 import '../turns/turn_game.dart';
 import '../turns/turn_game_screen.dart';
@@ -23,30 +22,6 @@ class MimesScreen extends StatelessWidget {
       turnSeconds: turnSeconds,
       showWord: true,
       game: game,
-      playArea: (context, game, s) => Center(
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Column(
-            children: [
-              Text(
-                'THÈME',
-                style: appText(
-                  28 * s,
-                  color: AppColors.muted,
-                  letterSpacing: 4 * s,
-                ),
-              ),
-              SizedBox(height: 8 * s),
-              Text(game.theme, style: appText(110 * s, weight: 800)),
-              SizedBox(height: 8 * s),
-              Text(
-                'Sans parler, sans montrer du doigt !',
-                style: appText(30 * s, weight: 500, color: AppColors.muted),
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

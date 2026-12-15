@@ -2,7 +2,8 @@ import 'dart:io';
 
 import 'package:audioplayers/audioplayers.dart';
 
-/// Short sounds of the games, made with ffmpeg (see assets/sounds).
+/// Short sounds of the games: wood, tiles and cards, all made by
+/// tool/make_sounds.dart.
 enum Sound {
   /// A team found the word.
   found('found.wav'),
@@ -16,11 +17,23 @@ enum Sound {
   /// One of the last seconds.
   tick('tick.wav'),
 
-  /// A team pressed its buzzer.
-  buzz('buzz.wav'),
+  /// A team pressed its buzzer. Each team has its own pitch: the ear knows
+  /// who has the hand.
+  buzzBlue('buzz_blue.wav'),
+  buzzRed('buzz_red.wav'),
 
-  /// The draw of a round: a roll, then a crash when the last letter lands.
-  drumroll('drumroll.wav');
+  /// A word card turns over.
+  card('card.wav'),
+
+  /// The letter is in the word: its tile lands on the table.
+  tile('tile.wav'),
+
+  /// The letter is not in the word.
+  wrong('wrong.wav'),
+
+  /// The draw of a round: one click per cell of the reels, one note when
+  /// each reel locks.
+  draw('draw.wav');
 
   const Sound(this.file);
 
@@ -33,15 +46,23 @@ enum Sound {
     'FLUTTER_TEST',
   );
 
+  AudioPlayer get _player => _players.putIfAbsent(this, () {
+    final player = AudioPlayer();
+    player.setPlayerMode(PlayerMode.lowLatency);
+    player.setReleaseMode(ReleaseMode.stop);
+    return player;
+  });
+
+  /// Loads the sound, so that its first play is on time.
+  void prepare() {
+    if (!_enabled) return;
+    _player.setSource(AssetSource('sounds/$file')).catchError((_) {});
+  }
+
   /// Plays the sound from the start, without waiting for it.
   void play() {
     if (!_enabled) return;
-    final player = _players.putIfAbsent(this, () {
-      final player = AudioPlayer();
-      player.setPlayerMode(PlayerMode.lowLatency);
-      player.setReleaseMode(ReleaseMode.stop);
-      return player;
-    });
+    final player = _player;
     // A sound that fails must never stop the game.
     player
         .stop()

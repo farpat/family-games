@@ -96,6 +96,7 @@ class _BuzzerState extends State<Buzzer> {
             decoration: BoxDecoration(
               color: team.buzzer,
               shape: BoxShape.circle,
+              border: Border.all(color: AppColors.paper, width: 7 * s),
               boxShadow: [
                 BoxShadow(color: team.buzzerShadow, offset: Offset(0, 10 * s)),
               ],

@@ -1,17 +1,38 @@
-# family_games
+# Jeux en famille
 
-Party games for the family, on one shared tablet.
+Party games for the family, on one shared phone or tablet, with a TV as a second screen if you want.
 
-## Getting Started
+## Start
 
-This project is a starting point for a Flutter application.
+- `cp .env.example .env`, then write your [Groq key](https://console.groq.com/keys) in it. Groq writes new words; without a key or a network, the games use the words of the app. The key ends up inside the APK: keep that file private.
+- `make adb-install`: build the app and install it on the device plugged in by USB.
+- `make flutter-run`: the same with hot reload.
+- `make flutter-test` and `make flutter-analyze`: check the code.
+- `make sounds`: write the sounds again after a change in `tool/make_sounds.dart`.
 
-A few resources to get you started if this is your first Flutter project:
+## How the project is organised
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+```text
+lib/
+  main.dart            starts the app, or the TV board on a second screen
+  menu_screen.dart     the table with one card per game
+  theme.dart           colours, text style, screen scale
+  sounds.dart          the list of the sounds
+  secret_screen.dart   covers the TV before a secret word is drawn
+  games/
+    game_info.dart     name, colour and picture of each game
+    two_letters/       buzzer game
+    hangman/           letter by letter game
+    turns/             rules and screen shared by the three games below
+    mimes/ drawing/ forbidden/
+  words/               new words from Groq, kept on the phone in advance
+  tv/                  the board shown on the TV
+  widgets/             cards, tiles, buttons, clock, setup screen
+android/…/MainActivity.kt   second screen and protection of the secret word
+tool/make_sounds.dart       makes every file of assets/sounds
+test/                       rules, words, and a full turn of each game
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Each game keeps its rules (`*_game.dart`, no display) apart from its screen (`*_screen.dart`). The built-in words are in `games/turns/word_banks.dart` and `games/forbidden/forbidden_words.dart`.
+
+To add a game: its `GameInfo` in `game_info.dart`, its folder in `games/`, its card in `menu_screen.dart`. If its words come from Groq, add a `WordKind` in `words/word_kind.dart`.

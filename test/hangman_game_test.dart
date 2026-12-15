@@ -81,4 +81,17 @@ void main() {
       }
     }
   });
+
+  test('plays the words of the AI first, then its own', () {
+    final fresh = ['Trottinette'];
+    final game = HangmanGame(
+      words: ['Chat'],
+      freshWord: () => fresh.isEmpty ? null : fresh.removeAt(0),
+    );
+    expect(game.word, 'Trottinette');
+
+    game.sayWord();
+    game.nextWord();
+    expect(game.word, 'Chat');
+  });
 }

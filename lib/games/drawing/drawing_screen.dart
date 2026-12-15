@@ -37,7 +37,7 @@ class DrawingScreen extends StatelessWidget {
                 TextSpan(text: game.theme, style: appText(28 * s, weight: 800)),
                 TextSpan(
                   text: '   Sans lettres ni chiffres !',
-                  style: appText(22 * s, weight: 500, color: AppColors.faint),
+                  style: appText(22 * s, weight: 500, color: AppColors.muted),
                 ),
               ],
             ),
