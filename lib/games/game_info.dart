@@ -5,7 +5,7 @@ import '../words/word_kind.dart';
 import '../theme.dart';
 
 /// The picture on the card of a game.
-enum GameArt { tiles, mime, drawing, forbidden, hangman, goose }
+enum GameArt { tiles, mime, drawing, forbidden, hangman, goose, forehead }
 
 /// What a game shows of itself: on its menu card and on its first screen.
 class GameInfo {
@@ -68,6 +68,15 @@ const forbiddenInfo = GameInfo(
   art: GameArt.forbidden,
   words: WordKind.forbidden,
   task: 'Fais deviner ce mot',
+);
+
+const foreheadInfo = GameInfo(
+  title: 'Qui suis-je ?',
+  description: 'Devine le mot que tu portes sur le front.',
+  icon: Icons.psychology_alt_rounded,
+  color: Color(0xFFD3DC9A),
+  art: GameArt.forehead,
+  words: WordKind.forehead,
 );
 
 const hangmanInfo = GameInfo(

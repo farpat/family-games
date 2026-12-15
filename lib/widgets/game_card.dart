@@ -150,6 +150,8 @@ class _Art extends CustomPainter {
         _hangman(canvas);
       case GameArt.goose:
         _goose(canvas);
+      case GameArt.forehead:
+        _forehead(canvas);
     }
   }
 
@@ -306,6 +308,44 @@ class _Art extends CustomPainter {
     canvas.drawRRect(die, _fill(_paper));
     canvas.drawCircle(const Offset(-7, -7), 3.2, _fill(_ink));
     canvas.drawCircle(const Offset(7, 7), 3.2, _fill(_ink));
+    canvas.restore();
+  }
+
+  void _forehead(Canvas canvas) {
+    // A child's face, the phone on its forehead.
+    for (final x in [21.0, 79.0]) {
+      canvas.drawCircle(Offset(x, 62), 7, _fill(_paper));
+      canvas.drawCircle(Offset(x, 62), 7, _line(2.5));
+    }
+    canvas.drawCircle(const Offset(50, 60), 30, _fill(_paper));
+    canvas.drawCircle(const Offset(50, 60), 30, _line(2.5));
+    for (final x in [39.0, 61.0]) {
+      canvas.drawCircle(Offset(x, 63), 3.5, _fill(_ink));
+    }
+    canvas.drawPath(
+      Path()
+        ..moveTo(39, 73)
+        ..quadraticBezierTo(50, 84, 61, 73),
+      _line(3, _red),
+    );
+    canvas.save();
+    canvas.translate(50, 36);
+    canvas.rotate(-0.06);
+    final phone = RRect.fromRectAndRadius(
+      Rect.fromCenter(center: Offset.zero, width: 62, height: 34),
+      const Radius.circular(6),
+    );
+    canvas.drawRRect(phone, _fill(_ink));
+    canvas.drawRRect(phone.deflate(3.5), _fill(AppColors.peach));
+    final mark = TextPainter(
+      text: TextSpan(
+        text: '?',
+        style: appText(25, weight: 800, color: _ink, height: 1),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    mark.paint(canvas, Offset(-mark.width / 2, -mark.height / 2));
+    mark.dispose();
     canvas.restore();
   }
 

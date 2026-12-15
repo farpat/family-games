@@ -18,7 +18,7 @@ SecretWord? checkCard(WordKind kind, SecretWord card) {
   final longest = kind == WordKind.actionOrTruth ? 80 : 40;
   if (word.isEmpty || word.length > longest) return null;
   switch (kind) {
-    case WordKind.mime || WordKind.drawing:
+    case WordKind.mime || WordKind.drawing || WordKind.forehead:
       return SecretWord(card.theme, word);
     case WordKind.actionOrTruth:
       // Only a question can be a truth.

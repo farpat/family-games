@@ -21,6 +21,15 @@ import 'word_banks.dart';
 typedef PlayAreaBuilder =
     Widget Function(BuildContext context, TurnGame game, double scale);
 
+/// Replaces the whole page of the turn. [clock] goes from 0 to 1.
+typedef PlayingPageBuilder =
+    Widget Function(
+      BuildContext context,
+      TurnGame game,
+      Animation<double> clock,
+      double scale,
+    );
+
 /// Shared screen of the turn games. One player reads a secret word that the
 /// TV does not show, then mimes or draws it for the team.
 class TurnGameScreen extends StatefulWidget {
@@ -35,8 +44,18 @@ class TurnGameScreen extends StatefulWidget {
     this.clockInBand = false,
     this.chainWords = false,
     this.showWord = false,
+    this.readyLabel = 'Voir mon mot',
+    this.secretPage,
+    this.playingPage,
     this.game,
   });
+
+  /// The button that starts the turn of a team.
+  final String readyLabel;
+
+  /// Other pages than the shared ones, for a phone worn on the forehead.
+  final PlayAreaBuilder? secretPage;
+  final PlayingPageBuilder? playingPage;
 
   /// A turn goes on until the time is over, word after word.
   final bool chainWords;
@@ -196,14 +215,18 @@ class _TurnGameScreenState extends State<TurnGameScreen>
             scale: s,
             onReveal: _reveal,
           ),
-          TurnPhase.secret => _Secret(widget: widget, game: _game, scale: s),
-          TurnPhase.playing => _Playing(
-            widget: widget,
-            game: _game,
-            clock: _clock,
-            scale: s,
-            board: () => _board,
-          ),
+          TurnPhase.secret =>
+            widget.secretPage?.call(context, _game, s) ??
+                _Secret(widget: widget, game: _game, scale: s),
+          TurnPhase.playing =>
+            widget.playingPage?.call(context, _game, _clock, s) ??
+                _Playing(
+                  widget: widget,
+                  game: _game,
+                  clock: _clock,
+                  scale: s,
+                  board: () => _board,
+                ),
           TurnPhase.result => _Result(game: _game, scale: s),
         },
       ),
@@ -357,8 +380,10 @@ class _Ready extends StatelessWidget {
                           ),
                           SizedBox(height: 28 * s),
                           BlockButton(
-                            label: 'Voir mon mot',
-                            icon: Icons.visibility_rounded,
+                            label: widget.readyLabel,
+                            icon: widget.secretPage == null
+                                ? Icons.visibility_rounded
+                                : Icons.play_arrow_rounded,
                             color: AppColors.paper,
                             fontSize: 32,
                             scale: s,

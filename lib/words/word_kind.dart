@@ -40,6 +40,21 @@ enum WordKind {
         'évident au début, sans répéter le mot lui-même ni un mot de sa '
         'famille.',
   ),
+  forehead(
+    count: 18,
+    themes: [
+      'Animal',
+      'Métier',
+      'Personnage célèbre',
+      "Héros d'histoire",
+      'Objet',
+      'Nourriture',
+    ],
+    rule:
+        'Un joueur porte le mot sur son front sans le voir, et son équipe le '
+        'lui fait deviner en quelques secondes : des mots de 1 à 3 mots, très '
+        'faciles à expliquer, que petits et grands connaissent en France.',
+  ),
   hangman(
     count: 18,
     themes: [

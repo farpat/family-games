@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'games/drawing/drawing_screen.dart';
 import 'games/forbidden/forbidden_screen.dart';
+import 'games/forehead/forehead_screen.dart';
 import 'games/game_info.dart';
 import 'games/goose/goose_screen.dart';
 import 'games/hangman/hangman_screen.dart';
@@ -53,6 +54,16 @@ class MenuScreen extends StatelessWidget {
             timeSetting(initial: 60, choices: const [30, 60, 90]),
           ],
           (values) => MimesScreen(turnSeconds: values[0]),
+        ),
+      ),
+      GameCard(
+        info: foreheadInfo,
+        scale: s,
+        onTap: () => _setup(
+          context,
+          foreheadInfo,
+          settings: [timeSetting(initial: 60)],
+          (values) => ForeheadScreen(turnSeconds: values[0]),
         ),
       ),
       GameCard(
