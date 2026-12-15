@@ -127,85 +127,92 @@ class MenuScreen extends StatelessWidget {
         ),
       ),
     ];
-    return Scaffold(
-      body: GameTable(
-        child: SafeArea(
-          child: Padding(
-            padding: EdgeInsets.symmetric(vertical: 28 * s),
-            child: Column(
-              children: [
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 28 * s),
-                  child: Row(
-                    children: [
-                      SizedBox(
-                        width: 180 * s,
-                        child: BlockButton(
-                          label: 'Quitter',
-                          icon: Icons.arrow_back_rounded,
-                          fontSize: 22,
-                          scale: s,
-                          onPressed: SystemNavigator.pop,
+    return PopScope(
+      canPop: false,
+      // Android only sends the app to the background with its back arrow.
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) SystemNavigator.pop();
+      },
+      child: Scaffold(
+        body: GameTable(
+          child: SafeArea(
+            child: Padding(
+              padding: EdgeInsets.symmetric(vertical: 28 * s),
+              child: Column(
+                children: [
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 28 * s),
+                    child: Row(
+                      children: [
+                        SizedBox(
+                          width: 180 * s,
+                          child: BlockButton(
+                            label: 'Quitter',
+                            icon: Icons.arrow_back_rounded,
+                            fontSize: 22,
+                            scale: s,
+                            onPressed: SystemNavigator.pop,
+                          ),
                         ),
-                      ),
-                      SizedBox(width: 24 * s),
-                      Expanded(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: _TileTitle(scale: s),
+                        SizedBox(width: 24 * s),
+                        Expanded(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: _TileTitle(scale: s),
+                          ),
                         ),
-                      ),
-                      // Keeps the title in the middle.
-                      SizedBox(width: 204 * s),
-                    ],
+                        // Keeps the title in the middle.
+                        SizedBox(width: 204 * s),
+                      ],
+                    ),
                   ),
-                ),
-                SizedBox(height: 10 * s),
-                Text(
-                  'Choisissez un jeu',
-                  style: appText(26 * s, weight: 600, color: AppColors.muted),
-                ),
-                SizedBox(height: 12 * s),
-                Expanded(
-                  child: Center(
-                    // Cards stay big enough to read: the last ones are a
-                    // swipe away.
-                    child: SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      padding: EdgeInsets.symmetric(horizontal: 20 * s),
-                      child: FittedBox(
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(vertical: 12 * s),
-                          child: Row(
-                            children: [
-                              for (final (index, card) in cards.indexed)
-                                Padding(
-                                  padding: EdgeInsets.fromLTRB(
-                                    8 * s,
-                                    index.isOdd ? 10 * s : 0,
-                                    8 * s,
-                                    index.isOdd ? 0 : 10 * s,
+                  SizedBox(height: 10 * s),
+                  Text(
+                    'Choisissez un jeu',
+                    style: appText(26 * s, weight: 600, color: AppColors.muted),
+                  ),
+                  SizedBox(height: 12 * s),
+                  Expanded(
+                    child: Center(
+                      // Cards stay big enough to read: the last ones are a
+                      // swipe away.
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        padding: EdgeInsets.symmetric(horizontal: 20 * s),
+                        child: FittedBox(
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(vertical: 12 * s),
+                            child: Row(
+                              children: [
+                                for (final (index, card) in cards.indexed)
+                                  Padding(
+                                    padding: EdgeInsets.fromLTRB(
+                                      8 * s,
+                                      index.isOdd ? 10 * s : 0,
+                                      8 * s,
+                                      index.isOdd ? 0 : 10 * s,
+                                    ),
+                                    // Laid by hand on the table.
+                                    child: Transform.rotate(
+                                      angle: const [
+                                        -0.03,
+                                        0.015,
+                                        -0.01,
+                                        0.02,
+                                        -0.02,
+                                      ][index % 5],
+                                      child: card,
+                                    ),
                                   ),
-                                  // Laid by hand on the table.
-                                  child: Transform.rotate(
-                                    angle: const [
-                                      -0.03,
-                                      0.015,
-                                      -0.01,
-                                      0.02,
-                                      -0.02,
-                                    ][index % 5],
-                                    child: card,
-                                  ),
-                                ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
                       ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

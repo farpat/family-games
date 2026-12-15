@@ -14,19 +14,25 @@ Future<void> openGame(WidgetTester tester, String title) async {
 }
 
 void main() {
-  testWidgets('the menu leaves the app', (tester) async {
-    final calls = <String>[];
-    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-      SystemChannels.platform,
-      (call) async {
-        calls.add(call.method);
-        return null;
-      },
-    );
-    await tester.pumpWidget(const FamilyGamesApp());
-    await tester.tap(find.text('Quitter'));
-    expect(calls, contains('SystemNavigator.pop'));
-  });
+  for (final (name, leave) in <(String, Future<void> Function(WidgetTester))>[
+    ('its button', (tester) => tester.tap(find.text('Quitter'))),
+    ('the back arrow', (tester) => tester.binding.handlePopRoute()),
+  ]) {
+    testWidgets('the menu leaves the app with $name', (tester) async {
+      final calls = <String>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          calls.add(call.method);
+          return null;
+        },
+      );
+      await tester.pumpWidget(const FamilyGamesApp());
+      calls.clear();
+      await leave(tester);
+      expect(calls, contains('SystemNavigator.pop'));
+    });
+  }
 
   for (final size in [const Size(1280, 800), const Size(844, 390)]) {
     testWidgets('menu opens the game at $size', (tester) async {

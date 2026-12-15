@@ -187,6 +187,9 @@ class MainActivity : FlutterActivity() {
         tvEngine = engine
     }
 
+    /// Quitting also takes the app out of the recent apps.
+    override fun finish() = finishAndRemoveTask()
+
     override fun onStop() {
         // The TV mirrors the phone again while the app is in the background.
         hideTv()
