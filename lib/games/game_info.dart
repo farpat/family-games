@@ -5,7 +5,7 @@ import '../words/word_kind.dart';
 import '../theme.dart';
 
 /// The picture on the card of a game.
-enum GameArt { tiles, mime, drawing, forbidden, hangman }
+enum GameArt { tiles, mime, drawing, forbidden, hangman, goose }
 
 /// What a game shows of itself: on its menu card and on its first screen.
 class GameInfo {
@@ -77,4 +77,13 @@ const hangmanInfo = GameInfo(
   color: Color(0xFFB9D3EA),
   art: GameArt.hangman,
   words: WordKind.hangman,
+);
+
+const gooseInfo = GameInfo(
+  title: "Jeu de l'oie",
+  description: 'Avance au dé, relève actions et vérités.',
+  icon: Icons.casino_rounded,
+  color: Color(0xFFF1B8C6),
+  art: GameArt.goose,
+  words: WordKind.actionOrTruth,
 );

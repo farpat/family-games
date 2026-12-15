@@ -1,0 +1,211 @@
+import 'dart:math';
+
+import 'package:family_games/games/goose/goose_board.dart';
+import 'package:family_games/games/goose/goose_cards.dart';
+import 'package:family_games/games/goose/goose_game.dart';
+import 'package:family_games/games/team.dart';
+import 'package:family_games/words/secret_word.dart';
+import 'package:family_games/words/word_kind.dart';
+import 'package:family_games/words/word_parser.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// A die that gives these faces, then always the last one. The other draws
+/// take the first choice.
+class FakeDie implements Random {
+  FakeDie(this.faces);
+
+  final List<int> faces;
+
+  @override
+  int nextInt(int max) {
+    if (max != 6) return 0;
+    return (faces.length > 1 ? faces.removeAt(0) : faces.first) - 1;
+  }
+
+  @override
+  bool nextBool() => false;
+
+  @override
+  double nextDouble() => 0;
+}
+
+void main() {
+  GooseGame gameWith(List<int> faces, {int teamSize = 3}) =>
+      GooseGame(squares: 28, teamSize: teamSize, random: FakeDie(faces));
+
+  void play(GooseGame game) {
+    game.roll();
+    while (game.phase == GoosePhase.moving) {
+      game.step();
+    }
+  }
+
+  test('a plain square gives the turn to the other team', () {
+    final game = gameWith([2]);
+    play(game);
+    expect(game.positionOf(Team.blue), 2);
+    expect(game.team, Team.red);
+    expect(game.phase, GoosePhase.ready);
+  });
+
+  for (final (success, position, news) in [
+    (true, 5, GooseNews.success),
+    (false, 2, GooseNews.failure),
+  ]) {
+    test('a card judged $success leaves the pawn on $position', () {
+      final game = gameWith([5]);
+      play(game);
+      expect(game.phase, GoosePhase.choosing);
+      game.choose(ChallengeKind.action);
+      expect(game.challenge!.kind, ChallengeKind.action);
+      game.judge(success: success);
+      expect(game.positionOf(Team.blue), position);
+      expect(game.news, news);
+      expect(game.team, Team.red);
+    });
+  }
+
+  test('a failed card costs more near the end', () {
+    // Each team goes to 6, a goose, then 12. Blue: 18, a goose, then 21.
+    final game = gameWith([6, 6, 6, 6, 6, 3]);
+    for (var i = 0; i < 6; i++) {
+      play(game);
+    }
+    game.choose(ChallengeKind.action);
+    expect(game.challenge!.level, 3);
+    game.judge(success: false);
+    expect(game.lost, 5);
+    expect(game.positionOf(Team.blue), 16);
+  });
+
+  for (final (action, second, third) in [
+    ('Fais 10 pompes', 'Fais 15 pompes', 'Fais 20 pompes'),
+    ('Fais 3 grimaces', 'Fais 5 grimaces', 'Fais 6 grimaces'),
+    ('Fais 20 sauts', 'Fais 30 sauts', 'Fais 30 sauts'),
+    ('Faites 10 tours', 'Faites 10 tours', 'Faites 10 tours'),
+    (
+      'Tiens 20 secondes sur un pied',
+      'Tiens 30 secondes sur un pied',
+      'Tiens 40 secondes sur un pied',
+    ),
+    (
+      'Dites 10 animaux en 15 secondes',
+      'Dites 10 animaux en 15 secondes',
+      'Dites 10 animaux en 15 secondes',
+    ),
+  ]) {
+    test('"$action" gets harder', () {
+      expect(harden(action, 1), action);
+      expect(harden(action, 2), second);
+      expect(harden(action, 3), third);
+    });
+  }
+
+  test('a failed card never goes behind the start', () {
+    final game = gameWith([1]);
+    play(game);
+    game.choose(ChallengeKind.truth);
+    game.judge(success: false);
+    expect(game.positionOf(Team.blue), 0);
+  });
+
+  test('the goose gives another roll', () {
+    final game = gameWith([6]);
+    play(game);
+    expect(game.news, GooseNews.goose);
+    expect(game.team, Team.blue);
+    expect(game.phase, GoosePhase.ready);
+  });
+
+  test('the well makes the team miss one turn', () {
+    // Blue: 6 (goose) then 4 = 10, the well.
+    final game = gameWith([6, 4, 2, 2, 2]);
+    play(game);
+    play(game);
+    expect(game.news, GooseNews.well);
+    expect(game.team, Team.red);
+    play(game);
+    expect(game.skipped, Team.blue);
+    expect(game.team, Team.red);
+    play(game);
+    expect(game.team, Team.blue);
+  });
+
+  test('a failed card is still told when the other team is in the well', () {
+    final game = gameWith([6, 4, 5]);
+    for (var i = 0; i < 3; i++) {
+      play(game);
+    }
+    game.choose(ChallengeKind.action);
+    game.judge(success: false);
+    expect(game.news, GooseNews.failure);
+    expect(game.newsTeam, Team.red);
+    expect(game.skipped, Team.blue);
+    expect(game.team, Team.red);
+  });
+
+  test('both teams in the well miss a turn each', () {
+    final game = gameWith([6, 4, 6, 4]);
+    for (var i = 0; i < 4; i++) {
+      play(game);
+    }
+    expect(game.news, GooseNews.well);
+    expect(game.team, Team.blue);
+  });
+
+  test('the first team at the end wins, even with a bigger number', () {
+    final game = gameWith([6]);
+    // 6 and 18 are geese, 12 and 24 are plain.
+    while (game.phase != GoosePhase.won) {
+      play(game);
+    }
+    expect(game.team, Team.blue);
+    expect(game.positionOf(Team.blue), 27);
+    game.restart();
+    expect(game.positionOf(Team.blue), 0);
+    expect(game.team, Team.red);
+  });
+
+  test('a team of 2 asks the AI for no card of 3 players', () {
+    final asked = <Set<String>>[];
+    final game = GooseGame(
+      squares: 28,
+      teamSize: 2,
+      random: FakeDie([1]),
+      freshCard: (themes) {
+        asked.add(themes);
+        return const SecretWord('Vérité à 2', 'Chien ou chat ?');
+      },
+    );
+    play(game);
+    game.choose(ChallengeKind.truth);
+    expect(asked.single, {'Vérité à 1', 'Vérité à 2'});
+    expect(game.challenge!.players, 2);
+    expect(game.challenge!.text, 'Chien ou chat ?');
+  });
+
+  test('the bank has the themes of the AI, without doubles', () {
+    expect(challengeBank.keys, WordKind.actionOrTruth.themes);
+    for (final MapEntry(key: theme, value: texts) in challengeBank.entries) {
+      for (final text in texts) {
+        final card = checkCard(WordKind.actionOrTruth, SecretWord(theme, text));
+        expect(card?.word, text, reason: text);
+      }
+    }
+    final cards = challengeBank.values.expand((texts) => texts).toList();
+    expect(cards.toSet(), hasLength(cards.length));
+  });
+
+  for (final MapEntry(key: squares, value: (columns, rows))
+      in gooseGrids.entries) {
+    test('the path of $squares squares fills its board, step by step', () {
+      final path = spiral(columns, rows);
+      expect(path, hasLength(squares));
+      expect(path.toSet(), hasLength(squares));
+      for (var i = 1; i < path.length; i++) {
+        final ((x, y), (lastX, lastY)) = (path[i], path[i - 1]);
+        expect((x - lastX).abs() + (y - lastY).abs(), 1);
+      }
+    });
+  }
+}

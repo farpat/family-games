@@ -121,6 +121,10 @@ void main() {
     note(0, 659.26, 0.4, 0.08);
   });
   write('card', 260, card);
+  write('goose', 620, () {
+    honk(0, 0.2);
+    honk(260, 0.32);
+  });
 }
 
 /// A small table gong. Its tones do not match, like those of real metal.
@@ -137,6 +141,23 @@ void gong() {
     // A second voice, slightly apart, makes the metal shimmer.
     add(0, 1.8, (t) => level * 0.6 * tone(221.5 * ratio, t) * exp(-t / decay));
   }
+}
+
+/// A goose: a nasal voice that jumps up, then falls.
+void honk(double ms, double seconds) {
+  var phase = 0.0;
+  add(ms, seconds, (t) {
+    final part = t / seconds;
+    final hz = 330 + 150 * sin(pi * min(1, part * 1.6)) - 60 * part;
+    phase += 2 * pi * hz / rate;
+    var sum = 0.0;
+    for (var n = 1; n <= 14; n++) {
+      // The throat rings around 1200 Hz.
+      final near = (hz * n - 1200) / 700;
+      sum += sin(phase * n) * (0.25 + exp(-near * near)) / sqrt(n);
+    }
+    return sum * (1 + 0.12 * noise()) * min(1, t / 0.015) * (1 - part * part);
+  });
 }
 
 /// Paper rubs on paper, then the card snaps on the table.

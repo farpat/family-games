@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../games/game_info.dart';
 import '../theme.dart';
+import 'goose_picture.dart';
 
 /// The playing card of a game. The same card lies on the menu table and on
 /// the setup screen, and flies from one to the other.
@@ -147,6 +148,8 @@ class _Art extends CustomPainter {
         _forbidden(canvas);
       case GameArt.hangman:
         _hangman(canvas);
+      case GameArt.goose:
+        _goose(canvas);
     }
   }
 
@@ -280,6 +283,30 @@ class _Art extends CustomPainter {
     canvas.drawCircle(const Offset(68, 66), 22, _fill(_paper));
     canvas.drawCircle(const Offset(68, 66), 18, _line(7, _red));
     canvas.drawLine(const Offset(56, 54), const Offset(80, 78), _line(7, _red));
+  }
+
+  void _goose(Canvas canvas) {
+    canvas.save();
+    canvas.translate(0, 4);
+    canvas.scale(0.82);
+    GoosePicture.draw(canvas);
+    canvas.restore();
+    // A die that shows two.
+    canvas.save();
+    canvas.translate(79, 79);
+    canvas.rotate(0.2);
+    final die = RRect.fromRectAndRadius(
+      Rect.fromCenter(center: Offset.zero, width: 30, height: 30),
+      const Radius.circular(7),
+    );
+    canvas.drawRRect(
+      die.shift(const Offset(0, 4)),
+      _fill(const Color(0xFF8A5E48)),
+    );
+    canvas.drawRRect(die, _fill(_paper));
+    canvas.drawCircle(const Offset(-7, -7), 3.2, _fill(_ink));
+    canvas.drawCircle(const Offset(7, 7), 3.2, _fill(_ink));
+    canvas.restore();
   }
 
   void _hangman(Canvas canvas) {

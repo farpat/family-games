@@ -28,7 +28,10 @@ enum Sound {
   /// The letter is in the word: its tile lands on the table.
   tile('tile.wav'),
 
-  /// The letter is not in the word.
+  /// A pawn lands on a goose, which honks.
+  goose('goose.wav'),
+
+  /// The letter is not in the word, or the card is failed.
   wrong('wrong.wav'),
 
   /// The draw of a round: one click per cell of the reels, one note when

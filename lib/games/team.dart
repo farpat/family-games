@@ -31,6 +31,8 @@ enum Team {
     required this.onBuzzer,
   });
 
+  Team get other => this == blue ? red : blue;
+
   final String name;
   final String shortName;
   final String buzzedText;

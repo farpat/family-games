@@ -54,11 +54,12 @@ class GroqWordWriter implements WordWriter {
   }
 
   Map<String, Object> _body(WordKind kind, List<String> played) {
-    // A few themes at a time: the words are more varied.
-    final themes = ([...kind.themes]..shuffle(_random)).take(3).toList();
+    final themes = ([
+      ...kind.themes,
+    ]..shuffle(_random)).take(kind.themesAsked).toList();
     return {
       'model': _model,
-      'temperature': 1,
+      'temperature': kind.temperature,
       'reasoning_effort': 'medium',
       'max_completion_tokens': 4000,
       'messages': [

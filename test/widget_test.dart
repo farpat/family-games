@@ -62,6 +62,46 @@ void main() {
       expect(find.text('8 erreurs possibles'), findsOneWidget);
     });
 
+    testWidgets('Jeu de l\'oie plays a card at $size', (tester) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(const FamilyGamesApp());
+      await tester.tap(find.text("Jeu de l'oie"));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Démarrer le jeu'));
+      await tester.pumpAndSettle();
+
+      // Rolls until a pawn is on a card. The teams may go through geese and
+      // wells before.
+      for (var i = 0; i < 60; i++) {
+        if (find.text('Action ou vérité ?').evaluate().isNotEmpty) break;
+        // A lucky team can win without a card.
+        final again = find.text('Nouvelle course');
+        if (again.evaluate().isNotEmpty) {
+          await tester.tap(again);
+          await tester.pumpAndSettle();
+        }
+        await tester.tap(find.text('Lancer le dé'));
+        await tester.pump();
+        expect(find.text('Lancer le dé'), findsNothing);
+        for (var tick = 0; tick < 30; tick++) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+      }
+      await tester.tap(find.text('Vérité'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Vérité à'), findsOneWidget);
+      await tester.tap(find.textContaining('Raté, recule de'));
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining(RegExp(r'recule de \d cases')),
+        findsOneWidget,
+      );
+      expect(find.text('Lancer le dé'), findsOneWidget);
+    });
+
     for (final title in ['Mimes', 'Dessin à deviner', 'Tabou']) {
       testWidgets('$title plays a turn at $size', (tester) async {
         tester.view.physicalSize = size;

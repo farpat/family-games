@@ -747,7 +747,7 @@ class _Result extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = scale;
-    final next = game.team == Team.blue ? Team.red : Team.blue;
+    final next = game.team.other;
     return GameTable(
       color: game.found ? game.team.band : AppColors.felt,
       child: Padding(

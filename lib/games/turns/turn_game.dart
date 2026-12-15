@@ -132,7 +132,7 @@ class TurnGame extends ChangeNotifier {
   /// The other team plays.
   void nextTurn() {
     if (phase != TurnPhase.result) return;
-    team = team == Team.blue ? Team.red : Team.blue;
+    team = team.other;
     turnsPlayed++;
     phase = TurnPhase.ready;
     notifyListeners();

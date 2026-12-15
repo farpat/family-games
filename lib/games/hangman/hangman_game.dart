@@ -148,7 +148,7 @@ class HangmanGame extends ChangeNotifier {
   /// The other team gets a new word.
   void nextWord() {
     if (phase == HangmanPhase.playing) return;
-    team = team == Team.blue ? Team.red : Team.blue;
+    team = team.other;
     _drawWord();
     notifyListeners();
   }

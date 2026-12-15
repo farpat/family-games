@@ -62,6 +62,26 @@ void main() {
     expect(stock.take(WordKind.mime), isNull);
   });
 
+  test('gives only the themes asked, and asks for more of them', () async {
+    final writer = WordWriterSpy(
+      () => [
+        ...words('Mot', 10),
+        const SecretWord('Vérité à 1', 'Quel est ton plat préféré ?'),
+      ],
+    );
+    final stock = WordStock(writer: writer);
+    await stock.refill(WordKind.actionOrTruth);
+
+    const themes = {'Vérité à 1', 'Vérité à 2'};
+    expect(
+      stock.take(WordKind.actionOrTruth, themes: themes)!.theme,
+      'Vérité à 1',
+    );
+    // Ten other cards are left, but none of these themes.
+    expect(writer.played, hasLength(2));
+    expect(stock.take(WordKind.actionOrTruth, themes: themes), isNull);
+  });
+
   test('a failure gives no word and is not retried at once', () async {
     final writer = WordWriterSpy(() => throw const SocketException('Off'));
     final stock = WordStock(writer: writer);
@@ -80,7 +100,7 @@ void main() {
       writer: WordWriterSpy(
         () => [
           for (var i = 0; i < 10; i++)
-            SecretWord('Objet', 'Mot$i', const ['A', 'B']),
+            SecretWord('Objet', 'Mot$i', const ['A', 'B', 'C', 'D', 'E']),
         ],
       ),
       file: file,
@@ -92,8 +112,26 @@ void main() {
     final left = [for (var i = 0; i < 9; i++) next.take(WordKind.forbidden)!];
 
     expect(left.map((word) => word.word), isNot(contains(first.word)));
-    expect(left.first.forbidden, ['A', 'B']);
+    expect(left.first.forbidden, ['A', 'B', 'C', 'D', 'E']);
     expect(next.take(WordKind.forbidden), isNull);
+  });
+
+  test('drops the saved words that break the rules of today', () {
+    final folder = Directory.systemTemp.createTempSync();
+    addTearDown(() => folder.deleteSync(recursive: true));
+    final file = File('${folder.path}/words.json')
+      ..writeAsStringSync(
+        '{"actionOrTruth": {"seen": [], "ready": ['
+        '{"theme": "Vérité à 1", "word": "Quel animal serais-tu ?"}, '
+        '{"theme": "Vérité à 1", "word": "Quel est ton pire défaut ?"}]}}',
+      );
+    final stock = WordStock(writer: null, file: file);
+
+    expect(
+      stock.take(WordKind.actionOrTruth)!.word,
+      'Quel est ton pire défaut ?',
+    );
+    expect(stock.take(WordKind.actionOrTruth), isNull);
   });
 
   test('a broken file does not stop the game', () {

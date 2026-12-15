@@ -8,10 +8,18 @@ import 'block.dart';
 /// Back to the game list. Asks first once a team has scored, so that a
 /// wrong tap does not lose the game.
 class MenuButton extends StatelessWidget {
-  const MenuButton({super.key, required this.scale, required this.hasScore});
+  const MenuButton({
+    super.key,
+    required this.scale,
+    required this.hasScore,
+    this.loss = 'Les scores seront perdus.',
+  });
 
   final double scale;
   final bool hasScore;
+
+  /// What leaving costs, under the question.
+  final String loss;
 
   Future<void> _leave(BuildContext context) async {
     final navigator = Navigator.of(context);
@@ -43,7 +51,7 @@ class MenuButton extends StatelessWidget {
                 ),
                 SizedBox(height: 8 * s),
                 Text(
-                  'Les scores seront perdus.',
+                  loss,
                   style: appText(
                     26 * s,
                     weight: 500,

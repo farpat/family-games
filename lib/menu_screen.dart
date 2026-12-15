@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'games/drawing/drawing_screen.dart';
 import 'games/forbidden/forbidden_screen.dart';
 import 'games/game_info.dart';
+import 'games/goose/goose_screen.dart';
 import 'games/hangman/hangman_screen.dart';
 import 'games/mimes/mimes_screen.dart';
 import 'games/forbidden/forbidden_words.dart';
@@ -87,6 +88,29 @@ class MenuScreen extends StatelessWidget {
         info: hangmanInfo,
         scale: s,
         onTap: () => _setup(context, hangmanInfo, (_) => const HangmanScreen()),
+      ),
+      GameCard(
+        info: gooseInfo,
+        scale: s,
+        onTap: () => _setup(
+          context,
+          gooseInfo,
+          settings: const [
+            GameSetting(
+              label: 'Joueurs par équipe',
+              choices: [2, 3],
+              names: ['2', '3 ou plus'],
+              initial: 3,
+            ),
+            GameSetting(
+              label: 'Longueur de la course',
+              choices: [28, 40, 54],
+              names: ['Courte', 'Moyenne', 'Longue'],
+              initial: 28,
+            ),
+          ],
+          (values) => GooseScreen(teamSize: values[0], squares: values[1]),
+        ),
       ),
     ];
     return Scaffold(

@@ -399,7 +399,7 @@ class _End extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = scale;
-    final next = game.team == Team.blue ? Team.red : Team.blue;
+    final next = game.team.other;
     final won = game.phase == HangmanPhase.won;
     return Center(
       child: FittedBox(

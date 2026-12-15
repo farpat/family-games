@@ -23,6 +23,7 @@ lib/
     game_info.dart     name, colour and picture of each game
     two_letters/       buzzer game
     hangman/           letter by letter game
+    goose/             race on a board, with actions and truths
     turns/             rules and screen shared by the three games below
     mimes/ drawing/ forbidden/
   words/               new words from Groq, kept on the phone in advance
@@ -33,6 +34,6 @@ tool/make_sounds.dart       makes every file of assets/sounds
 test/                       rules, words, and a full turn of each game
 ```
 
-Each game keeps its rules (`*_game.dart`, no display) apart from its screen (`*_screen.dart`). The built-in words are in `games/turns/word_banks.dart` and `games/forbidden/forbidden_words.dart`.
+Each game keeps its rules (`*_game.dart`, no display) apart from its screen (`*_screen.dart`). The built-in words are in `games/turns/word_banks.dart`, `games/forbidden/forbidden_words.dart` and `games/goose/goose_cards.dart`.
 
 To add a game: its `GameInfo` in `game_info.dart`, its folder in `games/`, its card in `menu_screen.dart`. If its words come from Groq, add a `WordKind` in `words/word_kind.dart`.

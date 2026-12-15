@@ -8,16 +8,59 @@ List<SecretWord> parseWords(WordKind kind, String answer) {
   final cards = (jsonDecode(answer) as Map<String, Object?>)['cards']! as List;
   return [
     for (final card in cards.cast<Map<String, Object?>>())
-      ?_clean(kind, SecretWord.fromJson(card)),
+      ?checkCard(kind, SecretWord.fromJson(card)),
   ];
 }
 
-SecretWord? _clean(WordKind kind, SecretWord card) {
+/// The card as a game shows it, or null when no game can use it.
+SecretWord? checkCard(WordKind kind, SecretWord card) {
   final word = _tidy(card.word);
-  if (word.isEmpty || word.length > 40) return null;
+  final longest = kind == WordKind.actionOrTruth ? 80 : 40;
+  if (word.isEmpty || word.length > longest) return null;
   switch (kind) {
     case WordKind.mime || WordKind.drawing:
       return SecretWord(card.theme, word);
+    case WordKind.actionOrTruth:
+      // Only a question can be a truth.
+      final truth = card.theme.startsWith('Vérité');
+      if (truth != word.endsWith('?')) return null;
+      // The other team counts: an action has a number.
+      if (!truth && !word.contains(RegExp(r'\d'))) return null;
+      // The AI writes clumsy sentences with these two turns.
+      if (RegExp(
+        r'^(Fais|Faites) \d+ secondes|\ba le plus de\b',
+      ).hasMatch(word)) {
+        return null;
+      }
+      // Two roles make an action hard to understand.
+      if (!truth &&
+          RegExp("l'(un|autre)\\b", caseSensitive: false).hasMatch(word)) {
+        return null;
+      }
+      // Children play: nobody falls on their head. A headstand needs a wall.
+      if (!truth &&
+          RegExp(
+            r'poirier(?!.*\bmur\b)|pyramide|acrobat|salto|galipette|roulade|en arrière|sur les épaules',
+            caseSensitive: false,
+          ).hasMatch(word)) {
+        return null;
+      }
+      // A truth is about real life, not about what could be.
+      if (truth &&
+          RegExp(
+            r"\bsi (tu|vous)\b|\w{2,}rai(s|t|ent)\b|\w{2,}riez\b",
+            caseSensitive: false,
+          ).hasMatch(word)) {
+        return null;
+      }
+      // A group must give the same answer: the name of one of them.
+      if (truth &&
+          !card.theme.endsWith(' 1') &&
+          !RegExp('^Qui de vous (deux|trois) (?!a déjà)').hasMatch(word)) {
+        return null;
+      }
+      // A card has no final point.
+      return SecretWord(card.theme, word.replaceFirst(RegExp(r'\.$'), ''));
     case WordKind.hangman:
       // Only letters that have a key. Œ is two letters: no fair way to call it.
       final fair = RegExp(r"^[a-zàâäéèêëîïôöùûüÿç' -]{4,14}$");

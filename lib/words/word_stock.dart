@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'groq_word_writer.dart';
 import 'secret_word.dart';
 import 'word_kind.dart';
+import 'word_parser.dart';
 import 'word_writer.dart';
 
 const _groqKey = String.fromEnvironment('GROQ_API_KEY');
@@ -26,6 +27,12 @@ class WordStock {
 
   /// Below this, new words are on their way.
   static const _low = 8;
+
+  /// The same for one part of the themes: it is smaller.
+  static const _lowPart = 4;
+
+  /// The oldest words go first: some themes may never be taken.
+  static const _readyMax = 60;
 
   /// Words of past games the AI must not give again.
   static const _seenMax = 300;
@@ -51,27 +58,35 @@ class WordStock {
   final Map<WordKind, DateTime> _failures = {};
   bool _loaded = false;
 
-  /// The next word, or null when the game must use its own bank.
-  SecretWord? take(WordKind kind) {
+  /// The next word, or null when the game must use its own bank. With
+  /// [themes], only a word of one of them.
+  SecretWord? take(WordKind kind, {Set<String>? themes}) {
     _load();
     final ready = _ready[kind]!;
-    final word = ready.isEmpty ? null : ready.removeAt(0);
+    final index = ready.indexWhere(
+      (word) => themes?.contains(word.theme) ?? true,
+    );
+    final word = index < 0 ? null : ready.removeAt(index);
     if (word != null) {
       final seen = _seen[kind]!..add(word.word);
       if (seen.length > _seenMax) seen.removeAt(0);
       _save();
     }
-    refill(kind);
+    refill(kind, themes: themes);
     return word;
   }
 
   /// Asks for new words when few are left. Never throws.
-  Future<void> refill(WordKind kind) {
+  Future<void> refill(WordKind kind, {Set<String>? themes}) {
     _load();
     final writer = this.writer;
     final failure = _failures[kind];
+    final ready = _ready[kind]!;
+    final enough = themes == null
+        ? ready.length >= _low
+        : ready.where((word) => themes.contains(word.theme)).length >= _lowPart;
     if (writer == null ||
-        _ready[kind]!.length >= _low ||
+        enough ||
         (failure != null && DateTime.now().difference(failure) < _rest)) {
       return Future.value();
     }
@@ -100,6 +115,7 @@ class WordStock {
       ];
       if (fresh.isEmpty) throw const FormatException('No new word');
       ready.addAll(fresh..shuffle());
+      ready.removeRange(0, max(0, ready.length - _readyMax));
       _failures.remove(kind);
       _save();
     } catch (error) {
@@ -121,7 +137,8 @@ class WordStock {
         if (part == null) continue;
         final ready = [
           for (final word in part['ready']! as List)
-            SecretWord.fromJson(word as Map<String, Object?>),
+            // The rules may be stricter since the last evening.
+            ?checkCard(kind, SecretWord.fromJson(word as Map<String, Object?>)),
         ];
         final seen = (part['seen']! as List).cast<String>().toList();
         _ready[kind]!.addAll(ready);
