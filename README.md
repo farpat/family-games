@@ -26,7 +26,7 @@ lib/
     goose/             race on a board, with actions and truths
     turns/             rules and screen shared by the four games below
     mimes/ drawing/ forbidden/
-    forehead/          phone on the forehead: tilt it down or up
+    forehead/          phone on the forehead, yes or no questions
   words/               new words from Groq, kept on the phone in advance
   tv/                  the board shown on the TV
   widgets/             cards, tiles, buttons, clock, setup screen

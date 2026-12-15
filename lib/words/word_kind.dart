@@ -51,9 +51,10 @@ enum WordKind {
       'Nourriture',
     ],
     rule:
-        'Un joueur porte le mot sur son front sans le voir, et son équipe le '
-        'lui fait deviner en quelques secondes : des mots de 1 à 3 mots, très '
-        'faciles à expliquer, que petits et grands connaissent en France.',
+        'Un joueur porte le mot sur son front sans le voir, et le trouve en une '
+        'minute avec des questions auxquelles on répond par oui ou par non : '
+        'des mots de 1 à 3 mots, précis et très connus, que petits et grands '
+        'connaissent en France.',
   ),
   hangman(
     count: 18,

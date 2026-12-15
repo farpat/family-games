@@ -72,7 +72,7 @@ const forbiddenInfo = GameInfo(
 
 const foreheadInfo = GameInfo(
   title: 'Qui suis-je ?',
-  description: 'Devine le mot que tu portes sur le front.',
+  description: 'Pose des questions, ton équipe répond par oui ou par non.',
   icon: Icons.psychology_alt_rounded,
   color: Color(0xFFD3DC9A),
   art: GameArt.forehead,

@@ -62,7 +62,9 @@ class MenuScreen extends StatelessWidget {
         onTap: () => _setup(
           context,
           foreheadInfo,
-          settings: [timeSetting(initial: 60)],
+          settings: [
+            timeSetting(initial: 60, choices: const [60, 90, 120]),
+          ],
           (values) => ForeheadScreen(turnSeconds: values[0]),
         ),
       ),

@@ -1,6 +1,6 @@
 import '../turns/word_banks.dart';
 
-/// Words to wear on the forehead: the team explains them in a few seconds.
+/// Words to wear on the forehead, found with questions answered by yes or no.
 const WordBank foreheadWords = {
   'Animal': [
     'Girafe',

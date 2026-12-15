@@ -1,15 +1,19 @@
-import 'dart:async';
-
+import 'package:family_games/games/forehead/forehead_pages.dart';
 import 'package:family_games/games/forehead/forehead_screen.dart';
 import 'package:family_games/games/forehead/forehead_words.dart';
+import 'package:family_games/games/team.dart';
 import 'package:family_games/games/turns/turn_game.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  for (final size in [const Size(1280, 800), const Size(844, 390)]) {
-    testWidgets('a full turn on the forehead at $size', (tester) async {
+  for (final (name, size, button, score) in [
+    ('found', const Size(1280, 800), 'Trouvé, +1', 1),
+    ('given up', const Size(844, 390), 'Abandon', 0),
+    ('left with the back arrow', const Size(844, 390), null, 0),
+  ]) {
+    testWidgets('a word on the forehead is $name', (tester) async {
       tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -23,65 +27,46 @@ void main() {
           },
         );
       }
-      final gravity = StreamController<double>.broadcast();
-      addTearDown(gravity.close);
-      final game = TurnGame(
-        bank: foreheadWords,
-        turnSeconds: 30,
-        chainWords: true,
-      );
+      final game = TurnGame(bank: foreheadWords);
       addTearDown(game.dispose);
 
-      /// The phone stays half a second in a position.
-      Future<void> hold(double position) async {
-        for (var i = 0; i < 25; i++) {
-          gravity.add(position);
-          await tester.pump(const Duration(milliseconds: 20));
-        }
-      }
-
-      await tester.pumpWidget(
-        MaterialApp(
-          home: ForeheadScreen(game: game, gravity: gravity.stream),
-        ),
-      );
+      await tester.pumpWidget(MaterialApp(home: ForeheadScreen(game: game)));
       await tester.tap(find.text("C'est parti"));
-      await tester.pumpAndSettle();
-      await hold(8);
-      expect(find.text('Pose le téléphone sur ton front'), findsOneWidget);
-
-      // The player takes the phone down again: the count starts over.
-      await hold(0);
-      expect(find.text('3'), findsOneWidget);
-      await hold(8);
-      expect(find.text('3'), findsNothing);
-      await hold(0);
+      // The word stays hidden while the phone goes to the forehead.
+      await tester.pump(const Duration(seconds: 1));
       await tester.pump(const Duration(seconds: 3));
-      expect(game.phase, TurnPhase.playing);
-      expect(find.text('0 trouvé'), findsOneWidget);
-
-      await hold(0);
-      await hold(-9);
-      expect(find.text('Trouvé !'), findsOneWidget);
-      await hold(0);
-      expect(find.text('1 trouvé'), findsOneWidget);
-      await hold(9);
-      expect(find.text('Passé'), findsOneWidget);
-      await hold(0);
-      expect(find.text('1 trouvé'), findsOneWidget);
-
+      expect(find.text('Pose le téléphone sur ton front'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('Répondez par oui ou par non'), findsOneWidget);
       // The player may look at the TV: it is covered for the whole turn.
       expect(tvCalls.toSet(), {'show'});
 
-      // The back arrow ends the turn but keeps the score.
-      await tester.binding.handlePopRoute();
+      if (button != null) {
+        await tester.tap(find.text(button));
+      } else {
+        await tester.binding.handlePopRoute();
+      }
       await tester.pumpAndSettle();
-      expect(find.text("+1 pour l'équipe bleue"), findsOneWidget);
+      expect(game.phase, TurnPhase.result);
+      expect(game.scoreOf(Team.blue), score);
+      expect(find.textContaining(game.word), findsOneWidget);
 
-      // Then it asks before leaving.
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
-      expect(find.text('Quitter la partie ?'), findsOneWidget);
+      expect(
+        find.text('Quitter la partie ?'),
+        score > 0 ? findsOneWidget : findsNothing,
+      );
     });
+  }
+
+  for (final (word, lines) in [
+    ('Girafe', 'Girafe'),
+    ('Le Père Noël', 'Le Père\nNoël'),
+    ('Le Petit Chaperon rouge', 'Le Petit\nChaperon rouge'),
+    ('Trottinette', 'Trottinette'),
+  ]) {
+    test('"$word" is cut to be bigger', () => expect(inTwoLines(word), lines));
   }
 }
