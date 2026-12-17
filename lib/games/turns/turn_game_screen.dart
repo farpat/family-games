@@ -43,6 +43,7 @@ class TurnGameScreen extends StatefulWidget {
     this.themeForTeam = true,
     this.clockInBand = false,
     this.chainWords = false,
+    this.foulLabel,
     this.showWord = false,
     this.hiddenFromTv = true,
     this.readyLabel = 'Voir mon mot',
@@ -60,6 +61,9 @@ class TurnGameScreen extends StatefulWidget {
 
   /// A turn goes on until the time is over, word after word.
   final bool chainWords;
+
+  /// The button for a forbidden word said, null when no word is forbidden.
+  final String? foulLabel;
 
   /// The player reads the word all along the turn (Tabou): the phone stays
   /// hidden from the TV, which gets the clock when it is a second screen.
@@ -167,14 +171,18 @@ class _TurnGameScreenState extends State<TurnGameScreen>
   }
 
   int _shownFound = 0;
+  int _shownFouls = 0;
 
   void _onGameChanged() {
     final foundOne = _game.foundThisTurn > _shownFound;
     _shownFound = _game.foundThisTurn;
+    final newFoul = _game.foulsThisTurn > _shownFouls;
+    _shownFouls = _game.foulsThisTurn;
     if (_game.phase == _shownPhase) {
       if (_shownPhase == TurnPhase.secret) Sound.card.play();
       // A found word in a chained turn, which goes on.
       if (foundOne) Sound.found.play();
+      if (newFoul) Sound.wrong.play();
       _sendToTv();
       return;
     }
@@ -605,6 +613,19 @@ class _PlayingState extends State<_Playing> {
                   onPressed: widget.chainWords ? game.passWord : game.timeUp,
                 ),
               ),
+              if (widget.foulLabel case final label?) ...[
+                SizedBox(height: 16 * s),
+                SizedBox(
+                  width: double.infinity,
+                  child: BlockButton(
+                    label: label,
+                    icon: Icons.block_rounded,
+                    fontSize: 24,
+                    scale: s,
+                    onPressed: game.sayForbidden,
+                  ),
+                ),
+              ],
             ],
           ),
         ),
@@ -801,14 +822,19 @@ class _Result extends StatelessWidget {
                       style: appText(72 * s, weight: 800, height: 1.05),
                     ),
                     SizedBox(height: 12 * s),
-                    if (game.chainWords)
+                    if (game.chainWords) ...[
                       Text(
                         game.foundThisTurn == 0
                             ? 'Aucun mot trouvé'
                             : '+${game.foundThisTurn} pour l\'${game.team.name.toLowerCase()}',
                         style: appText(48 * s, weight: 800),
-                      )
-                    else ...[
+                      ),
+                      if (game.foulsThisTurn > 0)
+                        Text(
+                          'Mots tabous dits : +${game.foulsThisTurn} pour l\'${next.name.toLowerCase()}',
+                          style: appText(28 * s, weight: 600),
+                        ),
+                    ] else ...[
                       Text(
                         'Le mot était :',
                         style: appText(28 * s, color: AppColors.muted),

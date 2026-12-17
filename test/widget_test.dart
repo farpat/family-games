@@ -231,9 +231,16 @@ void main() {
           await tester.tap(find.text('Passer'));
           await tester.pump();
           expect(find.text('1 trouvé'), findsOneWidget);
+          await tester.tap(find.text('Mot tabou dit'));
+          await tester.pump();
+          expect(find.text('1 trouvé'), findsOneWidget);
           await tester.pump(const Duration(seconds: 30));
           await tester.pumpAndSettle();
           expect(find.text("+1 pour l'équipe bleue"), findsOneWidget);
+          expect(
+            find.text("Mots tabous dits : +1 pour l'équipe rouge"),
+            findsOneWidget,
+          );
           // The TV mirrors the phone again for the result.
           expect(tvCalls.last, 'hide');
         } else {

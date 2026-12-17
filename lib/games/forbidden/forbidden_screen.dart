@@ -31,6 +31,7 @@ class ForbiddenScreen extends StatelessWidget {
       bank: forbiddenWords,
       turnSeconds: turnSeconds,
       chainWords: true,
+      foulLabel: 'Mot tabou dit',
       showWord: true,
       game: game,
       secretDetail: (context, game, s) => _ForbiddenList(
