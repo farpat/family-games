@@ -15,7 +15,8 @@ List<SecretWord> parseWords(WordKind kind, String answer) {
 /// The card as a game shows it, or null when no game can use it.
 SecretWord? checkCard(WordKind kind, SecretWord card) {
   final word = _tidy(card.word);
-  final longest = kind == WordKind.actionOrTruth ? 80 : 40;
+  final sentence = kind == WordKind.actionOrTruth || kind == WordKind.inquiry;
+  final longest = sentence ? 80 : 40;
   if (word.isEmpty || word.length > longest) return null;
   switch (kind) {
     case WordKind.mime || WordKind.drawing || WordKind.forehead:
@@ -67,6 +68,18 @@ SecretWord? checkCard(WordKind kind, SecretWord card) {
       return fair.hasMatch(word.toLowerCase())
           ? SecretWord(card.theme, word)
           : null;
+    case WordKind.inquiry:
+      return RegExp(r'^Qui a .+\?$').hasMatch(word)
+          ? SecretWord(card.theme, word)
+          : null;
+    case WordKind.impostor:
+      if (card.forbidden.isEmpty) return null;
+      final close = _tidy(card.forbidden.first);
+      // With one word inside the other, the clues would be the same.
+      if (close.isEmpty || _contains(close, word) || _contains(word, close)) {
+        return null;
+      }
+      return SecretWord(card.theme, word, [close]);
     case WordKind.forbidden:
       final forbidden = {
         for (final other in card.forbidden) _tidy(other),

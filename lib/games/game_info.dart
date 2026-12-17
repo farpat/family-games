@@ -5,7 +5,18 @@ import '../words/word_kind.dart';
 import '../theme.dart';
 
 /// The picture on the card of a game.
-enum GameArt { tiles, mime, drawing, forbidden, hangman, goose, forehead }
+enum GameArt {
+  tiles,
+  mime,
+  drawing,
+  forbidden,
+  hangman,
+  goose,
+  forehead,
+  impostor,
+  inquiry,
+  car,
+}
 
 /// What a game shows of itself: on its menu card and on its first screen.
 class GameInfo {
@@ -95,4 +106,30 @@ const gooseInfo = GameInfo(
   color: Color(0xFFF1B8C6),
   art: GameArt.goose,
   words: WordKind.actionOrTruth,
+);
+
+const impostorInfo = GameInfo(
+  title: "L'imposteur",
+  description: "Un joueur n'a pas le même mot. Démasquez-le.",
+  icon: Icons.theater_comedy_outlined,
+  color: Color(0xFFE9B29A),
+  art: GameArt.impostor,
+  words: WordKind.impostor,
+);
+
+const inquiryInfo = GameInfo(
+  title: 'Enquête',
+  description: 'Un coupable se cache parmi vous. Trouvez qui ment.',
+  icon: Icons.search_rounded,
+  color: Color(0xFFA9D6D3),
+  art: GameArt.inquiry,
+  words: WordKind.inquiry,
+);
+
+const carInfo = GameInfo(
+  title: 'En voiture',
+  description: 'Le téléphone parle, toute la voiture joue.',
+  icon: Icons.directions_car_rounded,
+  color: Color(0xFFC9CDF0),
+  art: GameArt.car,
 );

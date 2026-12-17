@@ -82,7 +82,7 @@ class _Board extends StatelessWidget {
                         Text(team, style: appText(90 * s, weight: 800)),
                         SizedBox(height: 16 * s),
                         Text(
-                          'Le joueur lit son mot…',
+                          state['waiting']! as String,
                           style: appText(44 * s, color: AppColors.muted),
                         ),
                       ],

@@ -72,7 +72,7 @@ class GroqWordWriter implements WordWriter {
               'majuscule au début, connus de tous, variés et jamais deux '
               "fois le même. Relis l'orthographe de chaque mot. Rien de "
               'violent, de sexuel ni de triste.'
-              '${kind == WordKind.forbidden ? '' : ' Laisse la liste forbidden vide.'}',
+              '${kind.usesForbidden ? '' : ' Laisse la liste forbidden vide.'}',
         },
         {
           'role': 'user',

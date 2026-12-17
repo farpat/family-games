@@ -19,6 +19,8 @@ lib/
   theme.dart           colours, text style, screen scale
   sounds.dart          the list of the sounds
   secret_screen.dart   covers the TV before a secret word is drawn
+  player_names.dart    the names of the last players
+  voice.dart           reads a text aloud
   games/
     game_info.dart     name, colour and picture of each game
     two_letters/       buzzer game
@@ -27,10 +29,14 @@ lib/
     turns/             rules and screen shared by the four games below
     mimes/ drawing/ forbidden/
     forehead/          phone on the forehead, yes or no questions
+    impostor/          one player has another word
+    inquiry/           a culprit lies, the clues and the witnesses find them
+    car/               riddles, yes or no, stories: all read aloud
   words/               new words from Groq, kept on the phone in advance
   tv/                  the board shown on the TV
-  widgets/             cards, tiles, buttons, clock, setup screen
+  widgets/             cards, tiles, buttons, clock, setup screen, secret deal
 android/…/MainActivity.kt   second screen and protection of the secret word
+android/…/Voice.kt          the French voice of the phone
 tool/make_sounds.dart       makes every file of assets/sounds
 test/                       rules, words, and a full turn of each game
 ```

@@ -13,6 +13,9 @@ typedef TvState = ({
   /// Words found this turn, or -1 when a turn has one word.
   int found,
   bool playing,
+
+  /// Under the name while nobody plays yet.
+  String waiting,
 });
 
 /// Sends a board to the TV when the phone casts as a second screen
@@ -30,6 +33,7 @@ abstract final class TvLink {
     'seconds': state.seconds,
     'found': state.found,
     'playing': state.playing,
+    'waiting': state.waiting,
   });
 
   /// The TV mirrors the phone again.

@@ -152,6 +152,95 @@ class _Art extends CustomPainter {
         _goose(canvas);
       case GameArt.forehead:
         _forehead(canvas);
+      case GameArt.impostor:
+        _impostor(canvas);
+      case GameArt.inquiry:
+        _inquiry(canvas);
+      case GameArt.car:
+        _car(canvas);
+    }
+  }
+
+  void _impostor(Canvas canvas) {
+    // Three faces side by side, the middle one behind a mask.
+    for (final x in [18.0, 82.0]) {
+      canvas.drawCircle(Offset(x, 64), 15, _fill(_paper));
+      canvas.drawCircle(Offset(x, 64), 15, _line(2.5));
+      for (final eye in [-5.0, 5.0]) {
+        canvas.drawCircle(Offset(x + eye, 62), 2.2, _fill(_ink));
+      }
+      canvas.drawLine(Offset(x - 4, 71), Offset(x + 4, 71), _line(2.5));
+    }
+    canvas.drawCircle(const Offset(50, 46), 25, _fill(_paper));
+    canvas.drawCircle(const Offset(50, 46), 25, _line(2.5));
+    canvas.drawPath(
+      Path()
+        ..moveTo(24, 35)
+        ..quadraticBezierTo(50, 27, 76, 35)
+        ..quadraticBezierTo(75, 52, 61, 51)
+        ..quadraticBezierTo(50, 43, 39, 51)
+        ..quadraticBezierTo(25, 52, 24, 35)
+        ..close(),
+      _fill(_ink),
+    );
+    for (final x in [38.0, 62.0]) {
+      canvas.drawOval(
+        Rect.fromCenter(center: Offset(x, 41), width: 11, height: 7),
+        _fill(_paper),
+      );
+    }
+    canvas.drawPath(
+      Path()
+        ..moveTo(40, 58)
+        ..quadraticBezierTo(52, 67, 61, 56),
+      _line(3, _red),
+    );
+  }
+
+  void _inquiry(Canvas canvas) {
+    // A magnifying glass on a footprint.
+    canvas.drawLine(const Offset(64, 64), const Offset(88, 88), _line(11));
+    canvas.drawCircle(const Offset(44, 44), 32, _fill(_paper));
+    canvas.drawCircle(const Offset(44, 44), 32, _line(6));
+    canvas.save();
+    canvas.translate(44, 45);
+    canvas.rotate(0.25);
+    canvas.drawOval(const Rect.fromLTRB(-9, -19, 9, 6), _fill(_red));
+    canvas.drawOval(const Rect.fromLTRB(-7, 9, 7, 21), _fill(_red));
+    canvas.restore();
+  }
+
+  void _car(Canvas canvas) {
+    canvas.drawPath(
+      Path()
+        ..moveTo(26, 50)
+        ..lineTo(36, 30)
+        ..lineTo(66, 30)
+        ..lineTo(78, 50)
+        ..close(),
+      _fill(_paper),
+    );
+    canvas.drawPath(
+      Path()
+        ..moveTo(26, 50)
+        ..lineTo(36, 30)
+        ..lineTo(66, 30)
+        ..lineTo(78, 50)
+        ..moveTo(51, 30)
+        ..lineTo(51, 50),
+      _line(4),
+    );
+    canvas.drawRRect(
+      RRect.fromLTRBR(10, 48, 92, 72, const Radius.circular(9)),
+      _fill(_red),
+    );
+    for (final x in [30.0, 72.0]) {
+      canvas.drawCircle(Offset(x, 73), 11, _fill(_ink));
+      canvas.drawCircle(Offset(x, 73), 4.5, _fill(_paper));
+    }
+    // The voice comes out of the roof.
+    for (final (x, top) in [(40.0, 16.0), (51.0, 10.0), (62.0, 16.0)]) {
+      canvas.drawLine(Offset(x, top), Offset(x, 22), _line(4));
     }
   }
 

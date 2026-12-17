@@ -1,3 +1,5 @@
+import 'secret_word.dart';
+
 /// The words a game needs. [rule] is for the AI that writes them.
 enum WordKind {
   mime(
@@ -33,6 +35,7 @@ enum WordKind {
   ),
   forbidden(
     count: 12,
+    usesForbidden: true,
     themes: ['Animal', 'Objet', 'Nourriture', 'Lieu', 'Métier', 'Loisir'],
     rule:
         "Chaque mot se fait deviner à l'oral sans dire 5 mots interdits : "
@@ -125,6 +128,30 @@ enum WordKind {
         'est « Qui de vous deux se fâche le moins rapidement ? ». Une sur '
         'deux est un compliment : « Qui de vous deux est le plus drôle ? ». '
         'Varie les verbes.',
+  ),
+  impostor(
+    count: 18,
+    usesForbidden: true,
+    themes: ['Animal', 'Objet', 'Nourriture', 'Lieu', 'Métier', 'Loisir'],
+    rule:
+        "C'est le jeu de l'imposteur : le groupe reçoit un mot, l'imposteur "
+        'reçoit un mot proche, et chacun donne un indice sur le sien. Écris '
+        'dans la liste forbidden un seul mot : le mot proche. Les deux mots '
+        'sont du même genre et partagent beaucoup d\'indices sans être des '
+        'synonymes ni un exemple l\'un de l\'autre (jamais « Fromage » et '
+        '« Camembert »), comme « Plage » et « Piscine » ou « Crêpe » et « Gaufre ».',
+  ),
+  inquiry(
+    count: 12,
+    temperature: 0.8,
+    themes: ['Gourmandise', 'Disparition', 'Bêtise', 'Farce'],
+    rule:
+        "Ce sont les mystères d'un jeu d'enquête en famille : ici un « mot » "
+        'est une question de 70 caractères au plus, qui commence par « Qui a » '
+        'et finit par « ? ». Elle raconte une bêtise drôle faite à la maison, '
+        "jamais un vrai crime, sans nommer de suspect ni de lieu. Par exemple "
+        "« Qui a mangé le gâteau d'anniversaire de mamie ? » ou « Qui a mis "
+        'du sel dans le sucrier ? ».',
   );
 
   const WordKind({
@@ -133,6 +160,7 @@ enum WordKind {
     required this.rule,
     this.themesAsked = 3,
     this.temperature = 1,
+    this.usesForbidden = false,
   });
 
   /// Words in one request.
@@ -144,5 +172,8 @@ enum WordKind {
 
   /// Lower for whole sentences: at 1, some of them make no sense.
   final double temperature;
+
+  /// True when each word comes with others, see [SecretWord.forbidden].
+  final bool usesForbidden;
   final String rule;
 }

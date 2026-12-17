@@ -1,4 +1,4 @@
-/// A word to guess, with its theme and, for Tabou, its forbidden words.
+/// A word to guess, with its theme and the words that go with it.
 class SecretWord {
   const SecretWord(this.theme, this.word, [this.forbidden = const []]);
 
@@ -12,7 +12,8 @@ class SecretWord {
   final String theme;
   final String word;
 
-  /// The most obvious first. Empty for the other games.
+  /// Tabou: the forbidden words, the most obvious first. Imposteur: the close
+  /// word. Empty for the other games.
   final List<String> forbidden;
 
   Map<String, Object> toJson() => {

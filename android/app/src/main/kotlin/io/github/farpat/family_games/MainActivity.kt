@@ -25,6 +25,7 @@ class MainActivity : FlutterActivity() {
     private var presentation: TvPresentation? = null
     private var lastTvState: Any? = null
     private val handler = Handler(Looper.getMainLooper())
+    private var voice: Voice? = null
 
     /// True while a secret word can be on the phone.
     private var secret = false
@@ -89,6 +90,21 @@ class MainActivity : FlutterActivity() {
                     "hide" -> {
                         handler.removeCallbacks(dismissTv)
                         handler.postDelayed(dismissTv, LEAVE_MS)
+                        result.success(null)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+        // The car games are read aloud.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "family_games/voice")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "say" -> {
+                        val voice = voice ?: Voice(this, handler).also { voice = it }
+                        voice.say(call.arguments as String) { result.success(it) }
+                    }
+                    "stop" -> {
+                        voice?.stop()
                         result.success(null)
                     }
                     else -> result.notImplemented()
@@ -200,6 +216,8 @@ class MainActivity : FlutterActivity() {
         getSystemService(DisplayManager::class.java).unregisterDisplayListener(displayListener)
         handler.removeCallbacksAndMessages(null)
         hideTv()
+        voice?.release()
+        voice = null
         tvEngine?.destroy()
         tvEngine = null
         super.onDestroy()

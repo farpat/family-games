@@ -147,6 +147,7 @@ class _TurnGameScreenState extends State<TurnGameScreen>
     // One word a turn: no count to show.
     found: widget.chainWords ? _game.foundThisTurn : -1,
     playing: _game.phase == TurnPhase.playing,
+    waiting: 'Le joueur lit son mot…',
   );
 
   /// True while the phone has a word that the TV must not show.
