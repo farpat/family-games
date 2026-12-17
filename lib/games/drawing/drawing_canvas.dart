@@ -30,20 +30,23 @@ class DrawingCanvas extends StatefulWidget {
 
 class _DrawingCanvasState extends State<DrawingCanvas> {
   final List<_Stroke> _strokes = [];
+
+  /// The stroke of each finger on the sheet: a palm must not bend the line.
+  final Map<int, _Stroke> _current = {};
   Color _ink = _inks.first;
   bool _eraser = false;
 
-  void _start(Offset point) {
+  void _start(int pointer, Offset point) {
     final s = widget.scale;
     final stroke = _eraser
         ? _Stroke(Colors.white, 48 * s)
         : _Stroke(_ink, 8 * s);
+    _current[pointer] = stroke;
     setState(() => _strokes.add(stroke..points.add(point)));
   }
 
-  void _extend(Offset point) {
-    if (_strokes.isEmpty) return;
-    setState(() => _strokes.last.points.add(point));
+  void _extend(int pointer, Offset point) {
+    setState(() => _current[pointer]?.points.add(point));
   }
 
   @override
@@ -55,8 +58,12 @@ class _DrawingCanvasState extends State<DrawingCanvas> {
           child: ClipRRect(
             borderRadius: BorderRadius.circular(24 * s),
             child: Listener(
-              onPointerDown: (event) => _start(event.localPosition),
-              onPointerMove: (event) => _extend(event.localPosition),
+              onPointerDown: (event) =>
+                  _start(event.pointer, event.localPosition),
+              onPointerMove: (event) =>
+                  _extend(event.pointer, event.localPosition),
+              onPointerUp: (event) => _current.remove(event.pointer),
+              onPointerCancel: (event) => _current.remove(event.pointer),
               child: CustomPaint(
                 painter: _StrokesPainter(_strokes),
                 child: const SizedBox.expand(),
