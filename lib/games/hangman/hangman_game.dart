@@ -84,7 +84,11 @@ class HangmanGame extends ChangeNotifier {
 
   /// Letters called for this word, without accents.
   final Set<String> called = {};
-  int errors = 0;
+
+  /// True when the team said the word instead of calling its last letters.
+  bool _said = false;
+
+  int get errors => called.where((letter) => !isInWord(letter)).length;
 
   int scoreOf(Team team) => _scores[team]!;
 
@@ -122,7 +126,6 @@ class HangmanGame extends ChangeNotifier {
   void call(String letter) {
     if (phase != HangmanPhase.playing || !called.add(letter)) return;
     if (!isInWord(letter)) {
-      errors++;
       if (errors >= maxErrors) phase = HangmanPhase.lost;
     } else if (word.split('').every((char) {
       final base = baseLetter(char);
@@ -136,7 +139,23 @@ class HangmanGame extends ChangeNotifier {
   /// The team said the whole word out loud.
   void sayWord() {
     if (phase != HangmanPhase.playing) return;
+    _said = true;
     _win();
+    notifyListeners();
+  }
+
+  bool get canUndo => _said || called.isNotEmpty;
+
+  /// Takes back the last tap on this word, with its point or its error.
+  void undo() {
+    if (!canUndo) return;
+    if (phase == HangmanPhase.won) _scores[team] = _scores[team]! - 1;
+    phase = HangmanPhase.playing;
+    if (_said) {
+      _said = false;
+    } else {
+      called.remove(called.last);
+    }
     notifyListeners();
   }
 
@@ -164,7 +183,7 @@ class HangmanGame extends ChangeNotifier {
     word = fresh ?? _bankWord();
     _usedWords.add(word);
     called.clear();
-    errors = 0;
+    _said = false;
     phase = HangmanPhase.playing;
   }
 

@@ -51,6 +51,48 @@ void main() {
     expect(game.called, isEmpty);
   });
 
+  test('undo takes back a wrong letter', () {
+    final game = gameWith('Chat');
+    expect(game.canUndo, isFalse);
+    game.call('C');
+    game.call('Z');
+    game.undo();
+    expect(game.errors, 0);
+    expect(game.called, {'C'});
+  });
+
+  test('undo saves a man hanged by mistake', () {
+    final game = gameWith('Chat');
+    'BDEFGIJK'.split('').forEach(game.call);
+    game.undo();
+    expect(game.phase, HangmanPhase.playing);
+    expect(game.errors, HangmanGame.maxErrors - 1);
+  });
+
+  test('undo takes back the point of a word said or completed', () {
+    final game = gameWith('Chat');
+    game.call('C');
+    game.sayWord();
+    game.undo();
+    expect(game.scoreOf(Team.blue), 0);
+    expect(game.shown, ['C', null, null, null]);
+
+    'HAT'.split('').forEach(game.call);
+    expect(game.scoreOf(Team.blue), 1);
+    game.undo();
+    expect(game.scoreOf(Team.blue), 0);
+    expect(game.shown, ['C', 'H', 'A', null]);
+  });
+
+  test('undo stops at the start of the word', () {
+    final game = gameWith('Chat');
+    game.sayWord();
+    game.nextWord();
+    expect(game.canUndo, isFalse);
+    game.undo();
+    expect(game.scoreOf(Team.blue), 1);
+  });
+
   test('a word does not come back before the others', () {
     final game = HangmanGame(
       words: ['Chat', 'Chien', 'Lapin'],

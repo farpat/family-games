@@ -135,9 +135,26 @@ class _HangmanScreenState extends State<HangmanScreen> {
                     ),
                     child: Column(
                       children: [
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: _Scores(game: game, scale: s),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            // Keeps its place: the word does not jump.
+                            Visibility(
+                              visible: game.canUndo,
+                              maintainSize: true,
+                              maintainAnimation: true,
+                              maintainState: true,
+                              child: BlockButton(
+                                label: 'Annuler',
+                                icon: Icons.undo_rounded,
+                                fontSize: 22,
+                                verticalPadding: 6,
+                                scale: s,
+                                onPressed: game.undo,
+                              ),
+                            ),
+                            _Scores(game: game, scale: s),
+                          ],
                         ),
                         Expanded(
                           child: Center(
