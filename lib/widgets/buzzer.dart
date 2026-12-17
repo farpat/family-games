@@ -50,7 +50,7 @@ class _BuzzerState extends State<Buzzer> {
         style: appText(44 * s, weight: 800, color: team.onBuzzer),
       );
     } else {
-      final secondsLeft = (3 * (1 - countdown)).ceil().clamp(1, 3);
+      final secondsLeft = (3 * (1 - countdown)).ceil().clamp(0, 3);
       label = Stack(
         fit: StackFit.expand,
         children: [

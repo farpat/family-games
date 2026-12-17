@@ -53,14 +53,23 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.text("L'équipe bleue a buzzé"), findsOneWidget);
 
-      // The countdown ends and both teams can buzz again.
+      // The countdown ends: the players still judge the word.
       await tester.pump(const Duration(seconds: 3));
       await tester.pumpAndSettle();
+      await tester.tap(find.text('Raté'));
+      await tester.pumpAndSettle();
       expect(find.text("L'équipe bleue a buzzé"), findsNothing);
+      expect(find.text('Manche 1'), findsOneWidget);
+
+      await tester.tap(find.text('BUZZ').first);
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.text('Trouvé, +1'));
+      await tester.pumpAndSettle();
+      expect(find.text('Manche 2'), findsOneWidget);
 
       await tester.tap(find.text('Nouveau tirage'));
       await tester.pumpAndSettle();
-      expect(find.text('Manche 2'), findsOneWidget);
+      expect(find.text('Manche 3'), findsOneWidget);
     });
 
     testWidgets('Pendu plays a word at $size', (tester) async {

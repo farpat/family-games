@@ -40,10 +40,21 @@ void main() {
     expect(game.scoreOf(Team.blue), 0);
   });
 
-  test('the end of the answer time gives the hand back to both teams', () {
+  test('a right answer scores and starts a new round', () {
+    final game = TwoLettersGame(random: Random(4));
+    game.accept();
+    expect(game.round, 1);
+    game.buzz(Team.red);
+    game.accept();
+    expect(game.scoreOf(Team.red), 1);
+    expect(game.round, 2);
+    expect(game.buzzedTeam, isNull);
+  });
+
+  test('a wrong answer gives the hand back to both teams', () {
     final game = TwoLettersGame(random: Random(5));
     game.buzz(Team.blue);
-    game.release();
+    game.reject();
     expect(game.buzzedTeam, isNull);
     expect(game.round, 1);
     game.buzz(Team.red);

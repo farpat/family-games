@@ -69,8 +69,17 @@ class TwoLettersGame extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// The answer time is over: both teams can buzz again.
-  void release() {
+  /// The answer is right: the team scores and a new round starts.
+  void accept() {
+    final team = buzzedTeam;
+    if (team == null) return;
+    _scores[team] = _scores[team]! + 1;
+    _nextRound();
+    notifyListeners();
+  }
+
+  /// The answer is wrong or too late: both teams can buzz again.
+  void reject() {
     if (buzzedTeam == null) return;
     buzzedTeam = null;
     notifyListeners();

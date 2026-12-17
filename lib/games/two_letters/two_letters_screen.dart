@@ -55,10 +55,8 @@ class _TwoLettersScreenState extends State<TwoLettersScreen>
     super.initState();
     _game.addListener(_onGameChanged);
     _countdown.addStatusListener((status) {
-      if (status == AnimationStatus.completed) {
-        Sound.gong.play();
-        _game.release();
-      }
+      // The hand stays until the players judge: the word may be right.
+      if (status == AnimationStatus.completed) Sound.gong.play();
     });
     _draw.addListener(_onDrawTick);
     _playDraw();
@@ -311,10 +309,7 @@ class _Board extends StatelessWidget {
                       ? const SizedBox.shrink()
                       : buzzedTeam == null
                       ? _Waiting(game: game, scale: s)
-                      : Text(
-                          buzzedTeam.buzzedText,
-                          style: appText(44 * s, weight: 800),
-                        ),
+                      : _Verdict(game: game, team: buzzedTeam, scale: s),
                 ),
               ),
             ),
@@ -435,6 +430,51 @@ class _LetterTile extends StatelessWidget {
           style: appText(150 * s, weight: 800, color: AppColors.ink, height: 1),
         ),
       ),
+    );
+  }
+}
+
+/// After a buzz: the players say if the word is right.
+class _Verdict extends StatelessWidget {
+  const _Verdict({required this.game, required this.team, required this.scale});
+
+  final TwoLettersGame game;
+  final Team team;
+  final double scale;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = scale;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(team.buzzedText, style: appText(44 * s, weight: 800)),
+        SizedBox(height: 16 * s),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            BlockButton(
+              label: 'Raté',
+              icon: Icons.close_rounded,
+              fontSize: 30,
+              scale: s,
+              onPressed: () {
+                Sound.wrong.play();
+                game.reject();
+              },
+            ),
+            SizedBox(width: 20 * s),
+            BlockButton(
+              label: 'Trouvé, +1',
+              icon: Icons.check_rounded,
+              color: AppColors.paper,
+              fontSize: 30,
+              scale: s,
+              onPressed: game.accept,
+            ),
+          ],
+        ),
+      ],
     );
   }
 }
