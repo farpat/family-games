@@ -92,6 +92,11 @@ class _GooseScreenState extends State<GooseScreen> {
     Sound.card.play();
   }
 
+  void _changeCard() {
+    _game.changeCard();
+    Sound.card.play();
+  }
+
   void _judge(bool success) {
     _game.judge(success: success);
     (success ? Sound.found : Sound.wrong).play();
@@ -254,6 +259,7 @@ class _GooseScreenState extends State<GooseScreen> {
       judge: game.team.other,
       scale: s,
       onJudge: _judge,
+      onChange: game.canChangeCard ? _changeCard : null,
     ),
     GoosePhase.won => Column(
       children: [
@@ -326,12 +332,16 @@ class _ChallengePanel extends StatelessWidget {
     required this.judge,
     required this.scale,
     required this.onJudge,
+    required this.onChange,
   });
 
   final Challenge challenge;
   final Team judge;
   final double scale;
   final void Function(bool success) onJudge;
+
+  /// Null once the team has changed its card.
+  final VoidCallback? onChange;
 
   @override
   Widget build(BuildContext context) {
@@ -422,6 +432,16 @@ class _ChallengePanel extends StatelessWidget {
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
+            if (onChange case final onChange?) ...[
+              BlockButton(
+                label: 'Autre carte',
+                icon: Icons.refresh_rounded,
+                fontSize: 30,
+                scale: s,
+                onPressed: onChange,
+              ),
+              SizedBox(width: 20 * s),
+            ],
             BlockButton(
               label: 'Raté, recule de ${challenge.penalty}',
               icon: Icons.close_rounded,

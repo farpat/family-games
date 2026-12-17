@@ -57,6 +57,9 @@ class GooseGame extends ChangeNotifier {
   GoosePhase phase = GoosePhase.ready;
   int die = 1;
   Challenge? challenge;
+
+  /// The team takes another card once a turn, for a card that does not suit.
+  bool canChangeCard = false;
   GooseNews news = GooseNews.none;
 
   /// Squares lost with the last failed card.
@@ -124,11 +127,24 @@ class GooseGame extends ChangeNotifier {
 
   void choose(ChallengeKind kind) {
     if (phase != GoosePhase.choosing) return;
+    _deal(kind);
+    canChangeCard = true;
+    phase = GoosePhase.challenge;
+    notifyListeners();
+  }
+
+  /// Another card of the same kind.
+  void changeCard() {
+    if (phase != GoosePhase.challenge || !canChangeCard) return;
+    _deal(challenge!.kind);
+    canChangeCard = false;
+    notifyListeners();
+  }
+
+  void _deal(ChallengeKind kind) {
     final card = _draw(kind);
     _played.add(card.text);
     challenge = card.atLevel(levelAt(_positions[team]!));
-    phase = GoosePhase.challenge;
-    notifyListeners();
   }
 
   /// The other team says if the card is done.

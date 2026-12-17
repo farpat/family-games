@@ -65,6 +65,25 @@ void main() {
     });
   }
 
+  test('a team changes its card once a turn, for the same kind', () {
+    final game = gameWith([5]);
+    play(game);
+    game.choose(ChallengeKind.truth);
+    final first = game.challenge!.text;
+    game.changeCard();
+    final second = game.challenge!;
+    expect(second.text, isNot(first));
+    expect(second.kind, ChallengeKind.truth);
+    expect(game.canChangeCard, isFalse);
+    game.changeCard();
+    expect(game.challenge, same(second));
+
+    game.judge(success: true);
+    play(game);
+    game.choose(ChallengeKind.action);
+    expect(game.canChangeCard, isTrue);
+  });
+
   test('a failed card costs more near the end', () {
     // Each team goes to 6, a goose, then 12. Blue: 18, a goose, then 21.
     final game = gameWith([6, 6, 6, 6, 6, 3]);
