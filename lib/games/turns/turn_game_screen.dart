@@ -40,7 +40,7 @@ class TurnGameScreen extends StatefulWidget {
     required this.turnSeconds,
     this.playArea,
     this.secretDetail,
-    this.themeForTeam = true,
+    this.showsTheme = true,
     this.clockInBand = false,
     this.chainWords = false,
     this.foulLabel,
@@ -89,9 +89,8 @@ class TurnGameScreen extends StatefulWidget {
   /// Null when the player keeps the word on screen ([showWord]).
   final PlayAreaBuilder? playArea;
 
-  /// False when the theme would help the team too much (Tabou): only the
-  /// player with the word sees it.
-  final bool themeForTeam;
+  /// False when the theme would help too much (Tabou): nobody sees it.
+  final bool showsTheme;
 
   /// Injected by tests; the screen makes its own game otherwise.
   final TurnGame? game;
@@ -141,7 +140,7 @@ class _TurnGameScreenState extends State<TurnGameScreen>
   TvState get _board => (
     team: _game.team.name,
     teamColor: _game.team.band.toARGB32(),
-    theme: widget.themeForTeam ? _game.theme : '',
+    theme: widget.showsTheme ? _game.theme : '',
     secondsLeft: _secondsLeft,
     seconds: _game.turnSeconds,
     // One word a turn: no count to show.
@@ -760,7 +759,7 @@ Widget _cardOf(
   double s,
 ) => WordCard(
   info: widget.info,
-  theme: game.theme,
+  theme: widget.showsTheme ? game.theme : '',
   word: game.word,
   scale: s,
   detail: widget.secretDetail?.call(context, game, s),

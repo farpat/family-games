@@ -25,7 +25,7 @@ class ForeheadScreen extends StatelessWidget {
       turnSeconds: turnSeconds,
       // The player turns their back to the TV, and the team reads it there.
       hiddenFromTv: false,
-      themeForTeam: false,
+      showsTheme: false,
       readyLabel: 'C\'est parti',
       secretPage: (context, game, scale) =>
           ForeheadWait(game: game, scale: scale),

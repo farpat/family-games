@@ -79,14 +79,15 @@ class WordCard extends StatelessWidget {
                 padding: EdgeInsets.fromLTRB(48 * s, 18 * s, 48 * s, 28 * s),
                 child: Column(
                   children: [
-                    Text(
-                      'Thème : $theme',
-                      style: appText(
-                        26 * s,
-                        weight: 600,
-                        color: AppColors.inkMuted,
+                    if (theme.isNotEmpty)
+                      Text(
+                        'Thème : $theme',
+                        style: appText(
+                          26 * s,
+                          weight: 600,
+                          color: AppColors.inkMuted,
+                        ),
                       ),
-                    ),
                     Text(
                       word,
                       textAlign: TextAlign.center,

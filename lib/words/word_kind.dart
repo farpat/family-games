@@ -35,13 +35,18 @@ enum WordKind {
   ),
   forbidden(
     count: 12,
+    temperature: 0.6,
     usesForbidden: true,
     themes: ['Animal', 'Objet', 'Nourriture', 'Lieu', 'Métier', 'Loisir'],
     rule:
-        "Chaque mot se fait deviner à l'oral sans dire 5 mots interdits : "
-        'donne les 5 mots que tout le monde dirait en premier, le plus '
-        'évident au début, sans répéter le mot lui-même ni un mot de sa '
-        'famille.',
+        "Chaque mot se fait deviner à l'oral sans dire 5 mots interdits. Les "
+        "mots interdits sont les 5 indices qu'un enfant donnerait en premier "
+        'pour faire deviner le mot : ce que la chose fait, à quoi elle sert, '
+        'où on la trouve, le plus évident au début. Chacun fait penser au mot '
+        'tout de suite. Jamais une pièce secondaire, un mot à double sens ni '
+        'un mot du même genre que lui, et jamais le mot lui-même ni un mot de '
+        'sa famille. Par exemple pour « Parapluie » : Pluie, Ouvrir, Mouillé, '
+        "Protéger, Météo ; jamais « Manche » ni « Tissu ».",
   ),
   forehead(
     count: 18,

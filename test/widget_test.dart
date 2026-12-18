@@ -199,7 +199,11 @@ void main() {
         if (title != 'Dessin à deviner') {
           // The word stays on the phone, hidden from the TV, which gets
           // the clock. The drawing must show on the TV: the word is held.
-          expect(find.textContaining('Thème :'), findsOneWidget);
+          // Tabou hides the theme: it would help too much.
+          expect(
+            find.textContaining('Thème :'),
+            title == 'Tabou' ? findsNothing : findsOneWidget,
+          );
           expect(find.text('Maintenir : mon mot'), findsNothing);
           expect(secureCalls, ['enable']);
           expect(tvCalls, everyElement('show'));
