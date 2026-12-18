@@ -42,10 +42,7 @@ void main() {
 
       await tester.pumpWidget(const FamilyGamesApp());
       await openGame(tester, 'Deux lettres');
-      // No setting for Deux lettres: only the start button.
-      expect(find.text('Temps par tour'), findsNothing);
-      await tester.tap(find.text('Démarrer'));
-      await tester.pumpAndSettle();
+      // No setting for Deux lettres: the game opens at once.
       expect(find.text('BUZZ'), findsNWidgets(2));
 
       await tester.tap(find.text('BUZZ').first);
@@ -79,8 +76,6 @@ void main() {
 
       await tester.pumpWidget(const FamilyGamesApp());
       await openGame(tester, 'Pendu');
-      await tester.tap(find.text('Démarrer'));
-      await tester.pumpAndSettle();
       expect(find.text('Équipe bleue'), findsOneWidget);
       // The theme would make the word too easy.
       expect(find.textContaining('Thème'), findsNothing);

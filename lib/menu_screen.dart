@@ -16,21 +16,28 @@ import 'theme.dart';
 import 'widgets/block.dart';
 import 'widgets/game_card.dart';
 import 'widgets/game_setup_screen.dart';
+import 'words/word_stock.dart';
 
 class MenuScreen extends StatelessWidget {
   const MenuScreen({super.key});
 
-  /// Opens the settings of a game; its start button opens the game.
+  /// Opens the settings of a game; its start button opens the game. A game
+  /// with no setting opens at once.
   void _setup(
     BuildContext context,
     GameInfo info,
     Widget Function(List<int> values) start, {
     List<GameSetting> settings = const [],
   }) {
+    // The setup screen gets the words ready; with none, it is done here.
+    if (info.words case final kind? when settings.isEmpty) {
+      WordStock.shared.refill(kind);
+    }
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) =>
-            GameSetupScreen(info: info, settings: settings, start: start),
+        builder: (_) => settings.isEmpty
+            ? start(const [])
+            : GameSetupScreen(info: info, settings: settings, start: start),
       ),
     );
   }

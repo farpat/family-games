@@ -127,11 +127,6 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      if (settings.isEmpty)
-                        Text(
-                          'Tout est prêt',
-                          style: appText(52 * s, weight: 800),
-                        ),
                       for (final (index, setting) in settings.indexed) ...[
                         if (index > 0) SizedBox(height: 32 * s),
                         Text(
@@ -166,9 +161,7 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
                       ],
                       SizedBox(height: 48 * s),
                       BlockButton(
-                        label: settings.isEmpty
-                            ? 'Démarrer'
-                            : 'Démarrer le jeu',
+                        label: 'Démarrer le jeu',
                         icon: Icons.play_arrow_rounded,
                         color: info.color,
                         fontSize: 38,
