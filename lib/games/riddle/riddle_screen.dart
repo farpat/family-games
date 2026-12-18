@@ -35,7 +35,11 @@ class _RiddleScreenState extends State<RiddleScreen> {
     final scored = _game.scores.values.fold(0, (sum, score) => sum + score);
     if (scored > _scored) Sound.found.play();
     _scored = scored;
+    if (_game.wrongs > _wrongs) Sound.wrong.play();
+    _wrongs = _game.wrongs;
   }
+
+  int _wrongs = 0;
 
   /// The voice does not go on behind another app.
   late final AppLifecycleListener _lifecycle;
@@ -243,10 +247,7 @@ class _Answer extends StatelessWidget {
         ),
       ];
     } else {
-      title = Text(
-        game.heard.isEmpty ? 'Rien entendu' : '« ${game.heard} » ?',
-        style: _style(s),
-      );
+      title = Text('Rien entendu', style: _style(s));
       buttons = [
         button('Répéter', Icons.mic_rounded, game.listenAgain),
         SizedBox(width: 16 * s),

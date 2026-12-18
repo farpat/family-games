@@ -126,27 +126,39 @@ void main() {
     return riddle;
   }
 
-  testWidgets(
-    'a wrong answer waits for the players, then the clue comes back',
-    (tester) async {
-      final riddle = hearing([
-        ['euh je sais pas', 'oh'],
-      ])..start();
-      await tester.pump();
-      riddle.buzz(Team.red);
-      await tester.pump();
-      expect(riddle.heard, 'euh je sais pas');
-      expect(riddle.counting, isFalse);
-      // The clock waits for the verdict.
-      await tester.pump(const Duration(minutes: 1));
-      expect(riddle.index, 0);
+  testWidgets('a wrong answer says no and the game goes on by itself', (
+    tester,
+  ) async {
+    final riddle = hearing([
+      ['euh je sais pas', 'oh'],
+    ])..start();
+    await tester.pump();
+    riddle.buzz(Team.red);
+    await tester.pump();
+    expect(riddle.buzzed, isNull);
+    expect(riddle.wrongs, 1);
+    expect(riddle.counting, isTrue);
+    expect(riddle.scores[Team.red], 0);
+    expect(said.last, 'Non, pas « euh je sais pas ». ${riddle.text}');
+  });
 
-      riddle.miss();
-      await tester.pump();
-      expect(riddle.buzzed, isNull);
-      expect(said.last, said.first);
-    },
-  );
+  testWidgets('when the phone hears nothing, the players choose', (
+    tester,
+  ) async {
+    final riddle = hearing([null])..start();
+    await tester.pump();
+    riddle.buzz(Team.red);
+    await tester.pump();
+    expect(riddle.buzzed, Team.red);
+    // The clock waits for the players.
+    await tester.pump(const Duration(minutes: 1));
+    expect(riddle.index, 0);
+
+    riddle.miss();
+    await tester.pump();
+    expect(riddle.buzzed, isNull);
+    expect(said.last, said.first);
+  });
 
   testWidgets('the phone gives the points when it hears the answer', (
     tester,
@@ -166,7 +178,6 @@ void main() {
     await tester.pump();
     riddle.buzz(Team.blue);
     await tester.pump();
-    expect(riddle.heard, isEmpty);
     riddle.reveal();
     riddle.judge(right: true);
     expect(riddle.scores[Team.blue], 3);

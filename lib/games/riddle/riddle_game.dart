@@ -62,8 +62,8 @@ class RiddleGame extends ChangeNotifier {
   /// True while the phone listens to the answer.
   bool listening = false;
 
-  /// What the phone heard, when it was not the answer. Empty: nothing.
-  String heard = '';
+  /// Wrong answers heard by the phone, for the screen to play a sound.
+  int wrongs = 0;
 
   /// True once the answer is shown, for the players to judge.
   bool revealed = false;
@@ -118,7 +118,6 @@ class RiddleGame extends ChangeNotifier {
   Future<void> _hear() async {
     final team = buzzed!;
     listening = true;
-    heard = '';
     notifyListeners();
     final speech = _speech;
     final sentences = await listen();
@@ -127,8 +126,12 @@ class RiddleGame extends ChangeNotifier {
     if (sentences != null && saysAnswer(_answer, sentences)) {
       return found(team);
     }
-    heard = sentences?.firstOrNull ?? '';
-    notifyListeners();
+    final guess = sentences?.firstOrNull ?? '';
+    if (guess.isEmpty) return notifyListeners();
+    // A wrong answer: the game goes on by itself, for both teams.
+    wrongs++;
+    _clearBuzz();
+    _play(before: 'Non, pas « $guess ». ');
   }
 
   /// The answer was wrong: the clue is said again and the game goes on.
@@ -156,7 +159,6 @@ class RiddleGame extends ChangeNotifier {
     _speech++;
     buzzed = null;
     listening = false;
-    heard = '';
     revealed = false;
   }
 
@@ -185,10 +187,11 @@ class RiddleGame extends ChangeNotifier {
     if (!over && buzzed == null) _play();
   }
 
-  Future<void> _play() async {
+  Future<void> _play({String before = ''}) async {
     paused = false;
     text = _clues[index];
-    final speech = await _speak(index == 0 ? 'Devinette. $text' : text);
+    final clue = index == 0 && before.isEmpty ? 'Devinette. $text' : text;
+    final speech = await _speak('$before$clue');
     if (speech != _speech) return;
     _timer = Timer(thinking, skip);
     counting = true;
