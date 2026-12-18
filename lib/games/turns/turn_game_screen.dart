@@ -40,7 +40,7 @@ class TurnGameScreen extends StatefulWidget {
     required this.turnSeconds,
     this.playArea,
     this.secretDetail,
-    this.showsTheme = true,
+    this.showsTheme = false,
     this.clockInBand = false,
     this.chainWords = false,
     this.foulLabel,
@@ -89,7 +89,8 @@ class TurnGameScreen extends StatefulWidget {
   /// Null when the player keeps the word on screen ([showWord]).
   final PlayAreaBuilder? playArea;
 
-  /// False when the theme would help too much (Tabou): nobody sees it.
+  /// True when the theme helps the team (Mimes). Elsewhere it would make
+  /// the word too easy: nobody sees it.
   final bool showsTheme;
 
   /// Injected by tests; the screen makes its own game otherwise.

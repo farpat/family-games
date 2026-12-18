@@ -21,6 +21,7 @@ class MimesScreen extends StatelessWidget {
       bank: mimeWords,
       turnSeconds: turnSeconds,
       showWord: true,
+      showsTheme: true,
       game: game,
     );
   }

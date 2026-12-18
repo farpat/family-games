@@ -40,7 +40,6 @@ class ForbiddenScreen extends StatelessWidget {
             : game.forbidden.take(forbiddenCount).toList(),
         scale: s,
       ),
-      showsTheme: false,
     );
   }
 }
