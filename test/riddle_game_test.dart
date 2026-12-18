@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:family_games/games/riddle/riddle_game.dart';
+import 'package:family_games/games/team.dart';
 import 'package:family_games/games/riddle/riddles.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -82,10 +83,34 @@ void main() {
 
   testWidgets('a found riddle gives the answer', (tester) async {
     final riddle = game()..start();
-    riddle.found();
+    riddle.found(Team.blue);
     await tester.pump();
     expect(riddle.over, isTrue);
-    expect(said.last, startsWith('Bravo'));
+    expect(said.last, startsWith('Bravo, équipe bleue'));
+  });
+
+  testWidgets('fewer clues give more points', (tester) async {
+    final riddle = game()..start();
+    riddle.found(Team.blue);
+    riddle
+      ..start()
+      ..skip()
+      ..skip();
+    expect(riddle.shownClues, hasLength(3));
+    riddle.found(Team.red);
+    // Found again at the end: no second point.
+    riddle.found(Team.red);
+    expect(riddle.scores, {Team.blue: 3, Team.red: 1});
+    await tester.pump();
+  });
+
+  testWidgets('the clock runs only after the clue is said', (tester) async {
+    final riddle = game()..start();
+    expect(riddle.counting, isFalse);
+    await tester.pump();
+    expect(riddle.counting, isTrue);
+    riddle.pause();
+    expect(riddle.counting, isFalse);
   });
 
   test('each riddle has three clues that do not give the answer', () {

@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
+import '../team.dart';
 import 'riddles.dart';
 
 /// The voice reads the clues by itself, so nobody has to look at the screen.
@@ -28,15 +29,30 @@ class RiddleGame extends ChangeNotifier {
   /// not start the clock.
   int _speech = 0;
 
+  /// What the voice says last: a clue, or the answer at the end.
   String text = '';
   int index = 0;
   bool over = false;
   bool paused = false;
 
+  /// True while the clock runs to the next clue: the screen shows it.
+  bool counting = false;
+
+  /// Changes each time the clock starts again.
+  int get clock => _speech;
+
   /// False once the phone could not speak: someone reads the screen.
   bool hasVoice = true;
 
+  final Map<Team, int> scores = {for (final team in Team.values) team: 0};
+
   int get clueCount => _clues.length;
+
+  /// The clues said so far.
+  List<String> get shownClues => _clues.take(index + 1).toList();
+
+  /// Points for a team that finds now: fewer clues, more points.
+  int get points => clueCount - index;
 
   void start() {
     // No riddle comes back before all the others.
@@ -57,14 +73,21 @@ class RiddleGame extends ChangeNotifier {
     _play();
   }
 
-  void found() {
-    if (!over) _end('Bravo ! C\'était : $_answer');
+  void found(Team team) {
+    if (over) return;
+    final won = points;
+    scores[team] = scores[team]! + won;
+    _end(
+      'Bravo, ${team.name.toLowerCase()} ! C\'était : $_answer. '
+      '${won == 1 ? 'Un point' : '$won points'}.',
+    );
   }
 
   void pause() {
     if (over || paused) return;
     _speech++;
     _timer?.cancel();
+    counting = false;
     paused = true;
     silence();
     notifyListeners();
@@ -79,7 +102,10 @@ class RiddleGame extends ChangeNotifier {
     paused = false;
     text = _clues[index];
     final speech = await _speak(index == 0 ? 'Devinette. $text' : text);
-    if (speech == _speech) _timer = Timer(thinking, skip);
+    if (speech != _speech) return;
+    _timer = Timer(thinking, skip);
+    counting = true;
+    notifyListeners();
   }
 
   void _end(String ending) {
@@ -91,6 +117,7 @@ class RiddleGame extends ChangeNotifier {
 
   Future<int> _speak(String words) async {
     _timer?.cancel();
+    counting = false;
     final speech = ++_speech;
     notifyListeners();
     final said = await say(words);

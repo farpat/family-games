@@ -12,10 +12,10 @@ Future<void> press(WidgetTester tester, String label) async {
   await tester.pumpAndSettle();
 }
 
-Future<void> open(WidgetTester tester, String title, String start) async {
+/// A game with no setting opens at once, with no start button.
+Future<void> open(WidgetTester tester, String title) async {
   await tester.pumpWidget(const FamilyGamesApp());
   await press(tester, title);
-  await press(tester, start);
 }
 
 /// What the TV is asked to do.
@@ -81,7 +81,7 @@ void main() {
     testWidgets('a round of the impostor at $size', (tester) async {
       setSize(tester);
       final tv = listenTv(tester);
-      await open(tester, "L'imposteur", 'Démarrer');
+      await open(tester, "L'imposteur");
       await tester.enterText(find.byType(TextField).first, 'Léa');
       await press(tester, 'Distribuer les cartes');
       await deal(
@@ -113,14 +113,31 @@ void main() {
           return true;
         },
       );
-      await open(tester, 'Devinettes', 'Démarrer');
+      // Not pumpAndSettle: the bar of the clock runs, and the clues would
+      // pass by themselves.
+      Future<void> tap(Finder button) async {
+        await tester.tap(button);
+        await tester.pump();
+        await tester.pump();
+      }
+
+      await tester.pumpWidget(const FamilyGamesApp());
+      await tester.ensureVisible(find.text('Devinettes'));
+      await tester.pumpAndSettle();
+      await tap(find.text('Devinettes'));
+      // The page slides in.
+      await tester.pump(const Duration(seconds: 1));
       expect(said.single, startsWith('Devinette.'));
-      await press(tester, 'Pause');
-      await press(tester, 'Reprendre');
-      await press(tester, 'Trouvé !');
-      expect(said.last, startsWith('Bravo'));
-      await press(tester, 'Devinette suivante');
-      await press(tester, 'Pause');
+      expect(find.text('Indice 1 sur 3 : 3 points'), findsOneWidget);
+      await tap(find.text('Pause'));
+      await tap(find.text('Reprendre'));
+      await tap(find.text('Indice suivant'));
+      expect(find.text('Indice 2 sur 3 : 2 points'), findsOneWidget);
+      await tap(find.text('Trouvé !').last);
+      expect(said.last, startsWith('Bravo, équipe rouge'));
+      expect(find.text('2'), findsOneWidget);
+      await tap(find.text('Devinette suivante'));
+      await tap(find.text('Pause'));
     });
   }
 
@@ -128,7 +145,7 @@ void main() {
     tester.view.physicalSize = const Size(844, 390);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await open(tester, "L'imposteur", 'Démarrer');
+    await open(tester, "L'imposteur");
     tester.view.viewInsets = const FakeViewPadding(bottom: 230);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Distribuer les cartes'));
