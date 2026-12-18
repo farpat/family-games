@@ -226,7 +226,6 @@ class _Board extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = scale;
-    final buzzedTeam = game.buzzedTeam;
     final drawing = ms < drawMs;
     final letterPool = letters.split('');
     return SafeArea(
@@ -307,9 +306,9 @@ class _Board extends StatelessWidget {
                   fit: BoxFit.scaleDown,
                   child: drawing
                       ? const SizedBox.shrink()
-                      : buzzedTeam == null
+                      : game.buzzedTeam == null
                       ? _Waiting(game: game, scale: s)
-                      : _Verdict(game: game, team: buzzedTeam, scale: s),
+                      : _Verdict(game: game, scale: s),
                 ),
               ),
             ),
@@ -436,43 +435,38 @@ class _LetterTile extends StatelessWidget {
 
 /// After a buzz: the players say if the word is right.
 class _Verdict extends StatelessWidget {
-  const _Verdict({required this.game, required this.team, required this.scale});
+  const _Verdict({required this.game, required this.scale});
 
   final TwoLettersGame game;
-  final Team team;
   final double scale;
 
   @override
   Widget build(BuildContext context) {
     final s = scale;
-    return Column(
+    // The table takes the team colour: no need to say who buzzed.
+    return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(team.buzzedText, style: appText(44 * s, weight: 800)),
-        SizedBox(height: 16 * s),
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            BlockButton(
-              label: 'Raté',
-              icon: Icons.close_rounded,
-              fontSize: 30,
-              scale: s,
-              onPressed: () {
-                Sound.wrong.play();
-                game.reject();
-              },
-            ),
-            SizedBox(width: 20 * s),
-            BlockButton(
-              label: 'Trouvé, +1',
-              icon: Icons.check_rounded,
-              color: AppColors.paper,
-              fontSize: 30,
-              scale: s,
-              onPressed: game.accept,
-            ),
-          ],
+        BlockButton(
+          label: 'Raté',
+          icon: Icons.close_rounded,
+          fontSize: 40,
+          verticalPadding: 24,
+          scale: s,
+          onPressed: () {
+            Sound.wrong.play();
+            game.reject();
+          },
+        ),
+        SizedBox(width: 56 * s),
+        BlockButton(
+          label: 'Trouvé, +1',
+          icon: Icons.check_rounded,
+          color: AppColors.paper,
+          fontSize: 40,
+          verticalPadding: 24,
+          scale: s,
+          onPressed: game.accept,
         ),
       ],
     );

@@ -48,14 +48,14 @@ void main() {
       await tester.tap(find.text('BUZZ').first);
       // Not pumpAndSettle: it would wait for the end of the countdown.
       await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text("L'équipe bleue a buzzé"), findsOneWidget);
+      expect(find.text('Trouvé, +1'), findsOneWidget);
 
       // The countdown ends: the players still judge the word.
       await tester.pump(const Duration(seconds: 3));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Raté'));
       await tester.pumpAndSettle();
-      expect(find.text("L'équipe bleue a buzzé"), findsNothing);
+      expect(find.text('Trouvé, +1'), findsNothing);
       expect(find.text('Manche 1'), findsOneWidget);
 
       await tester.tap(find.text('BUZZ').first);

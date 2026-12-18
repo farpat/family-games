@@ -5,7 +5,6 @@ enum Team {
   blue(
     name: 'Équipe bleue',
     shortName: 'Bleue',
-    buzzedText: "L'équipe bleue a buzzé",
     band: Color(0xFF234A86),
     buzzer: Color(0xFF9DB8E6),
     buzzerShadow: Color(0xFF6F8DBF),
@@ -14,7 +13,6 @@ enum Team {
   red(
     name: 'Équipe rouge',
     shortName: 'Rouge',
-    buzzedText: "L'équipe rouge a buzzé",
     band: Color(0xFF8E2A35),
     buzzer: Color(0xFFE89A9F),
     buzzerShadow: Color(0xFFBF6F76),
@@ -24,7 +22,6 @@ enum Team {
   const Team({
     required this.name,
     required this.shortName,
-    required this.buzzedText,
     required this.band,
     required this.buzzer,
     required this.buzzerShadow,
@@ -35,7 +32,6 @@ enum Team {
 
   final String name;
   final String shortName;
-  final String buzzedText;
   final Color band;
   final Color buzzer;
   final Color buzzerShadow;
