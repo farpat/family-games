@@ -27,7 +27,9 @@ class HangmanScreen extends StatefulWidget {
 class _HangmanScreenState extends State<HangmanScreen> {
   late final HangmanGame _game =
       widget.game ??
-      HangmanGame(freshWord: () => WordStock.shared.take(WordKind.hangman));
+      HangmanGame(
+        freshWord: () => WordStock.shared.take(WordKind.hangman)?.word,
+      );
   late int _shownCalls = _game.called.length;
   late HangmanPhase _shownPhase = _game.phase;
 
@@ -165,22 +167,7 @@ class _HangmanScreenState extends State<HangmanScreen> {
                           child: Center(
                             child: FittedBox(
                               fit: BoxFit.scaleDown,
-                              child: Column(
-                                children: [
-                                  if (game.theme.isNotEmpty) ...[
-                                    Text(
-                                      'Thème : ${game.theme}',
-                                      style: appText(
-                                        34 * s,
-                                        weight: 700,
-                                        color: hangmanInfo.color,
-                                      ),
-                                    ),
-                                    SizedBox(height: 16 * s),
-                                  ],
-                                  _Word(game: game, scale: s),
-                                ],
-                              ),
+                              child: _Word(game: game, scale: s),
                             ),
                           ),
                         ),
