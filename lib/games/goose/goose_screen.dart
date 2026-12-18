@@ -50,12 +50,16 @@ class _GooseScreenState extends State<GooseScreen> {
   );
   Timer? _timer;
 
-  /// The face on top, also while the die rolls.
-  int _face = 1;
+  /// The face on top, also while the die rolls. 0: no dot yet.
+  int _face = 0;
   bool _rolling = false;
+
+  /// The team of the last roll: the next team gets a blank die.
+  Team? _dieTeam;
 
   void _roll() {
     if (_game.phase != GoosePhase.ready) return;
+    _dieTeam = _game.team;
     _game.roll();
     Sound.start.play();
     setState(() => _rolling = true);
@@ -153,7 +157,10 @@ class _GooseScreenState extends State<GooseScreen> {
                             duration: _rolling
                                 ? _faceTime * _faces
                                 : Duration.zero,
-                            child: _Die(face: _face, scale: s),
+                            child: _Die(
+                              face: _dieTeam == game.team ? _face : 0,
+                              scale: s,
+                            ),
                           ),
                         ),
                       ),
@@ -244,7 +251,12 @@ class _GooseScreenState extends State<GooseScreen> {
       GooseNews.well => 'Plouf, $about tombe dans le puits et passera un tour',
     };
     final skipped = game.skipped;
-    if (skipped == null) return text;
+    if (skipped == null) {
+      // The band has changed colour: the title says why.
+      return game.news == GooseNews.none || game.newsTeam == game.team
+          ? text
+          : "${text.endsWith('!') ? text : '$text.'} Au tour de l'${game.team.name.toLowerCase()}";
+    }
     final well = "Puits : l'${skipped.name.toLowerCase()} passe son tour";
     return game.news == GooseNews.none
         ? well
@@ -476,7 +488,7 @@ class _Die extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = scale;
     return Semantics(
-      label: 'Dé : $face',
+      label: face == 0 ? 'Dé' : 'Dé : $face',
       child: Block(
         scale: s,
         thickness: 10,
