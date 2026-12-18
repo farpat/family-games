@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
+import '../../words/secret_word.dart';
 import '../team.dart';
 import '../turns/word_banks.dart';
 
@@ -21,8 +22,8 @@ enum HangmanPhase {
 /// Proper nouns of these themes: not fair in a hangman.
 const hangmanProperNouns = {'Tour Eiffel'};
 
-/// The theme is not shown: it would make the word too easy.
-final List<String> hangmanWords = {
+/// The theme is shown: without it, the first letters are pure luck.
+final List<SecretWord> hangmanWords = {
   for (final bank in [drawingWords, mimeWords])
     for (final MapEntry(key: theme, value: words) in bank.entries)
       if (const {
@@ -39,8 +40,8 @@ final List<String> hangmanWords = {
           // Œ is two letters: no fair way to call it.
           if (!word.contains(RegExp('[œŒæÆ]')) &&
               !hangmanProperNouns.contains(word))
-            word,
-}.toList();
+            word: SecretWord(theme, word),
+}.values.toList();
 
 /// The letter a key gives for a letter of the word: no accent, upper case.
 /// Null when the character is not a letter (space, hyphen, apostrophe).
@@ -61,7 +62,7 @@ String? baseLetter(String char) {
 
 /// State of a hangman game: the teams take turns, one word each.
 class HangmanGame extends ChangeNotifier {
-  HangmanGame({List<String>? words, this.freshWord, Random? random})
+  HangmanGame({List<SecretWord>? words, this.freshWord, Random? random})
     : words = words ?? hangmanWords,
       _random = random ?? Random() {
     _drawWord();
@@ -70,10 +71,10 @@ class HangmanGame extends ChangeNotifier {
   /// Wrong letters before the man is hanged: one stroke of the drawing each.
   static const maxErrors = 8;
 
-  final List<String> words;
+  final List<SecretWord> words;
 
   /// A new word of the AI. [words] are used when there is none.
-  final String? Function()? freshWord;
+  final SecretWord? Function()? freshWord;
   final Random _random;
   final Map<Team, int> _scores = {for (final team in Team.values) team: 0};
   final Set<String> _usedWords = {};
@@ -81,6 +82,7 @@ class HangmanGame extends ChangeNotifier {
   Team team = Team.blue;
   HangmanPhase phase = HangmanPhase.playing;
   String word = '';
+  String theme = '';
 
   /// Letters called for this word, without accents.
   final Set<String> called = {};
@@ -177,18 +179,22 @@ class HangmanGame extends ChangeNotifier {
   /// they all come back.
   void _drawWord() {
     var fresh = freshWord?.call();
-    while (fresh != null && _usedWords.contains(fresh)) {
+    while (fresh != null && _usedWords.contains(fresh.word)) {
       fresh = freshWord?.call();
     }
-    word = fresh ?? _bankWord();
+    final secret = fresh ?? _bankWord();
+    word = secret.word;
+    theme = secret.theme;
     _usedWords.add(word);
     called.clear();
     _said = false;
     phase = HangmanPhase.playing;
   }
 
-  String _bankWord() {
-    var left = words.where((word) => !_usedWords.contains(word)).toList();
+  SecretWord _bankWord() {
+    var left = words
+        .where((secret) => !_usedWords.contains(secret.word))
+        .toList();
     if (left.isEmpty) {
       _usedWords.clear();
       left = words;

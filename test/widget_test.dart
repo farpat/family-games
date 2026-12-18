@@ -77,14 +77,15 @@ void main() {
       await tester.pumpWidget(const FamilyGamesApp());
       await openGame(tester, 'Pendu');
       expect(find.text('Équipe bleue'), findsOneWidget);
-      // The theme would make the word too easy.
-      expect(find.textContaining('Thème'), findsNothing);
+      // Without the theme, the first letters are pure luck.
+      expect(find.textContaining('Thème : '), findsOneWidget);
 
       await tester.tap(find.bySemanticsLabel('Z'));
       await tester.pump();
-      await tester.tap(find.text('Mot dit, +1'));
+      await tester.tap(find.text('Mot trouvé'));
       await tester.pumpAndSettle();
       expect(find.text("+1 pour l'équipe bleue"), findsOneWidget);
+      expect(find.textContaining('erreurs possibles'), findsNothing);
 
       await tester.tap(find.text("Au tour de l'équipe rouge"));
       await tester.pumpAndSettle();

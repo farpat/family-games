@@ -2,11 +2,12 @@ import 'dart:math';
 
 import 'package:family_games/games/hangman/hangman_game.dart';
 import 'package:family_games/games/team.dart';
+import 'package:family_games/words/secret_word.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   HangmanGame gameWith(String word) =>
-      HangmanGame(words: [word], random: Random(1));
+      HangmanGame(words: [SecretWord('Lieu', word)], random: Random(1));
 
   test('a letter without accent finds the letters with one', () {
     final game = gameWith('Île');
@@ -95,7 +96,10 @@ void main() {
 
   test('a word does not come back before the others', () {
     final game = HangmanGame(
-      words: ['Chat', 'Chien', 'Lapin'],
+      words: [
+        for (final word in ['Chat', 'Chien', 'Lapin'])
+          SecretWord('Animal', word),
+      ],
       random: Random(3),
     );
     final seen = <String>{game.word};
@@ -107,13 +111,15 @@ void main() {
     expect(seen, hasLength(3));
   });
 
+  final bankWords = [for (final secret in hangmanWords) secret.word];
+
   test('no proper noun and no famous character in the hangman', () {
-    expect(hangmanWords, isNot(contains('Tour Eiffel')));
-    expect(hangmanWords, isNot(contains('Harry Potter')));
+    expect(bankWords, isNot(contains('Tour Eiffel')));
+    expect(bankWords, isNot(contains('Harry Potter')));
   });
 
   test('every hangman word can be found with the keyboard', () {
-    for (final word in hangmanWords) {
+    for (final word in bankWords) {
       for (final char in word.split('')) {
         expect(
           baseLetter(char) != null || " -'".contains(char),
@@ -125,15 +131,15 @@ void main() {
   });
 
   test('plays the words of the AI first, then its own', () {
-    final fresh = ['Trottinette'];
+    final fresh = [SecretWord('Véhicule', 'Trottinette')];
     final game = HangmanGame(
-      words: ['Chat'],
+      words: [SecretWord('Animal', 'Chat')],
       freshWord: () => fresh.isEmpty ? null : fresh.removeAt(0),
     );
-    expect(game.word, 'Trottinette');
+    expect((game.theme, game.word), ('Véhicule', 'Trottinette'));
 
     game.sayWord();
     game.nextWord();
-    expect(game.word, 'Chat');
+    expect((game.theme, game.word), ('Animal', 'Chat'));
   });
 }

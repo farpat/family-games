@@ -16,6 +16,7 @@ class TeamScore extends StatelessWidget {
     required this.onAdd,
     required this.onRemove,
     required this.scale,
+    this.inLine = false,
   });
 
   final Team team;
@@ -24,9 +25,50 @@ class TeamScore extends StatelessWidget {
   final VoidCallback onRemove;
   final double scale;
 
+  /// On one line, for a screen with little height (Pendu).
+  final bool inLine;
+
   @override
   Widget build(BuildContext context) {
     final s = scale;
+    final remove = _ScoreButton(
+      icon: Icons.remove_rounded,
+      label: 'Retirer un point, ${team.name}',
+      scale: inLine ? s * 0.75 : s,
+      onPressed: onRemove,
+    );
+    final add = _ScoreButton(
+      icon: Icons.add_rounded,
+      label: 'Ajouter un point, ${team.name}',
+      scale: inLine ? s * 0.75 : s,
+      onPressed: () {
+        Sound.found.play();
+        onAdd();
+      },
+    );
+    if (inLine) {
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          remove,
+          SizedBox(width: 8 * s),
+          Container(
+            padding: EdgeInsets.symmetric(horizontal: 20 * s, vertical: 4 * s),
+            decoration: BoxDecoration(
+              color: team.band,
+              borderRadius: BorderRadius.circular(14 * s),
+              border: Border.all(color: AppColors.paper, width: 2 * s),
+            ),
+            child: Text(
+              '${team.shortName} $score',
+              style: appText(30 * s, weight: 800),
+            ),
+          ),
+          SizedBox(width: 8 * s),
+          add,
+        ],
+      );
+    }
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -56,22 +98,9 @@ class TeamScore extends StatelessWidget {
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _ScoreButton(
-              icon: Icons.remove_rounded,
-              label: 'Retirer un point, ${team.name}',
-              scale: s,
-              onPressed: onRemove,
-            ),
+            remove,
             SizedBox(width: 16 * s),
-            _ScoreButton(
-              icon: Icons.add_rounded,
-              label: 'Ajouter un point, ${team.name}',
-              scale: s,
-              onPressed: () {
-                Sound.found.play();
-                onAdd();
-              },
-            ),
+            add,
           ],
         ),
       ],

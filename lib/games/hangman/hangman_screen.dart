@@ -6,6 +6,7 @@ import '../../widgets/game_card.dart';
 import '../../widgets/menu_button.dart';
 import '../../widgets/paper_card.dart';
 import '../../widgets/block.dart';
+import '../../widgets/team_score.dart';
 import '../../words/word_kind.dart';
 import '../../words/word_stock.dart';
 import '../game_info.dart';
@@ -26,9 +27,7 @@ class HangmanScreen extends StatefulWidget {
 class _HangmanScreenState extends State<HangmanScreen> {
   late final HangmanGame _game =
       widget.game ??
-      HangmanGame(
-        freshWord: () => WordStock.shared.take(WordKind.hangman)?.word,
-      );
+      HangmanGame(freshWord: () => WordStock.shared.take(WordKind.hangman));
   late int _shownCalls = _game.called.length;
   late HangmanPhase _shownPhase = _game.phase;
 
@@ -153,14 +152,35 @@ class _HangmanScreenState extends State<HangmanScreen> {
                                 onPressed: game.undo,
                               ),
                             ),
-                            _Scores(game: game, scale: s),
+                            Flexible(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: Alignment.centerRight,
+                                child: _Scores(game: game, scale: s),
+                              ),
+                            ),
                           ],
                         ),
                         Expanded(
                           child: Center(
                             child: FittedBox(
                               fit: BoxFit.scaleDown,
-                              child: _Word(game: game, scale: s),
+                              child: Column(
+                                children: [
+                                  if (game.theme.isNotEmpty) ...[
+                                    Text(
+                                      'Thème : ${game.theme}',
+                                      style: appText(
+                                        34 * s,
+                                        weight: 700,
+                                        color: hangmanInfo.color,
+                                      ),
+                                    ),
+                                    SizedBox(height: 16 * s),
+                                  ],
+                                  _Word(game: game, scale: s),
+                                ],
+                              ),
                             ),
                           ),
                         ),
@@ -186,6 +206,7 @@ class _HangmanScreenState extends State<HangmanScreen> {
     final left = HangmanGame.maxErrors - game.errors;
     return switch (game.phase) {
       HangmanPhase.lost => 'Pendu !',
+      HangmanPhase.won => '',
       _ when left == 1 => 'Dernière erreur possible',
       _ => '$left erreurs possibles',
     };
@@ -205,17 +226,16 @@ class _Scores extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         for (final team in Team.values)
-          Container(
-            margin: EdgeInsets.only(left: 14 * s),
-            padding: EdgeInsets.symmetric(horizontal: 20 * s, vertical: 4 * s),
-            decoration: BoxDecoration(
-              color: team.band,
-              borderRadius: BorderRadius.circular(14 * s),
-              border: Border.all(color: AppColors.paper, width: 2 * s),
-            ),
-            child: Text(
-              '${team.shortName} ${game.scoreOf(team)}',
-              style: appText(28 * s, weight: 800),
+          Padding(
+            padding: EdgeInsets.only(left: 28 * s),
+            // On one line: the word needs the height.
+            child: TeamScore(
+              team: team,
+              score: game.scoreOf(team),
+              scale: s,
+              inLine: true,
+              onAdd: () => game.addPoint(team),
+              onRemove: () => game.removePoint(team),
             ),
           ),
       ],
@@ -331,7 +351,7 @@ class _Keyboard extends StatelessWidget {
                       height: height,
                       width: key * 3,
                       child: BlockButton(
-                        label: 'Mot dit, +1',
+                        label: 'Mot trouvé',
                         color: hangmanInfo.color,
                         verticalPadding: 4,
                         scale: s,
