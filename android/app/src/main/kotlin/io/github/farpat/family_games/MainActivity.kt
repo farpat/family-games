@@ -1,7 +1,9 @@
 package io.github.farpat.family_games
 
+import android.Manifest
 import android.app.Presentation
 import android.content.Context
+import android.content.pm.PackageManager
 import android.hardware.display.DisplayManager
 import android.graphics.Color
 import android.os.Bundle
@@ -17,6 +19,7 @@ import io.flutter.embedding.android.FlutterView
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.engine.dart.DartExecutor
 import io.flutter.embedding.engine.renderer.FlutterUiDisplayListener
+import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
@@ -110,6 +113,55 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+        // Qui suis-je ?: the player tilts the phone on the forehead.
+        EventChannel(flutterEngine.dartExecutor.binaryMessenger, "family_games/tilt")
+            .setStreamHandler(Tilt(this))
+        // Devinettes: the phone hears the answer of the team that buzzed.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "family_games/ears")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    // Asks for the microphone before the game, not at the buzz.
+                    "prepare" -> withMicrophone { result.success(it) }
+                    "listen" -> withMicrophone { allowed ->
+                        if (!allowed) return@withMicrophone result.success(null)
+                        val ears = ears ?: Ears(this).also { ears = it }
+                        ears.listen { result.success(it) }
+                    }
+                    "stop" -> {
+                        ears?.stop()
+                        result.success(null)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+    }
+
+    private var ears: Ears? = null
+    private val waitingForMicrophone = mutableListOf<(Boolean) -> Unit>()
+
+    private fun withMicrophone(then: (Boolean) -> Unit) {
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) ==
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            return then(true)
+        }
+        waitingForMicrophone.add(then)
+        if (waitingForMicrophone.size == 1) {
+            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), MICROPHONE)
+        }
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray,
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode != MICROPHONE) return
+        val allowed = grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED
+        val waiting = waitingForMicrophone.toList()
+        waitingForMicrophone.clear()
+        waiting.forEach { it(allowed) }
     }
 
     private fun tvDisplay(): Display? = getSystemService(DisplayManager::class.java)
@@ -218,6 +270,8 @@ class MainActivity : FlutterActivity() {
         hideTv()
         voice?.release()
         voice = null
+        ears?.release()
+        ears = null
         tvEngine?.destroy()
         tvEngine = null
         super.onDestroy()
@@ -230,6 +284,7 @@ class MainActivity : FlutterActivity() {
         /// Time for the last frame with the word to leave the screen.
         const val LEAVE_MS = 150L
         const val TV_TIMEOUT_MS = 2000L
+        const val MICROPHONE = 1
     }
 }
 

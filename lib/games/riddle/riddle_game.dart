@@ -4,12 +4,22 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 
 import '../team.dart';
+import 'answer_match.dart';
 import 'riddles.dart';
 
 /// The voice reads the clues by itself, so nobody has to look at the screen.
 class RiddleGame extends ChangeNotifier {
-  RiddleGame({required this.say, required this.silence, Random? random})
-    : _random = random ?? Random();
+  RiddleGame({
+    required this.say,
+    required this.silence,
+    this.listen = _deaf,
+    Random? random,
+  }) : _random = random ?? Random();
+
+  static Future<List<String>?> _deaf() async => null;
+
+  /// What the phone heard after a buzz, best guess first. Null: nothing.
+  final Future<List<String>?> Function() listen;
 
   /// Time to think after each clue.
   static const thinking = Duration(seconds: 12);
@@ -46,6 +56,20 @@ class RiddleGame extends ChangeNotifier {
 
   final Map<Team, int> scores = {for (final team in Team.values) team: 0};
 
+  /// The team that buzzed, while its answer is heard or judged.
+  Team? buzzed;
+
+  /// True while the phone listens to the answer.
+  bool listening = false;
+
+  /// What the phone heard, when it was not the answer. Empty: nothing.
+  String heard = '';
+
+  /// True once the answer is shown, for the players to judge.
+  bool revealed = false;
+
+  String get answer => _answer;
+
   int get clueCount => _clues.length;
 
   /// The clues said so far.
@@ -67,10 +91,73 @@ class RiddleGame extends ChangeNotifier {
 
   /// The next clue, without waiting for the clock.
   void skip() {
-    if (over) return;
+    if (over || buzzed != null) return;
     if (index + 1 == clueCount) return _end('La réponse était : $_answer');
     index++;
     _play();
+  }
+
+  /// A team buzzes: the clock and the voice stop, and the phone listens.
+  void buzz(Team team) {
+    if (over || buzzed != null) return;
+    _speech++;
+    _timer?.cancel();
+    counting = false;
+    paused = false;
+    silence();
+    buzzed = team;
+    _hear();
+  }
+
+  /// The phone listens again, after it heard nothing or something wrong.
+  void listenAgain() {
+    if (buzzed == null || listening || revealed) return;
+    _hear();
+  }
+
+  Future<void> _hear() async {
+    final team = buzzed!;
+    listening = true;
+    heard = '';
+    notifyListeners();
+    final speech = _speech;
+    final sentences = await listen();
+    if (speech != _speech || buzzed != team) return;
+    listening = false;
+    if (sentences != null && saysAnswer(_answer, sentences)) {
+      return found(team);
+    }
+    heard = sentences?.firstOrNull ?? '';
+    notifyListeners();
+  }
+
+  /// The answer was wrong: the clue is said again and the game goes on.
+  void miss() {
+    if (buzzed == null || revealed) return;
+    _clearBuzz();
+    _play();
+  }
+
+  /// Shows the answer: the players judge what the phone did not get.
+  void reveal() {
+    if (buzzed == null || listening) return;
+    revealed = true;
+    notifyListeners();
+  }
+
+  void judge({required bool right}) {
+    final team = buzzed;
+    if (team == null || !revealed) return;
+    if (right) return found(team);
+    _end('La réponse était : $_answer');
+  }
+
+  void _clearBuzz() {
+    _speech++;
+    buzzed = null;
+    listening = false;
+    heard = '';
+    revealed = false;
   }
 
   void found(Team team) {
@@ -84,7 +171,7 @@ class RiddleGame extends ChangeNotifier {
   }
 
   void pause() {
-    if (over || paused) return;
+    if (over || paused || buzzed != null) return;
     _speech++;
     _timer?.cancel();
     counting = false;
@@ -95,7 +182,7 @@ class RiddleGame extends ChangeNotifier {
 
   /// Says the clue again.
   void resume() {
-    if (!over) _play();
+    if (!over && buzzed == null) _play();
   }
 
   Future<void> _play() async {
@@ -109,6 +196,7 @@ class RiddleGame extends ChangeNotifier {
   }
 
   void _end(String ending) {
+    _clearBuzz();
     over = true;
     paused = false;
     text = ending;

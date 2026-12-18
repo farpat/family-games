@@ -113,6 +113,74 @@ void main() {
     expect(riddle.counting, isFalse);
   });
 
+  RiddleGame hearing(List<List<String>?> answers) {
+    final riddle = RiddleGame(
+      say: (text) async {
+        said.add(text);
+        return true;
+      },
+      silence: () {},
+      listen: () async => answers.removeAt(0),
+    );
+    addTearDown(riddle.dispose);
+    return riddle;
+  }
+
+  testWidgets(
+    'a wrong answer waits for the players, then the clue comes back',
+    (tester) async {
+      final riddle = hearing([
+        ['euh je sais pas', 'oh'],
+      ])..start();
+      await tester.pump();
+      riddle.buzz(Team.red);
+      await tester.pump();
+      expect(riddle.heard, 'euh je sais pas');
+      expect(riddle.counting, isFalse);
+      // The clock waits for the verdict.
+      await tester.pump(const Duration(minutes: 1));
+      expect(riddle.index, 0);
+
+      riddle.miss();
+      await tester.pump();
+      expect(riddle.buzzed, isNull);
+      expect(said.last, said.first);
+    },
+  );
+
+  testWidgets('the phone gives the points when it hears the answer', (
+    tester,
+  ) async {
+    final heard = <List<String>?>[];
+    final riddle = hearing(heard)..start();
+    await tester.pump();
+    heard.add(['je crois que c\'est ${riddle.answer.toUpperCase()}']);
+    riddle.buzz(Team.blue);
+    await tester.pump();
+    expect(riddle.over, isTrue);
+    expect(riddle.scores[Team.blue], 3);
+  });
+
+  testWidgets('the players judge what the phone did not get', (tester) async {
+    final riddle = hearing([null, null, null])..start();
+    await tester.pump();
+    riddle.buzz(Team.blue);
+    await tester.pump();
+    expect(riddle.heard, isEmpty);
+    riddle.reveal();
+    riddle.judge(right: true);
+    expect(riddle.scores[Team.blue], 3);
+
+    riddle.start();
+    riddle.buzz(Team.red);
+    await tester.pump();
+    riddle.reveal();
+    riddle.judge(right: false);
+    expect(riddle.over, isTrue);
+    expect(riddle.scores[Team.red], 0);
+    await tester.pump();
+  });
+
   test('each riddle has three clues that do not give the answer', () {
     for (final MapEntry(key: answer, value: clues) in riddleBank) {
       expect(clues, hasLength(3), reason: answer);

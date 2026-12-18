@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../ears.dart';
 import '../../sounds.dart';
 import '../../theme.dart';
 import '../../voice.dart';
 import '../../widgets/block.dart';
+import '../../widgets/buzzer.dart';
 import '../../widgets/paper_card.dart';
 import '../../widgets/table_page.dart';
 import '../game_info.dart';
@@ -11,7 +13,7 @@ import '../team.dart';
 import 'riddle_game.dart';
 
 /// Every clue is said aloud. The clues stay on the screen, between the two
-/// teams: the first team that finds presses its button.
+/// teams: the first team that finds buzzes and says its answer.
 class RiddleScreen extends StatefulWidget {
   const RiddleScreen({super.key});
 
@@ -20,7 +22,20 @@ class RiddleScreen extends StatefulWidget {
 }
 
 class _RiddleScreenState extends State<RiddleScreen> {
-  late final RiddleGame _game = RiddleGame(say: Voice.say, silence: Voice.stop);
+  late final RiddleGame _game = RiddleGame(
+    say: Voice.say,
+    silence: Voice.stop,
+    listen: Ears.listen,
+  );
+
+  int _scored = 0;
+
+  /// Points won, heard by the phone or given by the players.
+  void _onGameChanged() {
+    final scored = _game.scores.values.fold(0, (sum, score) => sum + score);
+    if (scored > _scored) Sound.found.play();
+    _scored = scored;
+  }
 
   /// The voice does not go on behind another app.
   late final AppLifecycleListener _lifecycle;
@@ -29,11 +44,14 @@ class _RiddleScreenState extends State<RiddleScreen> {
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(onHide: _game.pause);
+    _game.addListener(_onGameChanged);
+    Ears.prepare();
     _game.start();
   }
 
   @override
   void dispose() {
+    Ears.stop();
     _lifecycle.dispose();
     _game.dispose();
     super.dispose();
@@ -127,7 +145,9 @@ class _RiddleScreenState extends State<RiddleScreen> {
         ),
       ],
       SizedBox(height: 16 * s),
-      if (game.over)
+      if (game.buzzed case final team?)
+        _Answer(game: game, team: team, scale: s)
+      else if (game.over)
         BlockButton(
           label: 'Devinette suivante',
           icon: Icons.arrow_forward_rounded,
@@ -167,6 +187,98 @@ class _RiddleScreenState extends State<RiddleScreen> {
         ),
     ],
   );
+}
+
+/// After a buzz: the phone listens, then the players judge what it did not
+/// get.
+class _Answer extends StatelessWidget {
+  const _Answer({required this.game, required this.team, required this.scale});
+
+  final RiddleGame game;
+  final Team team;
+  final double scale;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = scale;
+    Widget button(
+      String label,
+      IconData icon,
+      VoidCallback onPressed, {
+      Color color = AppColors.wood,
+    }) => BlockButton(
+      label: label,
+      icon: icon,
+      color: color,
+      fontSize: 28,
+      verticalPadding: 22,
+      scale: s,
+      onPressed: onPressed,
+    );
+    final Widget title;
+    final List<Widget> buttons;
+    if (game.listening) {
+      title = Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.mic_rounded, size: 44 * s, color: team.buzzer),
+          SizedBox(width: 8 * s),
+          Text('${team.name} : votre réponse ?', style: _style(s)),
+        ],
+      );
+      buttons = [];
+    } else if (game.revealed) {
+      title = Text('C\'était : ${game.answer}', style: _style(s));
+      buttons = [
+        button('Mauvaise réponse', Icons.close_rounded, () {
+          Sound.wrong.play();
+          game.judge(right: false);
+        }, color: AppColors.alert),
+        SizedBox(width: 40 * s),
+        button(
+          'Bonne réponse',
+          Icons.check_rounded,
+          () => game.judge(right: true),
+          color: AppColors.paper,
+        ),
+      ];
+    } else {
+      title = Text(
+        game.heard.isEmpty ? 'Rien entendu' : '« ${game.heard} » ?',
+        style: _style(s),
+      );
+      buttons = [
+        button('Répéter', Icons.mic_rounded, game.listenAgain),
+        SizedBox(width: 16 * s),
+        button('Raté', Icons.close_rounded, () {
+          Sound.wrong.play();
+          game.miss();
+        }, color: AppColors.alert),
+        SizedBox(width: 40 * s),
+        button(
+          'Voir la réponse',
+          Icons.visibility_rounded,
+          game.reveal,
+          color: AppColors.paper,
+        ),
+      ];
+    }
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          title,
+          if (buttons.isNotEmpty) ...[
+            SizedBox(height: 12 * s),
+            Row(mainAxisSize: MainAxisSize.min, children: buttons),
+          ],
+        ],
+      ),
+    );
+  }
+
+  static TextStyle _style(double s) => appText(34 * s, weight: 800);
 }
 
 /// The time left before the next clue, as a bar that empties.
@@ -243,19 +355,16 @@ class _TeamSide extends StatelessWidget {
           ),
         ),
         const Spacer(),
-        // At the end, the button would give points twice.
+        // At the end, or while the other team answers, it waits.
         Opacity(
-          opacity: game.over ? 0.35 : 1,
-          child: BlockButton(
-            label: 'Trouvé !',
-            color: team.buzzer,
-            fontSize: 30,
-            verticalPadding: 22,
-            scale: s,
-            onPressed: () {
-              if (game.over) return;
-              Sound.found.play();
-              game.found(team);
+          opacity: game.over || (game.buzzed ?? team) != team ? 0.35 : 1,
+          child: Buzzer(
+            team: team,
+            scale: s * 0.8,
+            onBuzz: () {
+              if (game.over || game.buzzed != null) return;
+              (team == Team.blue ? Sound.buzzBlue : Sound.buzzRed).play();
+              game.buzz(team);
             },
           ),
         ),
