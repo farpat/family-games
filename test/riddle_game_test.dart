@@ -22,6 +22,24 @@ void main() {
 
   setUp(() => said = []);
 
+  testWidgets('a riddle of the AI comes before the bank', (tester) async {
+    final fresh = [
+      const MapEntry('Saturne', ['Je flotterais', 'Je suis géante', 'Anneaux']),
+    ];
+    final riddle = RiddleGame(
+      say: (text) async => true,
+      silence: () {},
+      freshRiddle: () => fresh.isEmpty ? null : fresh.removeLast(),
+    );
+    addTearDown(riddle.dispose);
+    riddle.start();
+    expect(riddle.answer, 'Saturne');
+    expect(riddle.text, 'Je flotterais');
+    riddle.start();
+    expect(riddles.keys, contains(riddle.answer));
+    await tester.pump();
+  });
+
   testWidgets('a riddle goes to its end alone', (tester) async {
     final riddle = game()..start();
     await tester.pump();

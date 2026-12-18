@@ -75,6 +75,20 @@ SecretWord? checkCard(WordKind kind, SecretWord card) {
         return null;
       }
       return SecretWord(card.theme, word, [close]);
+    case WordKind.riddle:
+      final clues = [
+        for (final clue in card.forbidden)
+          _tidy(clue).replaceFirst(RegExp(r'\.$'), ''),
+      ];
+      // The voice reads them: a clue that names the answer gives it away.
+      final name = word.split(RegExp("[ ']")).last;
+      if (clues.length != 3 ||
+          clues.any(
+            (clue) => clue.isEmpty || clue.length > 80 || _contains(clue, name),
+          )) {
+        return null;
+      }
+      return SecretWord(card.theme, word, clues);
     case WordKind.forbidden:
       final forbidden = {
         for (final other in card.forbidden) _tidy(other),

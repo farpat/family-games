@@ -8,6 +8,8 @@ import '../../widgets/block.dart';
 import '../../widgets/buzzer.dart';
 import '../../widgets/paper_card.dart';
 import '../../widgets/table_page.dart';
+import '../../words/word_kind.dart';
+import '../../words/word_stock.dart';
 import '../game_info.dart';
 import '../team.dart';
 import 'riddle_game.dart';
@@ -26,6 +28,10 @@ class _RiddleScreenState extends State<RiddleScreen> {
     say: Voice.say,
     silence: Voice.stop,
     listen: Ears.listen,
+    freshRiddle: () => switch (WordStock.shared.take(WordKind.riddle)) {
+      final card? => MapEntry(card.word, card.forbidden),
+      null => null,
+    },
   );
 
   int _scored = 0;

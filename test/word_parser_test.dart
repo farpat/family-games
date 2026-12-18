@@ -38,6 +38,22 @@ void main() {
     });
   }
 
+  test('keeps the three clues of a riddle, without final point', () {
+    final card = parseWords(
+      WordKind.riddle,
+      answer('Le guépard', [
+        'Je ne sais pas rugir.',
+        'Mes taches sont pleines',
+        'Je cours plus vite que tous',
+      ]),
+    ).single;
+    expect(card.forbidden, [
+      'Je ne sais pas rugir',
+      'Mes taches sont pleines',
+      'Je cours plus vite que tous',
+    ]);
+  });
+
   for (final (theme, text, kept) in [
     ('Vérité à 1', "Qu'as-tu fait récemment en cachette ?", 1),
     ('Vérité à 1', 'Quel est ton vrai point faible ?', 1),
@@ -80,6 +96,13 @@ void main() {
       WordKind.forbidden,
       'Ski',
       ['Neige', 'Piste', 'Hiver', 'Bâtons', 'Skieur'],
+    ),
+    ('a riddle with two clues', WordKind.riddle, 'Mars', ['Rouge', 'Lunes']),
+    (
+      'a riddle clue that says the answer',
+      WordKind.riddle,
+      'Le Titanic',
+      ['Je suis un paquebot', 'Je date de 1912', 'Le Titanic a coulé'],
     ),
   ]) {
     test('refuses $reason', () {

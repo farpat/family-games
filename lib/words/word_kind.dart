@@ -145,6 +145,43 @@ enum WordKind {
         'sont du même genre et partagent beaucoup d\'indices sans être des '
         'synonymes ni un exemple l\'un de l\'autre (jamais « Fromage » et '
         '« Camembert »), comme « Plage » et « Piscine » ou « Crêpe » et « Gaufre ».',
+  ),
+  riddle(
+    // Each card has three sentences: more would not fit in the answer.
+    count: 9,
+    temperature: 0.6,
+    usesForbidden: true,
+    themes: [
+      'Personnage historique',
+      'Savant ou inventeur',
+      'Artiste ou écrivain',
+      'Pays',
+      'Monument',
+      'Espace',
+      'Animal',
+      'Nature et géographie',
+      'Sport',
+      'Invention ou objet célèbre',
+    ],
+    rule:
+        "C'est un jeu de devinettes de culture générale : une voix lit 3 "
+        'indices, du plus difficile au plus facile, et les équipes crient la '
+        'réponse. Le mot est la réponse, avec son article si c\'est un nom '
+        'commun (« La tour Eiffel », « Le guépard ») et le nom le plus connu '
+        'pour une personne (« Napoléon », « Marie Curie »), facile à dire à '
+        "voix haute. Écris dans la liste forbidden les 3 indices. Chaque indice "
+        'est un fait vrai et vérifiable, que tu es certain de connaître, dit '
+        "à la première personne par la réponse, en 70 caractères au plus, "
+        'simple comme une phrase dite à voix haute : ni guillemets, ni '
+        'chiffres compliqués. Le premier est un fait surprenant et peu connu, '
+        "qui va à plusieurs réponses : jamais l'œuvre, le lieu, le surnom ou "
+        'le symbole le plus célèbre. Le deuxième resserre. Seul le troisième '
+        'donne le plus célèbre, celui qu\'un enfant de 8 ans connaît. Aucun '
+        'indice ne contient la réponse ni un mot de sa famille. Dans le '
+        'doute sur un fait, choisis-en un autre. Par exemple pour '
+        '« Le Titanic » : « On disait que je ne pouvais pas couler », « Mon '
+        'premier voyage, en 1912, a été le dernier », « J\'ai coulé après '
+        'avoir heurté un iceberg ».',
   );
 
   const WordKind({

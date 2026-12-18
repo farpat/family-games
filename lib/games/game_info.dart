@@ -122,4 +122,5 @@ const riddleInfo = GameInfo(
   icon: Icons.question_mark_rounded,
   color: Color(0xFFC9CDF0),
   art: GameArt.riddle,
+  words: WordKind.riddle,
 );

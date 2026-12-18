@@ -13,8 +13,12 @@ class RiddleGame extends ChangeNotifier {
     required this.say,
     required this.silence,
     this.listen = _deaf,
+    this.freshRiddle,
     Random? random,
   }) : _random = random ?? Random();
+
+  /// A new riddle of the AI: its answer and its clues. Null: the bank.
+  final MapEntry<String, List<String>>? Function()? freshRiddle;
 
   static Future<List<String>?> _deaf() async => null;
 
@@ -79,9 +83,10 @@ class RiddleGame extends ChangeNotifier {
   int get points => clueCount - index;
 
   void start() {
-    // No riddle comes back before all the others.
+    // No riddle of the bank comes back before all the others.
     if (_deck.isEmpty) _deck.addAll([...riddleBank]..shuffle(_random));
-    final MapEntry(key: answer, value: clues) = _deck.removeLast();
+    final MapEntry(key: answer, value: clues) =
+        freshRiddle?.call() ?? _deck.removeLast();
     _answer = answer;
     _clues = clues;
     index = 0;
