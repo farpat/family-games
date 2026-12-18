@@ -5,22 +5,18 @@ import '../../voice.dart';
 import '../../widgets/block.dart';
 import '../../widgets/table_page.dart';
 import '../game_info.dart';
-import 'car_game.dart';
+import 'riddle_game.dart';
 
-/// Everything is said aloud. A passenger has a few big buttons, the driver
-/// only listens.
-class CarScreen extends StatefulWidget {
-  const CarScreen({super.key, required this.mode});
-
-  final CarMode mode;
+/// Every clue is said aloud, with a few big buttons on the screen.
+class RiddleScreen extends StatefulWidget {
+  const RiddleScreen({super.key});
 
   @override
-  State<CarScreen> createState() => _CarScreenState();
+  State<RiddleScreen> createState() => _RiddleScreenState();
 }
 
-class _CarScreenState extends State<CarScreen> {
-  late final CarGame _game = CarGame(
-    mode: widget.mode,
+class _RiddleScreenState extends State<RiddleScreen> {
+  late final RiddleGame _game = RiddleGame(
     say: Voice.say,
     silence: Voice.stop,
   );
@@ -49,17 +45,16 @@ class _CarScreenState extends State<CarScreen> {
       listenable: _game,
       builder: (context, _) {
         final game = _game;
-        final mode = game.mode;
         return TablePage(
-          info: carInfo,
+          info: riddleInfo,
           asksToLeave: false,
           child: Column(
             children: [
               Text(
                 game.over
-                    ? mode.label
-                    : '${mode.step} ${game.index + 1} sur ${game.lineCount}',
-                style: appText(32 * s, color: carInfo.color),
+                    ? riddleInfo.title
+                    : 'Indice ${game.index + 1} sur ${game.clueCount}',
+                style: appText(32 * s, color: riddleInfo.color),
               ),
               SizedBox(height: 10 * s),
               SizedBox(
@@ -75,15 +70,15 @@ class _CarScreenState extends State<CarScreen> {
               ),
               Text(
                 game.hasVoice
-                    ? mode.help
-                    : 'Ce téléphone n\'a pas de voix française : un passager '
+                    ? 'Trois indices, du plus dur au plus facile.'
+                    : 'Ce téléphone n\'a pas de voix française : un joueur '
                           'lit à voix haute.',
                 style: appText(26 * s, weight: 600, color: AppColors.muted),
               ),
               SizedBox(height: 28 * s),
               if (game.over)
                 BlockButton(
-                  label: mode.next,
+                  label: 'Devinette suivante',
                   icon: Icons.arrow_forward_rounded,
                   color: AppColors.paper,
                   fontSize: 42,
@@ -106,7 +101,7 @@ class _CarScreenState extends State<CarScreen> {
                     ),
                     SizedBox(width: 20 * s),
                     BlockButton(
-                      label: mode.skip,
+                      label: 'Indice suivant',
                       icon: Icons.skip_next_rounded,
                       fontSize: 32,
                       verticalPadding: 26,
@@ -115,12 +110,12 @@ class _CarScreenState extends State<CarScreen> {
                     ),
                     SizedBox(width: 20 * s),
                     BlockButton(
-                      label: mode.stop,
+                      label: 'Trouvé !',
                       color: AppColors.paper,
                       fontSize: 36,
                       verticalPadding: 26,
                       scale: s,
-                      onPressed: game.stop,
+                      onPressed: game.found,
                     ),
                   ],
                 ),

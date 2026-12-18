@@ -154,10 +154,8 @@ class _Art extends CustomPainter {
         _forehead(canvas);
       case GameArt.impostor:
         _impostor(canvas);
-      case GameArt.inquiry:
-        _inquiry(canvas);
-      case GameArt.car:
-        _car(canvas);
+      case GameArt.riddle:
+        _riddle(canvas);
     }
   }
 
@@ -197,51 +195,30 @@ class _Art extends CustomPainter {
     );
   }
 
-  void _inquiry(Canvas canvas) {
-    // A magnifying glass on a footprint.
-    canvas.drawLine(const Offset(64, 64), const Offset(88, 88), _line(11));
-    canvas.drawCircle(const Offset(44, 44), 32, _fill(_paper));
-    canvas.drawCircle(const Offset(44, 44), 32, _line(6));
-    canvas.save();
-    canvas.translate(44, 45);
-    canvas.rotate(0.25);
-    canvas.drawOval(const Rect.fromLTRB(-9, -19, 9, 6), _fill(_red));
-    canvas.drawOval(const Rect.fromLTRB(-7, 9, 7, 21), _fill(_red));
-    canvas.restore();
-  }
-
-  void _car(Canvas canvas) {
+  void _riddle(Canvas canvas) {
+    // A question mark in a speech bubble.
     canvas.drawPath(
       Path()
-        ..moveTo(26, 50)
-        ..lineTo(36, 30)
-        ..lineTo(66, 30)
-        ..lineTo(78, 50)
-        ..close(),
+        ..addRRect(RRect.fromLTRBR(10, 12, 90, 76, const Radius.circular(18)))
+        ..moveTo(30, 74)
+        ..lineTo(24, 92)
+        ..lineTo(46, 74),
       _fill(_paper),
     );
-    canvas.drawPath(
-      Path()
-        ..moveTo(26, 50)
-        ..lineTo(36, 30)
-        ..lineTo(66, 30)
-        ..lineTo(78, 50)
-        ..moveTo(51, 30)
-        ..lineTo(51, 50),
+    canvas.drawRRect(
+      RRect.fromLTRBR(10, 12, 90, 76, const Radius.circular(18)),
       _line(4),
     );
-    canvas.drawRRect(
-      RRect.fromLTRBR(10, 48, 92, 72, const Radius.circular(9)),
-      _fill(_red),
+    canvas.drawPath(
+      Path()
+        ..moveTo(40, 34)
+        ..quadraticBezierTo(40, 24, 50, 24)
+        ..quadraticBezierTo(60, 24, 60, 33)
+        ..quadraticBezierTo(60, 41, 50, 45)
+        ..lineTo(50, 52),
+      _line(6, _red),
     );
-    for (final x in [30.0, 72.0]) {
-      canvas.drawCircle(Offset(x, 73), 11, _fill(_ink));
-      canvas.drawCircle(Offset(x, 73), 4.5, _fill(_paper));
-    }
-    // The voice comes out of the roof.
-    for (final (x, top) in [(40.0, 16.0), (51.0, 10.0), (62.0, 16.0)]) {
-      canvas.drawLine(Offset(x, top), Offset(x, 22), _line(4));
-    }
+    canvas.drawCircle(const Offset(50, 63), 4, _fill(_red));
   }
 
   void _tile(Canvas canvas, String letter, Offset center, double angle) {

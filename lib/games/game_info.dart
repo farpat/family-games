@@ -14,8 +14,7 @@ enum GameArt {
   goose,
   forehead,
   impostor,
-  inquiry,
-  car,
+  riddle,
 }
 
 /// What a game shows of itself: on its menu card and on its first screen.
@@ -117,19 +116,10 @@ const impostorInfo = GameInfo(
   words: WordKind.impostor,
 );
 
-const inquiryInfo = GameInfo(
-  title: 'Enquête',
-  description: 'Un coupable se cache parmi vous. Trouvez qui ment.',
-  icon: Icons.search_rounded,
-  color: Color(0xFFA9D6D3),
-  art: GameArt.inquiry,
-  words: WordKind.inquiry,
-);
-
-const carInfo = GameInfo(
-  title: 'En voiture',
-  description: 'Le téléphone parle, toute la voiture joue.',
-  icon: Icons.directions_car_rounded,
+const riddleInfo = GameInfo(
+  title: 'Devinettes',
+  description: 'Le téléphone lit trois indices, trouve la réponse.',
+  icon: Icons.question_mark_rounded,
   color: Color(0xFFC9CDF0),
-  art: GameArt.car,
+  art: GameArt.riddle,
 );

@@ -30,8 +30,7 @@ lib/
     mimes/ drawing/ forbidden/
     forehead/          phone on the forehead, yes or no questions
     impostor/          one player has another word
-    inquiry/           a culprit lies, the clues and the witnesses find them
-    car/               riddles, yes or no, stories: all read aloud
+    riddle/            three clues read aloud, find the answer
   words/               new words from Groq, kept on the phone in advance
   tv/                  the board shown on the TV
   widgets/             cards, tiles, buttons, clock, setup screen, secret deal

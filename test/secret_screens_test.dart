@@ -1,7 +1,6 @@
 import 'package:family_games/main.dart';
 import 'package:family_games/player_names.dart';
 import 'package:family_games/widgets/deal_page.dart';
-import 'package:family_games/widgets/players_page.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -104,39 +103,7 @@ void main() {
       expect(find.text('Garde le doigt appuyé'), findsOneWidget);
     });
 
-    testWidgets('a case of the inquiry at $size', (tester) async {
-      setSize(tester);
-      final tv = listenTv(tester);
-      await open(tester, 'Enquête', 'Démarrer');
-      // The longest table: every page must hold ten names.
-      while (find.text('Ajouter').evaluate().isNotEmpty) {
-        await press(tester, 'Ajouter');
-      }
-      const most = PlayersPage.most;
-      expect(find.byType(TextField), findsNWidgets(most));
-      for (var i = 0; i < most; i++) {
-        await tester.ensureVisible(find.byType(TextField).at(i));
-        await tester.enterText(find.byType(TextField).at(i), 'Maximilien $i');
-      }
-      await press(tester, 'Distribuer les cartes');
-      await deal(
-        tester,
-        [for (var i = 0; i < most; i++) 'Maximilien $i'],
-        "Ouvrir l'enquête",
-        tv,
-      );
-      for (var clue = 1; clue <= 3; clue++) {
-        await press(tester, "Révéler l'indice $clue");
-        expect(find.textContaining('Le coupable '), findsNWidgets(clue));
-      }
-      await press(tester, 'Accuser');
-      await press(tester, 'Maximilien 3');
-      expect(find.textContaining("Le coupable, c'était"), findsOneWidget);
-      await press(tester, 'Changer les joueurs');
-      expect(find.text('Qui joue ?'), findsOneWidget);
-    });
-
-    testWidgets('the car games speak at $size', (tester) async {
+    testWidgets('the riddles speak at $size', (tester) async {
       setSize(tester);
       final said = <String>[];
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
@@ -146,7 +113,7 @@ void main() {
           return true;
         },
       );
-      await open(tester, 'En voiture', 'Démarrer le jeu');
+      await open(tester, 'Devinettes', 'Démarrer');
       expect(said.single, startsWith('Devinette.'));
       await press(tester, 'Pause');
       await press(tester, 'Reprendre');

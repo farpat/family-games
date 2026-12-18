@@ -15,8 +15,7 @@ List<SecretWord> parseWords(WordKind kind, String answer) {
 /// The card as a game shows it, or null when no game can use it.
 SecretWord? checkCard(WordKind kind, SecretWord card) {
   final word = _tidy(card.word);
-  final sentence = kind == WordKind.actionOrTruth || kind == WordKind.inquiry;
-  final longest = sentence ? 80 : 40;
+  final longest = kind == WordKind.actionOrTruth ? 80 : 40;
   if (word.isEmpty || word.length > longest) return null;
   switch (kind) {
     case WordKind.mime || WordKind.drawing || WordKind.forehead:
@@ -66,10 +65,6 @@ SecretWord? checkCard(WordKind kind, SecretWord card) {
       // Only letters that have a key. Œ is two letters: no fair way to call it.
       final fair = RegExp(r"^[a-zàâäéèêëîïôöùûüÿç' -]{4,14}$");
       return fair.hasMatch(word.toLowerCase())
-          ? SecretWord(card.theme, word)
-          : null;
-    case WordKind.inquiry:
-      return RegExp(r'^Qui a .+\?$').hasMatch(word)
           ? SecretWord(card.theme, word)
           : null;
     case WordKind.impostor:

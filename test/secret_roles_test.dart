@@ -2,8 +2,6 @@ import 'dart:math';
 
 import 'package:family_games/games/impostor/impostor_game.dart';
 import 'package:family_games/games/impostor/impostor_words.dart';
-import 'package:family_games/games/inquiry/inquiry_cases.dart';
-import 'package:family_games/games/inquiry/inquiry_game.dart';
 import 'package:family_games/player_names.dart';
 import 'package:family_games/words/secret_word.dart';
 import 'package:family_games/words/word_kind.dart';
@@ -84,80 +82,6 @@ void main() {
           checkCard(WordKind.impostor, pair)?.forbidden,
           pair.forbidden,
           reason: pair.word,
-        );
-      }
-    });
-  });
-
-  group('inquiry', () {
-    for (var count = 4; count <= 10; count++) {
-      test('a case with $count players can be solved', () {
-        for (var seed = 0; seed < 200; seed++) {
-          final game = InquiryGame(names: players(count), random: Random(seed));
-          expect(game.accomplice != null, count >= 7);
-          expect(game.accomplice, isNot(game.culprit));
-          final others = [
-            for (var i = 0; i < count; i++)
-              if (i != game.culprit) game.traits[i],
-          ];
-          final truth = game.traits[game.culprit];
-          for (final kind in TraitKind.values) {
-            // A clue alone never names the culprit.
-            expect(others.any((other) => other[kind] == truth[kind]), isTrue);
-          }
-          // All the clues together do.
-          expect(
-            others.any(
-              (other) =>
-                  TraitKind.values.every((kind) => other[kind] == truth[kind]),
-            ),
-            isFalse,
-          );
-          // Everybody is seen once, never by themselves.
-          expect({for (final s in game.sightings) s.player}, hasLength(count));
-          for (final (index, seen) in game.sightings.indexed) {
-            expect(seen.player, isNot(index));
-            if (seen.player == game.culprit) {
-              expect(game.roleOf(index), InquiryRole.innocent);
-            }
-          }
-        }
-      });
-    }
-
-    test('the vote waits for every clue', () {
-      final game = InquiryGame(names: players(4))..endDeal();
-      game.vote();
-      expect(game.phase, InquiryPhase.clues);
-      for (var i = 0; i < 4; i++) {
-        game.showClue();
-      }
-      game.vote();
-      expect(game.cluesShown, 3);
-      expect(game.phase, InquiryPhase.vote);
-    });
-
-    test('the culprit and the accomplice win together', () {
-      final game = InquiryGame(names: players(7), random: Random(1))..endDeal();
-      for (var i = 0; i < 3; i++) {
-        game.showClue();
-      }
-      game.vote();
-      // The group falls for the accomplice.
-      game.accuse(game.accomplice!);
-      expect(game.scores[game.culprit], 2);
-      expect(game.scores[game.accomplice!], 2);
-      expect(total(game.scores), 4);
-      game.nextCase();
-      expect(game.cluesShown, 0);
-      expect(game.phase, InquiryPhase.deal);
-    });
-
-    test('the bank passes the check of the AI words', () {
-      for (final text in inquiryCases) {
-        expect(
-          checkCard(WordKind.inquiry, SecretWord('Farce', text))?.word,
-          text,
         );
       }
     });

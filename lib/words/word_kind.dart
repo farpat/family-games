@@ -140,18 +140,6 @@ enum WordKind {
         'sont du même genre et partagent beaucoup d\'indices sans être des '
         'synonymes ni un exemple l\'un de l\'autre (jamais « Fromage » et '
         '« Camembert »), comme « Plage » et « Piscine » ou « Crêpe » et « Gaufre ».',
-  ),
-  inquiry(
-    count: 12,
-    temperature: 0.8,
-    themes: ['Gourmandise', 'Disparition', 'Bêtise', 'Farce'],
-    rule:
-        "Ce sont les mystères d'un jeu d'enquête en famille : ici un « mot » "
-        'est une question de 70 caractères au plus, qui commence par « Qui a » '
-        'et finit par « ? ». Elle raconte une bêtise drôle faite à la maison, '
-        "jamais un vrai crime, sans nommer de suspect ni de lieu. Par exemple "
-        "« Qui a mangé le gâteau d'anniversaire de mamie ? » ou « Qui a mis "
-        'du sel dans le sucrier ? ».',
   );
 
   const WordKind({

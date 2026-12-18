@@ -1,8 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'games/car/car_game.dart';
-import 'games/car/car_screen.dart';
 import 'games/drawing/drawing_screen.dart';
 import 'games/forbidden/forbidden_screen.dart';
 import 'games/forehead/forehead_screen.dart';
@@ -10,8 +8,8 @@ import 'games/game_info.dart';
 import 'games/goose/goose_screen.dart';
 import 'games/hangman/hangman_screen.dart';
 import 'games/impostor/impostor_screen.dart';
-import 'games/inquiry/inquiry_screen.dart';
 import 'games/mimes/mimes_screen.dart';
+import 'games/riddle/riddle_screen.dart';
 import 'games/forbidden/forbidden_words.dart';
 import 'games/two_letters/two_letters_screen.dart';
 import 'theme.dart';
@@ -140,7 +138,7 @@ class MenuScreen extends StatelessWidget {
             GameSetting(
               label: "L'imposteur reçoit",
               choices: [1, 0],
-              names: ['Un mot proche', 'Juste le thème'],
+              names: ['Un mot proche', 'Aucun mot'],
               initial: 1,
             ),
           ],
@@ -148,26 +146,9 @@ class MenuScreen extends StatelessWidget {
         ),
       ),
       GameCard(
-        info: inquiryInfo,
+        info: riddleInfo,
         scale: s,
-        onTap: () => _setup(context, inquiryInfo, (_) => const InquiryScreen()),
-      ),
-      GameCard(
-        info: carInfo,
-        scale: s,
-        onTap: () => _setup(
-          context,
-          carInfo,
-          settings: [
-            GameSetting(
-              label: 'À quoi joue-t-on ?',
-              choices: [for (final mode in CarMode.values) mode.index],
-              names: [for (final mode in CarMode.values) mode.label],
-              initial: 0,
-            ),
-          ],
-          (values) => CarScreen(mode: CarMode.values[values[0]]),
-        ),
+        onTap: () => _setup(context, riddleInfo, (_) => const RiddleScreen()),
       ),
     ];
     return PopScope(

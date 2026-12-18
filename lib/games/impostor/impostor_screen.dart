@@ -113,18 +113,16 @@ class _ImpostorScreenState extends State<ImpostorScreen> {
       color: impostorInfo.color,
       scale: s,
       children: [
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(
-            word ?? 'Thème : ${game.theme}',
-            style: appText(
-              word == null ? 52 * s : 80 * s,
-              weight: 800,
-              color: AppColors.ink,
+        if (word != null) ...[
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              word,
+              style: appText(80 * s, weight: 800, color: AppColors.ink),
             ),
           ),
-        ),
-        SizedBox(height: 10 * s),
+          SizedBox(height: 10 * s),
+        ],
         Text(
           word == null
               ? 'Écoute les autres et fais semblant de connaître leur mot.'

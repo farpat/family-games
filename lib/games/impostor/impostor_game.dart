@@ -35,7 +35,7 @@ class ImpostorGame extends ChangeNotifier {
   final List<int> scores;
 
   /// True when the impostor gets a close word and does not know their role.
-  /// False when they only know the theme.
+  /// False when they get no word at all.
   final bool closeWord;
 
   /// A new pair of the AI. The bank is used when there is none.
@@ -44,7 +44,6 @@ class ImpostorGame extends ChangeNotifier {
   final Set<String> _used = {};
 
   ImpostorPhase phase = ImpostorPhase.deal;
-  late String theme;
   late String word;
 
   /// The close word.
@@ -101,7 +100,6 @@ class ImpostorGame extends ChangeNotifier {
   void _draw() {
     final pair = _drawPair();
     _used.add(pair.word);
-    theme = pair.theme;
     // Either word can be the one of the group.
     final both = [pair.word, pair.forbidden.first]..shuffle(_random);
     word = both.first;
