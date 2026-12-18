@@ -226,7 +226,7 @@ class _ImpostorScreenState extends State<ImpostorScreen> {
           game.caught
               ? '+1 pour chacun des autres joueurs'
               : '+2 pour $impostor',
-          style: appText(28 * s),
+          style: appText(34 * s, weight: 700),
         ),
         SizedBox(height: 22 * s),
         PlayerScores(names: game.names, scores: game.scores, scale: s),

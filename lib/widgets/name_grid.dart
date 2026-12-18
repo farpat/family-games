@@ -63,20 +63,21 @@ class PlayerScores extends StatelessWidget {
       width: 1040 * s,
       child: Wrap(
         alignment: WrapAlignment.center,
-        spacing: 12 * s,
-        runSpacing: 10 * s,
+        spacing: 16 * s,
+        runSpacing: 14 * s,
         children: [
+          // Big: everyone looks at the ranking from their seat.
           for (final player in order)
             PaperCard(
               scale: s,
-              radius: 14,
+              radius: 16,
               padding: EdgeInsets.symmetric(
-                horizontal: 18 * s,
-                vertical: 6 * s,
+                horizontal: 24 * s,
+                vertical: 10 * s,
               ),
               child: Text(
                 '${names[player]} : ${scores[player]}',
-                style: appText(26 * s, color: AppColors.ink),
+                style: appText(38 * s, weight: 800, color: AppColors.ink),
               ),
             ),
         ],

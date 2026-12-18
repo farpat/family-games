@@ -40,7 +40,7 @@ void main() {
       expect(find.text('Pose le téléphone sur ton front'), findsOneWidget);
       await tester.pump(const Duration(seconds: 1));
       await tester.pump(const Duration(seconds: 1));
-      expect(find.text('Répondez par oui ou par non'), findsOneWidget);
+      expect(find.text('Trouvé, +1'), findsOneWidget);
       // The team reads the word on the TV: nothing hides the phone.
       expect(hidingCalls, isEmpty);
 

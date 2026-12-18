@@ -22,7 +22,7 @@ class DrawingScreen extends StatelessWidget {
       info: drawingInfo,
       bank: drawingWords,
       turnSeconds: turnSeconds,
-      clockInBand: true,
+      clockBeside: true,
       game: game,
       playArea: (context, game, s) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,

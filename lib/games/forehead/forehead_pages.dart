@@ -150,6 +150,7 @@ class ForeheadPlay extends StatelessWidget {
                         ),
                       ),
                     ),
+                    SizedBox(height: 20 * s),
                     // In the middle, away from the hands on the edges.
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -161,7 +162,7 @@ class ForeheadPlay extends StatelessWidget {
                           scale: s,
                           onPressed: game.timeUp,
                         ),
-                        SizedBox(width: 32 * s),
+                        SizedBox(width: 64 * s),
                         BlockButton(
                           label: 'Trouvé, +1',
                           icon: Icons.check_rounded,
@@ -183,7 +184,7 @@ class ForeheadPlay extends StatelessWidget {
   }
 }
 
-/// The rule for the team and the seconds left.
+/// The seconds left, big: the team reads them from the sofa.
 class _Header extends StatelessWidget {
   const _Header({required this.game, required this.clock, required this.scale});
 
@@ -195,13 +196,8 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = scale;
     return Row(
+      mainAxisAlignment: MainAxisAlignment.end,
       children: [
-        Expanded(
-          child: Text(
-            'Répondez par oui ou par non',
-            style: appText(34 * s, weight: 600, color: AppColors.inkMuted),
-          ),
-        ),
         AnimatedBuilder(
           animation: clock,
           builder: (context, _) {
@@ -209,7 +205,8 @@ class _Header extends StatelessWidget {
             return Text(
               '$left s',
               style: appText(
-                44 * s,
+                72 * s,
+                height: 1,
                 weight: 800,
                 color: left <= 5 ? AppColors.alert : AppColors.ink,
               ),

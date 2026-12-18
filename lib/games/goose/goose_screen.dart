@@ -445,6 +445,7 @@ class _ChallengePanel extends StatelessWidget {
             BlockButton(
               label: 'Raté, recule de ${challenge.penalty}',
               icon: Icons.close_rounded,
+              color: AppColors.alert,
               fontSize: 30,
               scale: s,
               onPressed: () => onJudge(false),

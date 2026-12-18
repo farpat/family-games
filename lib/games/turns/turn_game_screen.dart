@@ -41,7 +41,7 @@ class TurnGameScreen extends StatefulWidget {
     this.playArea,
     this.secretDetail,
     this.showsTheme = false,
-    this.clockInBand = false,
+    this.clockBeside = false,
     this.chainWords = false,
     this.foulLabel,
     this.showWord = false,
@@ -72,9 +72,9 @@ class TurnGameScreen extends StatefulWidget {
   /// False when the TV may show the word, like the phone.
   final bool hiddenFromTv;
 
-  /// Keeps the clock in the side band, when the play area needs all its
-  /// room (a drawing). Otherwise the clock sits big above the play area.
-  final bool clockInBand;
+  /// Puts the clock beside the play area, when the play area needs all its
+  /// height (a drawing). Otherwise the clock sits big above the play area.
+  final bool clockBeside;
 
   /// More for the player only, under the secret word (forbidden words).
   final PlayAreaBuilder? secretDetail;
@@ -457,12 +457,7 @@ class _Secret extends StatelessWidget {
             child: Column(
               children: [
                 _cardOf(context, widget, game, s),
-                SizedBox(height: 16 * s),
-                Text(
-                  'Cet écran ne s\'affiche pas sur la télé.',
-                  style: appText(24 * s, weight: 500, color: AppColors.muted),
-                ),
-                SizedBox(height: 24 * s),
+                SizedBox(height: 32 * s),
                 Row(
                   children: [
                     BlockButton(
@@ -569,22 +564,7 @@ class _PlayingState extends State<_Playing> {
                   child: _GameTitle(info: widget.info, scale: s),
                 ),
               ],
-              Expanded(
-                child: widget.clockInBand
-                    ? Padding(
-                        padding: EdgeInsets.symmetric(vertical: 12 * s),
-                        // Shrinks on a phone, where the band is short.
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: _Clock(
-                            clock: clock,
-                            seconds: game.turnSeconds,
-                            scale: s,
-                          ),
-                        ),
-                      )
-                    : const SizedBox.shrink(),
-              ),
+              const Spacer(),
               if (!widget.showWord) ...[
                 _PeekButton(
                   peeking: _peeking,
@@ -604,7 +584,8 @@ class _PlayingState extends State<_Playing> {
                   onPressed: game.foundWord,
                 ),
               ),
-              SizedBox(height: 16 * s),
+              // Far from "Trouvé": a wrong tap here ends the turn.
+              SizedBox(height: 40 * s),
               SizedBox(
                 width: double.infinity,
                 child: BlockButton(
@@ -615,12 +596,14 @@ class _PlayingState extends State<_Playing> {
                 ),
               ),
               if (widget.foulLabel case final label?) ...[
-                SizedBox(height: 16 * s),
+                // Red: it gives a point to the other team.
+                SizedBox(height: 24 * s),
                 SizedBox(
                   width: double.infinity,
                   child: BlockButton(
                     label: label,
                     icon: Icons.block_rounded,
+                    color: AppColors.alert,
                     fontSize: 24,
                     scale: s,
                     onPressed: game.sayForbidden,
@@ -642,8 +625,29 @@ class _PlayingState extends State<_Playing> {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  if (widget.clockInBand)
-                    ?widget.playArea?.call(context, game, s)
+                  if (widget.clockBeside)
+                    Row(
+                      children: [
+                        Expanded(
+                          child:
+                              widget.playArea?.call(context, game, s) ??
+                              const SizedBox.shrink(),
+                        ),
+                        SizedBox(width: 24 * s),
+                        // Big enough to be read from the sofa.
+                        SizedBox(
+                          width: 220 * s,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: _Clock(
+                              clock: clock,
+                              seconds: game.turnSeconds,
+                              scale: s * 1.1,
+                            ),
+                          ),
+                        ),
+                      ],
+                    )
                   else
                     Column(
                       children: [

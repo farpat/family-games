@@ -53,26 +53,31 @@ class _ForbiddenList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = scale;
-    return Row(
+    // Two lines: on one line, five words get too small to read.
+    final half = (words.length + 1) ~/ 2;
+    Widget line(Iterable<String> words) => Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(Icons.block_rounded, size: 40 * s, color: AppColors.alert),
         for (final word in words)
           Padding(
-            padding: EdgeInsets.only(left: 14 * s),
+            padding: EdgeInsets.all(7 * s),
             child: Container(
               padding: EdgeInsets.symmetric(
-                horizontal: 22 * s,
+                horizontal: 24 * s,
                 vertical: 10 * s,
               ),
               decoration: BoxDecoration(
                 color: AppColors.alert,
                 borderRadius: BorderRadius.circular(12 * s),
               ),
-              child: Text(word, style: appText(30 * s, weight: 700)),
+              child: Text(word, style: appText(42 * s, weight: 700)),
             ),
           ),
       ],
+    );
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [line(words.take(half)), line(words.skip(half))],
     );
   }
 }
