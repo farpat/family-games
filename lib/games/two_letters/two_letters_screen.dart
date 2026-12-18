@@ -466,7 +466,10 @@ class _Verdict extends StatelessWidget {
           fontSize: 40,
           verticalPadding: 24,
           scale: s,
-          onPressed: game.accept,
+          onPressed: () {
+            Sound.found.play();
+            game.accept();
+          },
         ),
       ],
     );
