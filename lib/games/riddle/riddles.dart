@@ -1,186 +1,231 @@
-/// An answer and its three clues, the hardest first.
+/// An answer and its three clues, the hardest first: general knowledge.
 ///
-/// Written by hand: the AI gave false or clumsy clues.
+/// Written by hand: the AI gave false or clumsy clues. Each fact was checked.
 const Map<String, List<String>> riddles = {
-  'Le parapluie': [
-    'Je suis content quand il fait gris',
-    'On m\'oublie souvent dans le bus',
-    'Je m\'ouvre quand il pleut',
+  'Napoléon': [
+    'J\'ai fini ma vie sur l\'île de Sainte-Hélène',
+    'Je suis né en Corse',
+    'J\'ai été empereur des Français',
   ],
-  'L\'escargot': [
-    'Je ne suis jamais pressé',
-    'J\'ai deux paires de cornes',
-    'Je porte ma maison sur mon dos',
+  'Jeanne d\'Arc': [
+    'J\'entendais des voix',
+    'J\'ai été brûlée à Rouen',
+    'Jeune paysanne, j\'ai mené l\'armée contre les Anglais',
   ],
-  'La lune': [
-    'Je change de forme tous les soirs',
-    'Des hommes ont marché sur moi',
-    'Je brille la nuit dans le ciel',
+  'Christophe Colomb': [
+    'Je cherchais une route vers les Indes',
+    'Je suis parti d\'Espagne avec trois navires',
+    'En 1492, j\'ai découvert l\'Amérique',
   ],
-  'Le réveil': [
-    'On me déteste le matin',
-    'Je connais l\'heure par cœur',
-    'Je sonne pour te sortir du lit',
+  'Marie Curie': [
+    'Je suis née en Pologne et j\'ai travaillé à Paris',
+    'J\'ai reçu deux prix Nobel',
+    'J\'ai découvert le radium',
   ],
-  'Le miroir': [
-    'Je dis toujours la vérité',
-    'Si tu me fais une grimace, je te la rends',
-    'Tu te regardes dans moi',
+  'Einstein': [
+    'Mon cerveau a été gardé après ma mort',
+    'J\'ai reçu le prix Nobel de physique en 1921',
+    'Je suis le savant de E = mc²',
   ],
-  'La girafe': [
-    'Je dors debout et très peu',
-    'J\'ai des taches',
-    'J\'ai le plus long cou du monde',
+  'Mozart': [
+    'Je composais déjà de la musique à cinq ans',
+    'Je suis né à Salzbourg',
+    'J\'ai écrit La Flûte enchantée',
   ],
-  'Le savon': [
-    'Plus je travaille, plus je rétrécis',
-    'Je glisse des mains',
-    'Je mousse sous la douche',
+  'Léonard de Vinci': [
+    'J\'écrivais à l\'envers, comme dans un miroir',
+    'J\'ai dessiné des machines volantes',
+    'J\'ai peint la Joconde',
   ],
-  'L\'ombre': [
-    'Je te suis partout sans faire de bruit',
-    'Je disparais dans le noir',
-    'Le soleil me dessine par terre',
+  'Victor Hugo': [
+    'J\'ai vécu en exil sur l\'île de Guernesey',
+    'J\'ai écrit Notre-Dame de Paris',
+    'J\'ai écrit Les Misérables',
   ],
-  'Le feu rouge': [
-    'J\'ai trois yeux',
-    'Je ne ferme jamais, même la nuit',
-    'J\'arrête les voitures',
+  'Jules Verne': [
+    'J\'ai imaginé un voyage vers la Lune bien avant les fusées',
+    'Je suis né à Nantes',
+    'J\'ai écrit Le Tour du monde en quatre-vingts jours',
+  ],
+  'Charlie Chaplin': [
+    'Je n\'ai presque jamais parlé dans mes films',
+    'Je porte un chapeau melon et une canne',
+    'On m\'appelle Charlot',
+  ],
+  'Neil Armstrong': [
+    'J\'étais pilote d\'essai avant de devenir astronaute',
+    'Je suis parti avec la mission Apollo 11',
+    'J\'ai été le premier homme à marcher sur la Lune',
+  ],
+  'Astérix': [
+    'Mon village résiste encore et toujours à l\'envahisseur',
+    'Mon meilleur ami livre des menhirs',
+    'Je bois de la potion magique pour battre les Romains',
+  ],
+  'Le Petit Prince': [
+    'Je viens de l\'astéroïde B 612',
+    'J\'ai apprivoisé un renard',
+    'Je demande : « Dessine-moi un mouton »',
+  ],
+  'Le Japon': [
+    'On y fête la floraison des cerisiers',
+    'Je suis un pays de milliers d\'îles',
+    'Mon drapeau est un rond rouge sur fond blanc',
+  ],
+  'L\'Égypte': [
+    'Le Nil me traverse du sud au nord',
+    'Le Sphinx garde mon désert',
+    'Je suis le pays des pyramides et des pharaons',
+  ],
+  'L\'Italie': [
+    'Saint-Marin et le Vatican sont au milieu de moi',
+    'La pizza est née chez moi',
+    'J\'ai la forme d\'une botte',
+  ],
+  'L\'Australie': [
+    'Je suis à la fois un pays et un continent',
+    'La Grande Barrière de corail longe mes côtes',
+    'Je suis le pays des kangourous',
+  ],
+  'Le Brésil': [
+    'On y parle portugais',
+    'La plus grande partie de l\'Amazonie est chez moi',
+    'Mon équipe de football a gagné cinq Coupes du monde',
+  ],
+  'Le Canada': [
+    'J\'ai deux langues officielles',
+    'Ma capitale est Ottawa',
+    'Une feuille d\'érable est sur mon drapeau',
   ],
   'La tour Eiffel': [
-    'Je suis toute en fer',
+    'Je devais être démontée au bout de vingt ans',
     'Je suis plus grande en été qu\'en hiver',
-    'On me visite à Paris',
+    'On m\'appelle la Dame de fer de Paris',
   ],
-  'L\'abeille': [
-    'Je danse pour parler à mes sœurs',
-    'Je travaille de fleur en fleur',
-    'Je fabrique du miel',
+  'La statue de la Liberté': [
+    'Gustave Eiffel a construit mon squelette',
+    'La France m\'a offerte aux États-Unis',
+    'Je lève une torche à l\'entrée de New York',
   ],
-  'La pomme de terre': [
-    'Je pousse dans le noir',
-    'On m\'épluche souvent',
-    'Je deviens une frite',
+  'La Grande Muraille': [
+    'On a mis des siècles à me construire',
+    'Je protégeais un empire des peuples du nord',
+    'Je serpente sur des milliers de kilomètres en Chine',
   ],
-  'Le livre': [
-    'J\'ai un dos mais pas de ventre',
-    'J\'ai des feuilles mais je ne suis pas un arbre',
-    'Tu me lis le soir',
+  'Le Mont-Saint-Michel': [
+    'Je suis en Normandie, tout près de la Bretagne',
+    'La mer m\'entoure à marée haute',
+    'Une abbaye se dresse à mon sommet',
   ],
-  'Le kangourou': [
-    'Je ne sais pas marcher à reculons',
-    'J\'habite en Australie',
-    'Je porte mon bébé dans ma poche',
+  'Le Louvre': [
+    'J\'ai d\'abord été un château fort, puis un palais royal',
+    'Une pyramide de verre se dresse devant moi',
+    'Musée de Paris, je garde la Joconde',
   ],
-  'La neige': [
-    'Je tombe sans me faire mal',
-    'Je rends tout silencieux',
-    'On fait un bonhomme avec moi',
+  'Versailles': [
+    'Un traité de paix y a été signé en 1919',
+    'Ma galerie des Glaces compte 357 miroirs',
+    'Louis XIV y a installé sa cour',
   ],
-  'L\'arc-en-ciel': [
-    'On ne peut jamais me toucher',
-    'Il me faut du soleil et de la pluie',
-    'J\'ai sept couleurs',
+  'La Joconde': [
+    'On m\'a volée en 1911',
+    'Je suis protégée par une vitre blindée',
+    'Léonard de Vinci m\'a peinte avec un sourire mystérieux',
   ],
-  'Le dentiste': [
-    'On ne peut pas me répondre quand je pose une question',
-    'J\'ai un grand fauteuil',
-    'Je soigne les dents',
+  'Le Titanic': [
+    'On disait que je ne pouvais pas couler',
+    'Mon premier voyage, en 1912, a été le dernier',
+    'J\'ai coulé après avoir heurté un iceberg',
   ],
-  'Le fromage': [
-    'Je sens parfois très fort',
-    'Je viens du lait',
-    'La souris m\'adore',
+  'La Révolution française': [
+    'La Déclaration des droits de l\'homme est née pendant moi',
+    'J\'ai commencé en 1789',
+    'La prise de la Bastille ouvre mon histoire',
   ],
-  'La chauve-souris': [
-    'Je vois avec mes oreilles',
-    'Je sors la nuit',
-    'Je dors la tête en bas',
+  'Le Tour de France': [
+    'Je suis né en 1903',
+    'Mon leader porte un maillot jaune',
+    'Course cycliste, je finis sur les Champs-Élysées',
   ],
-  'Le vélo': [
-    'Je tiens debout seulement quand j\'avance',
-    'J\'ai une chaîne mais je ne suis pas un bijou',
-    'J\'ai deux roues et des pédales',
+  'Les Jeux olympiques': [
+    'Je suis né en Grèce antique',
+    'Je reviens tous les quatre ans',
+    'Mon symbole est fait de cinq anneaux',
   ],
-  'Le pingouin': [
-    'Je suis un oiseau qui nage très bien',
-    'J\'aime le froid',
-    'On dirait que je porte un costume noir et blanc',
+  'Mars': [
+    'J\'ai deux petites lunes, Phobos et Déimos',
+    'Des robots roulent sur mon sol',
+    'On m\'appelle la planète rouge',
   ],
-  'La brosse à dents': [
-    'J\'ai des poils mais je ne suis pas un animal',
-    'Je visite ta bouche',
-    'J\'aime le dentifrice',
+  'Saturne': [
+    'Je suis si légère que je pourrais flotter sur l\'eau',
+    'Je suis la deuxième plus grosse planète',
+    'Mes anneaux sont les plus beaux du système solaire',
   ],
-  'L\'œuf': [
-    'Il faut me casser pour se servir de moi',
-    'J\'ai du blanc et du jaune',
-    'La poule me pond',
+  'Le Soleil': [
+    'Ma lumière met huit minutes à vous parvenir',
+    'Je suis une étoile',
+    'Je me lève à l\'est et me couche à l\'ouest',
   ],
-  'Le facteur': [
-    'Les chiens m\'attendent tous les matins',
-    'Je connais toutes les adresses',
-    'J\'apporte le courrier',
+  'Le cœur': [
+    'Je bats environ cent mille fois par jour',
+    'J\'ai quatre cavités',
+    'Je pompe le sang dans tout le corps',
   ],
-  'Le caméléon': [
-    'Mes yeux regardent dans deux directions à la fois',
-    'J\'ai une très longue langue',
-    'Je change de couleur',
-  ],
-  'La montre': [
-    'J\'ai des aiguilles mais je ne couds pas',
-    'Je fais le tour du poignet',
-    'Je donne l\'heure',
-  ],
-  'L\'avion': [
-    'J\'ai des ailes mais pas de plumes',
-    'Je traverse l\'océan en quelques heures',
-    'Je décolle de l\'aéroport',
-  ],
-  'La tortue': [
-    'Je peux vivre plus longtemps que toi',
-    'J\'ai battu le lièvre à la course',
-    'Je rentre la tête dans ma carapace',
-  ],
-  'Le coq': [
-    'Je suis l\'emblème de la France',
-    'Je porte une crête',
-    'Je chante au lever du jour',
+  'Les dinosaures': [
+    'Les oiseaux sont nos descendants',
+    'Une météorite a mis fin à notre règne',
+    'Le T. rex est le plus célèbre d\'entre nous',
   ],
   'La baleine': [
-    'Je vis dans l\'eau mais je respire de l\'air',
-    'Je suis le plus gros animal du monde',
-    'Je souffle un grand jet d\'eau',
+    'Mon chant porte à des centaines de kilomètres',
+    'Je suis le plus gros animal qui ait jamais existé',
+    'Je souffle un jet d\'eau en remontant respirer',
   ],
-  'Le clown': [
-    'Je tombe souvent, et je le fais exprès',
-    'J\'ai de très grandes chaussures',
-    'J\'ai un nez rouge',
+  'Le guépard': [
+    'Je ne sais pas rugir',
+    'Mes taches sont pleines, pas en anneaux',
+    'Je suis l\'animal le plus rapide sur terre',
   ],
-  'L\'oignon': [
-    'J\'ai plusieurs peaux',
-    'On me met dans la soupe et dans la pizza',
-    'Je fais pleurer celui qui me coupe',
+  'Le dauphin': [
+    'Je dors avec une moitié du cerveau à la fois',
+    'Je me repère grâce à l\'écho',
+    'Mammifère marin, j\'adore sauter hors de l\'eau',
   ],
-  'Le squelette': [
-    'Tout le monde en a un, mais on ne le voit pas',
-    'Je fais peur à Halloween',
-    'Je suis fait d\'os',
+  'Le koala': [
+    'Je dors jusqu\'à vingt heures par jour',
+    'Je ne mange que des feuilles d\'eucalyptus',
+    'Je vis dans les arbres d\'Australie',
   ],
-  'Le panda': [
-    'Je passe ma journée à manger',
-    'Je viens de Chine et j\'adore le bambou',
-    'Je suis un ours noir et blanc',
+  'Le Sahara': [
+    'Il y a eu des lacs et des girafes chez moi',
+    'Je suis le plus grand désert chaud du monde',
+    'Mes dunes couvrent le nord de l\'Afrique',
   ],
-  'Le père Noël': [
-    'Je ne travaille vraiment qu\'une nuit par an',
-    'Je passe par la cheminée',
-    'J\'apporte les cadeaux',
+  'L\'Everest': [
+    'Les Népalais m\'appellent Sagarmatha',
+    'Hillary et Tenzing m\'ont gravi les premiers, en 1953',
+    'Je suis la plus haute montagne du monde',
   ],
-  'Le volcan': [
-    'Je peux dormir pendant mille ans',
-    'Je suis une montagne qui se met en colère',
-    'Je crache de la lave',
+  'L\'Amazone': [
+    'Je traverse la plus grande forêt tropicale du monde',
+    'Je finis ma course au Brésil',
+    'Je suis le fleuve le plus puissant du monde',
+  ],
+  'Le chocolat': [
+    'Les Aztèques me buvaient avec du piment',
+    'Je viens de la fève de cacao',
+    'On me croque à Pâques en forme d\'œuf',
+  ],
+  'La pizza': [
+    'Une reine d\'Italie m\'a donné son nom',
+    'Je suis née à Naples',
+    'Je suis une pâte garnie de tomate et de fromage',
+  ],
+  'Le piano': [
+    'J\'ai quatre-vingt-huit touches',
+    'Chopin a écrit presque toute sa musique pour moi',
+    'Mes touches sont blanches et noires',
   ],
 };
 
