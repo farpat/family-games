@@ -132,28 +132,7 @@ class _ImpostorScreenState extends State<ImpostorScreen> {
         '${game.names[game.first]} commence',
         style: appText(68 * s, weight: 800),
       ),
-      SizedBox(height: 14 * s),
-      SizedBox(
-        width: 960 * s,
-        child: Text(
-          'Chacun son tour, dites un seul indice sur votre mot, sans le '
-          'prononcer. Trop précis, vous aidez l\'imposteur. Trop vague, on '
-          'vous soupçonne.',
-          textAlign: TextAlign.center,
-          style: appText(
-            32 * s,
-            weight: 600,
-            color: AppColors.muted,
-            height: 1.3,
-          ),
-        ),
-      ),
-      SizedBox(height: 10 * s),
-      Text(
-        'Faites deux tours de table, puis votez.',
-        style: appText(32 * s, color: impostorInfo.color),
-      ),
-      SizedBox(height: 36 * s),
+      SizedBox(height: 48 * s),
       Row(
         children: [
           BlockButton(
