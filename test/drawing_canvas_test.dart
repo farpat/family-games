@@ -5,7 +5,9 @@ import 'package:material_ui/material_ui.dart';
 void main() {
   testWidgets('a palm on the sheet does not bend the line', (tester) async {
     await tester.pumpWidget(
-      const MaterialApp(home: Scaffold(body: DrawingCanvas(scale: 1))),
+      MaterialApp(
+        home: Scaffold(body: DrawingCanvas(sketch: Sketch(), scale: 1)),
+      ),
     );
     final finger = await tester.startGesture(const Offset(50, 50), pointer: 1);
     final palm = await tester.startGesture(const Offset(400, 300), pointer: 2);
@@ -25,5 +27,35 @@ void main() {
     );
     await finger.up();
     await palm.up();
+  });
+
+  testWidgets('the drawing stays once the sheet is gone', (tester) async {
+    final sketch = Sketch();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(body: DrawingCanvas(sketch: sketch, scale: 1)),
+      ),
+    );
+    expect(sketch.isEmpty, isTrue);
+    await tester.tapAt(const Offset(60, 60));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: SizedBox(
+              height: 100,
+              child: SketchView(sketch: sketch, scale: 1),
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(sketch.isEmpty, isFalse);
+    expect(
+      find.byType(SketchView),
+      paints
+        ..rect()
+        ..circle(),
+    );
   });
 }

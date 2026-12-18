@@ -39,6 +39,7 @@ class TurnGameScreen extends StatefulWidget {
     required this.bank,
     required this.turnSeconds,
     this.playArea,
+    this.resultArt,
     this.secretDetail,
     this.showsTheme = false,
     this.clockBeside = false,
@@ -88,6 +89,10 @@ class TurnGameScreen extends StatefulWidget {
 
   /// Null when the player keeps the word on screen ([showWord]).
   final PlayAreaBuilder? playArea;
+
+  /// Beside the word at the end of a turn: what the player made (a drawing).
+  final Widget? Function(BuildContext context, TurnGame game, double scale)?
+  resultArt;
 
   /// True when the theme helps the team (Mimes). Elsewhere it would make
   /// the word too easy: nobody sees it.
@@ -241,7 +246,11 @@ class _TurnGameScreenState extends State<TurnGameScreen>
                   scale: s,
                   board: () => _board,
                 ),
-          TurnPhase.result => _Result(game: _game, scale: s),
+          TurnPhase.result => _Result(
+            game: _game,
+            scale: s,
+            art: widget.resultArt?.call(context, _game, s),
+          ),
         },
       ),
     );
@@ -795,10 +804,11 @@ class _Clock extends StatelessWidget {
 }
 
 class _Result extends StatelessWidget {
-  const _Result({required this.game, required this.scale});
+  const _Result({required this.game, required this.scale, this.art});
 
   final TurnGame game;
   final double scale;
+  final Widget? art;
 
   @override
   Widget build(BuildContext context) {
@@ -873,6 +883,10 @@ class _Result extends StatelessWidget {
                     ),
                   ],
                 ),
+                if (art case final art?) ...[
+                  SizedBox(width: 56 * s),
+                  SizedBox(height: 340 * s, child: art),
+                ],
                 SizedBox(width: 96 * s),
                 _Scores(game: game, scale: s),
               ],

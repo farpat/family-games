@@ -18,10 +18,42 @@ const _inks = [
   Color(0xFFE8A93B),
 ];
 
+/// The drawing of the last sheet. It outlives the sheet, to be shown at the
+/// end of the turn.
+class Sketch {
+  final List<_Stroke> _strokes = [];
+  Size _size = Size.zero;
+
+  bool get isEmpty => _strokes.isEmpty || _size.isEmpty;
+}
+
+/// The [sketch] in a small frame.
+class SketchView extends StatelessWidget {
+  const SketchView({super.key, required this.sketch, required this.scale});
+
+  final Sketch sketch;
+  final double scale;
+
+  @override
+  Widget build(BuildContext context) {
+    return AspectRatio(
+      aspectRatio: sketch._size.aspectRatio,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(18 * scale),
+        child: CustomPaint(
+          painter: _StrokesPainter(sketch._strokes, drawnOn: sketch._size),
+        ),
+      ),
+    );
+  }
+}
+
 /// A white sheet to draw on, with a finger or a stylus.
 class DrawingCanvas extends StatefulWidget {
-  const DrawingCanvas({super.key, required this.scale});
+  const DrawingCanvas({super.key, required this.sketch, required this.scale});
 
+  /// Starts blank: a new sheet for each word.
+  final Sketch sketch;
   final double scale;
 
   @override
@@ -29,7 +61,7 @@ class DrawingCanvas extends StatefulWidget {
 }
 
 class _DrawingCanvasState extends State<DrawingCanvas> {
-  final List<_Stroke> _strokes = [];
+  late final List<_Stroke> _strokes = widget.sketch._strokes..clear();
 
   /// The stroke of each finger on the sheet: a palm must not bend the line.
   final Map<int, _Stroke> _current = {};
@@ -64,9 +96,14 @@ class _DrawingCanvasState extends State<DrawingCanvas> {
                   _extend(event.pointer, event.localPosition),
               onPointerUp: (event) => _current.remove(event.pointer),
               onPointerCancel: (event) => _current.remove(event.pointer),
-              child: CustomPaint(
-                painter: _StrokesPainter(_strokes),
-                child: const SizedBox.expand(),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  widget.sketch._size = constraints.biggest;
+                  return CustomPaint(
+                    painter: _StrokesPainter(_strokes),
+                    child: const SizedBox.expand(),
+                  );
+                },
               ),
             ),
           ),
@@ -179,13 +216,19 @@ class _ToolButton extends StatelessWidget {
 }
 
 class _StrokesPainter extends CustomPainter {
-  _StrokesPainter(this.strokes);
+  _StrokesPainter(this.strokes, {this.drawnOn});
 
   final List<_Stroke> strokes;
+
+  /// The size of the sheet, when the drawing is shown smaller.
+  final Size? drawnOn;
 
   @override
   void paint(Canvas canvas, Size size) {
     canvas.drawRect(Offset.zero & size, Paint()..color = Colors.white);
+    if (drawnOn case final sheet?) {
+      canvas.scale(size.width / sheet.width, size.height / sheet.height);
+    }
     for (final stroke in strokes) {
       final paint = Paint()
         ..color = stroke.color

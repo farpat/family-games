@@ -7,7 +7,7 @@ import '../turns/turn_game_screen.dart';
 import '../turns/word_banks.dart';
 import 'drawing_canvas.dart';
 
-class DrawingScreen extends StatelessWidget {
+class DrawingScreen extends StatefulWidget {
   const DrawingScreen({super.key, this.turnSeconds = 90, this.game});
 
   /// Time of a turn, chosen on the setup screen.
@@ -17,13 +17,21 @@ class DrawingScreen extends StatelessWidget {
   final TurnGame? game;
 
   @override
+  State<DrawingScreen> createState() => _DrawingScreenState();
+}
+
+class _DrawingScreenState extends State<DrawingScreen> {
+  /// The last drawing, shown beside the word at the end of the turn.
+  final _sketch = Sketch();
+
+  @override
   Widget build(BuildContext context) {
     return TurnGameScreen(
       info: drawingInfo,
       bank: drawingWords,
-      turnSeconds: turnSeconds,
+      turnSeconds: widget.turnSeconds,
       clockBeside: true,
-      game: game,
+      game: widget.game,
       playArea: (context, game, s) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -34,10 +42,16 @@ class DrawingScreen extends StatelessWidget {
           SizedBox(height: 12 * s),
           // A new sheet for each word.
           Expanded(
-            child: DrawingCanvas(key: ValueKey(game.word), scale: s),
+            child: DrawingCanvas(
+              key: ValueKey(game.word),
+              sketch: _sketch,
+              scale: s,
+            ),
           ),
         ],
       ),
+      resultArt: (context, game, s) =>
+          _sketch.isEmpty ? null : SketchView(sketch: _sketch, scale: s),
     );
   }
 }
