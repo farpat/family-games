@@ -83,14 +83,9 @@ class MenuScreen extends StatelessWidget {
         onTap: () => _setup(
           context,
           drawingInfo,
-          settings: const [
+          settings: [
             // Drawing takes time: 30 s is too short.
-            GameSetting(
-              label: 'Temps par tour',
-              choices: [60, 90, 120],
-              names: ['1 min', '1 min 30', '2 min'],
-              initial: 90,
-            ),
+            timeSetting(initial: 90, choices: const [60, 90, 120]),
           ],
           (values) => DrawingScreen(turnSeconds: values[0]),
         ),

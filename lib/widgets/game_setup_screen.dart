@@ -38,8 +38,16 @@ GameSetting timeSetting({
   label: 'Temps par tour',
   choices: choices,
   initial: initial,
-  unit: ' s',
+  names: [for (final seconds in choices) durationName(seconds)],
 );
+
+/// "30 s", "1 min", "1 min 30": the same words in every game.
+String durationName(int seconds) {
+  final minutes = seconds ~/ 60;
+  final rest = seconds % 60;
+  if (minutes == 0) return '$rest s';
+  return rest == 0 ? '$minutes min' : '$minutes min $rest';
+}
 
 /// The first screen of every game: its card on the left, its settings and
 /// the start button on the right.
