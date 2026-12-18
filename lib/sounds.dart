@@ -2,11 +2,14 @@ import 'dart:io';
 
 import 'package:audioplayers/audioplayers.dart';
 
-/// Short sounds of the games: wood, tiles and cards, all made by
-/// tool/make_sounds.dart.
+/// Sounds of a TV game show, with wood, tiles and cards for the small
+/// moves, all made by tool/make_sounds.dart.
 enum Sound {
   /// A team found the word.
   found('found.wav'),
+
+  /// A team wins the game: a fanfare and the crowd claps.
+  win('win.wav'),
 
   /// The time is over, or the player gave up.
   gong('gong.wav'),

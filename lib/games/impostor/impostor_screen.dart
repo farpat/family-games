@@ -46,7 +46,7 @@ class _ImpostorScreenState extends State<ImpostorScreen> {
 
   void _accuse(ImpostorGame game, int player) {
     game.accuse(player);
-    (game.caught ? Sound.found : Sound.gong).play();
+    (game.caught ? Sound.win : Sound.gong).play();
   }
 
   @override

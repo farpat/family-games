@@ -84,7 +84,7 @@ class _GooseScreenState extends State<GooseScreen> {
     }
     timer.cancel();
     (switch ((_game.phase, _game.news)) {
-      (GoosePhase.won, _) => Sound.found,
+      (GoosePhase.won, _) => Sound.win,
       (_, GooseNews.goose) => Sound.goose,
       (_, GooseNews.well) => Sound.gong,
       _ => Sound.tile,

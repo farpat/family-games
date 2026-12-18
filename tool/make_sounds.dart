@@ -64,46 +64,116 @@ void note(double ms, double hz, double level, double decay) {
   );
 }
 
-/// A brass-like note: the bright part fades first.
-void brass(double ms, double hz, double level, double seconds) {
-  add(ms, seconds, (t) {
+/// A TV horn section: it holds the note, with a little vibrato, then lets go.
+void horn(double ms, double hz, double level, double seconds) {
+  var phase = 0.0;
+  add(ms, seconds + 0.12, (t) {
+    final vibrato = 1 + 0.006 * sin(2 * pi * 5.5 * t) * min(1, t / 0.15);
+    phase += 2 * pi * hz * vibrato / rate;
+    // Bright when it attacks, softer while it holds.
+    final bright = 0.55 + 0.45 * exp(-t / 0.08);
     var sum = 0.0;
-    for (var n = 1; n <= 12; n++) {
-      // Two voices, slightly apart: a fuller sound.
-      final voices = tone(hz * n, t) + tone(hz * 1.006 * n, t);
-      sum += voices / n * exp(-t * n * 1.6);
+    for (var n = 1; n <= 16; n++) {
+      sum += sin(phase * n) * pow(bright, n - 1) / n;
+      sum += sin(phase * n * 1.004) * pow(bright, n - 1) / n * 0.6;
     }
-    return level * sum * min(1, t / 0.006) * exp(-t / (seconds * 0.45));
+    final attack = min(1.0, t / 0.012);
+    final release = t < seconds ? 1.0 : exp(-(t - seconds) / 0.04);
+    return level * sum * attack * release;
   });
 }
 
-/// A quiz buzzer: the button hits its base, then two quick rising notes.
+/// A cymbal: bright noise that rings, then fades.
+void cymbal(double ms, double level, double seconds) {
+  var last = 0.0;
+  add(ms, seconds, (t) {
+    final value = noise();
+    // Only the high part of the noise: the difference of two samples.
+    final high = value - last;
+    last = value;
+    return level * high * exp(-t / (seconds * 0.3));
+  });
+}
+
+/// A crowd that claps: many short claps, louder then fewer.
+void applause(double ms, double seconds) {
+  final count = (seconds * 90).round();
+  for (var i = 0; i < count; i++) {
+    final part = random.nextDouble();
+    // More claps at the start, then they thin out.
+    final at = ms + part * part * seconds * 1000;
+    final level = 0.25 * (0.5 + random.nextDouble()) * (1 - part * 0.7);
+    var last = 0.0;
+    add(at, 0.03, (t) {
+      last += (noise() - last) * 0.6;
+      return level * last * exp(-t / 0.006);
+    });
+  }
+}
+
+/// A sparkle of small bells, high and quick.
+void sparkle(double ms, int bells) {
+  const hzs = [2093.0, 2637.0, 3136.0, 4186.0];
+  for (var i = 0; i < bells; i++) {
+    note(ms + i * 35, hzs[random.nextInt(hzs.length)], 0.08, 0.08);
+  }
+}
+
+/// A game show buzzer: a sharp buzz that grabs the room, then a bright note.
 void buzzer(double hz) {
   knock(0, 0.8);
-  brass(15, hz, 0.35, 0.16);
-  brass(105, hz * 1.5, 0.45, 0.5);
-  note(105, hz * 3, 0.25, 0.12);
+  add(10, 0.22, (t) {
+    // Odd harmonics only: the hard sound of a buzzer.
+    var sum = 0.0;
+    for (var n = 1; n <= 15; n += 2) {
+      sum += sin(2 * pi * hz / 2 * n * t) / n;
+    }
+    return 0.3 * sum;
+  });
+  horn(200, hz * 2, 0.22, 0.25);
+  note(200, hz * 4, 0.25, 0.12);
 }
 
 void main() {
   write('draw', 3400, draw);
   write('buzz_blue', 650, () => buzzer(293.66));
   write('buzz_red', 650, () => buzzer(392));
-  write('wrong', 420, () {
-    // Two low wooden knocks, going down.
-    knock(0, 0.7);
-    note(0, 233.08, 0.4, 0.06);
-    knock(130, 0.8);
-    note(130, 174.61, 0.5, 0.08);
-  });
-  write('found', 900, () {
-    // A quick climb on the marimba, then its top note with the fifth below.
-    for (final (i, hz) in [523.25, 659.26, 783.99].indexed) {
-      note(i * 70, hz, 0.35, 0.12);
-      click(i * 70, 1400, 0.08);
+  write('wrong', 700, () {
+    // The game show "no": two low buzzes, the second one longer.
+    for (final (ms, seconds) in [(0.0, 0.16), (220.0, 0.38)]) {
+      add(ms, seconds, (t) {
+        var sum = 0.0;
+        for (var n = 1; n <= 21; n += 2) {
+          sum += sin(2 * pi * 98 * n * t) / n;
+          sum += sin(2 * pi * 103.5 * n * t) / n;
+        }
+        return 0.25 * sum * min(1, t / 0.01);
+      });
     }
-    note(230, 1046.50, 0.5, 0.15);
-    note(230, 783.99, 0.3, 0.15);
+  });
+  write('found', 1300, () {
+    // "Ta-da!": two short horn notes, then the chord, a cymbal and bells.
+    horn(0, 392.00, 0.3, 0.09);
+    horn(120, 523.25, 0.3, 0.09);
+    for (final hz in [523.25, 659.26, 783.99, 1046.50]) {
+      horn(240, hz, 0.22, 0.6);
+    }
+    cymbal(240, 0.25, 0.9);
+    sparkle(260, 8);
+  });
+  write('win', 3600, () {
+    // A fanfare in triplets, a long chord, and the crowd claps.
+    for (final (i, hz) in [392.00, 392.00, 392.00, 523.25].indexed) {
+      horn(i * 130.0, hz, 0.3, 0.1);
+    }
+    horn(560, 659.26, 0.3, 0.12);
+    horn(720, 587.33, 0.3, 0.12);
+    for (final hz in [523.25, 659.26, 783.99, 1046.50]) {
+      horn(880, hz, 0.22, 1.3);
+    }
+    cymbal(880, 0.3, 1.6);
+    sparkle(900, 12);
+    applause(800, 2.8);
   });
   write('gong', 1800, gong);
   write('start', 650, () {
