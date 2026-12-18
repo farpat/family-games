@@ -131,19 +131,8 @@ class MenuScreen extends StatelessWidget {
       GameCard(
         info: impostorInfo,
         scale: s,
-        onTap: () => _setup(
-          context,
-          impostorInfo,
-          settings: const [
-            GameSetting(
-              label: "L'imposteur reçoit",
-              choices: [1, 0],
-              names: ['Un mot proche', 'Aucun mot'],
-              initial: 1,
-            ),
-          ],
-          (values) => ImpostorScreen(closeWord: values[0] == 1),
-        ),
+        onTap: () =>
+            _setup(context, impostorInfo, (_) => const ImpostorScreen()),
       ),
       GameCard(
         info: riddleInfo,

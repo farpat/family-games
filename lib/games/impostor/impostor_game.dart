@@ -21,7 +21,6 @@ enum ImpostorPhase {
 class ImpostorGame extends ChangeNotifier {
   ImpostorGame({
     required this.names,
-    this.closeWord = true,
     this.freshPair,
     Random? random,
   }) : scores = List.filled(names.length, 0),
@@ -33,10 +32,6 @@ class ImpostorGame extends ChangeNotifier {
 
   final List<String> names;
   final List<int> scores;
-
-  /// True when the impostor gets a close word and does not know their role.
-  /// False when they get no word at all.
-  final bool closeWord;
 
   /// A new pair of the AI. The bank is used when there is none.
   final SecretWord? Function()? freshPair;
@@ -58,12 +53,9 @@ class ImpostorGame extends ChangeNotifier {
 
   bool get caught => accused == impostor;
 
-  /// What a player reads, null for an impostor with no word.
-  String? wordOf(int player) => player != impostor
-      ? word
-      : closeWord
-      ? decoy
-      : null;
+  /// What a player reads. The impostor gets the close word and does not know
+  /// their role.
+  String wordOf(int player) => player == impostor ? decoy : word;
 
   void endDeal() => _move(ImpostorPhase.deal, ImpostorPhase.talk);
 

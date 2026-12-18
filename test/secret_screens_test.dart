@@ -81,7 +81,7 @@ void main() {
     testWidgets('a round of the impostor at $size', (tester) async {
       setSize(tester);
       final tv = listenTv(tester);
-      await open(tester, "L'imposteur", 'Démarrer le jeu');
+      await open(tester, "L'imposteur", 'Démarrer');
       await tester.enterText(find.byType(TextField).first, 'Léa');
       await press(tester, 'Distribuer les cartes');
       await deal(
@@ -128,7 +128,7 @@ void main() {
     tester.view.physicalSize = const Size(844, 390);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await open(tester, "L'imposteur", 'Démarrer le jeu');
+    await open(tester, "L'imposteur", 'Démarrer');
     tester.view.viewInsets = const FakeViewPadding(bottom: 230);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Distribuer les cartes'));

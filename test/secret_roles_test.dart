@@ -33,11 +33,6 @@ void main() {
       }
     });
 
-    test('the impostor can have no word', () {
-      final game = ImpostorGame(names: players(3), closeWord: false);
-      expect(game.wordOf(game.impostor), isNull);
-    });
-
     test('a found impostor gives a point to the others', () {
       final game = ImpostorGame(names: players(4))
         ..endDeal()

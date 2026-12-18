@@ -16,9 +16,7 @@ import 'impostor_game.dart';
 
 /// Only the cards are secret: the TV mirrors every other page.
 class ImpostorScreen extends StatefulWidget {
-  const ImpostorScreen({super.key, this.closeWord = true, this.random});
-
-  final bool closeWord;
+  const ImpostorScreen({super.key, this.random});
 
   /// Injected by tests.
   final Random? random;
@@ -35,7 +33,6 @@ class _ImpostorScreenState extends State<ImpostorScreen> {
   void _start(List<String> names) => setState(
     () => _game = ImpostorGame(
       names: names,
-      closeWord: widget.closeWord,
       random: widget.random,
       freshPair: () => WordStock.shared.take(WordKind.impostor),
     ),
@@ -106,30 +103,22 @@ class _ImpostorScreenState extends State<ImpostorScreen> {
   }
 
   Widget _card(ImpostorGame game, int player, double s) {
-    final word = game.wordOf(player);
     return RoleCard(
-      title: word == null ? 'Tu es l\'imposteur' : 'Ton mot secret',
+      title: 'Ton mot secret',
       icon: impostorInfo.icon,
       color: impostorInfo.color,
       scale: s,
       children: [
-        if (word != null) ...[
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              word,
-              style: appText(80 * s, weight: 800, color: AppColors.ink),
-            ),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            game.wordOf(player),
+            style: appText(80 * s, weight: 800, color: AppColors.ink),
           ),
-          SizedBox(height: 10 * s),
-        ],
+        ),
+        SizedBox(height: 10 * s),
         Text(
-          word == null
-              ? 'Écoute les autres et fais semblant de connaître leur mot.'
-              : game.closeWord
-              ? 'Un joueur a un mot proche du mot des autres. C\'est '
-                    'peut-être toi !'
-              : 'Un joueur n\'a pas de mot : trouvez-le.',
+          'Un joueur a un mot proche du mot des autres. C\'est peut-être toi !',
           textAlign: TextAlign.center,
           style: appText(26 * s, weight: 600, color: AppColors.inkMuted),
         ),
@@ -229,9 +218,7 @@ class _ImpostorScreenState extends State<ImpostorScreen> {
         ),
         SizedBox(height: 10 * s),
         Text(
-          game.closeWord
-              ? 'Son mot : ${game.decoy}. Le mot des autres : ${game.word}.'
-              : 'Le mot était : ${game.word}.',
+          'Son mot : ${game.decoy}. Le mot des autres : ${game.word}.',
           style: appText(32 * s, weight: 600, color: AppColors.muted),
         ),
         SizedBox(height: 4 * s),
