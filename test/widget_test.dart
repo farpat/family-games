@@ -144,7 +144,8 @@ void main() {
 
         await tester.pumpWidget(const FamilyGamesApp());
         await openGame(tester, title);
-        await tester.tap(find.text('30 s'));
+        final drawing = title == 'Dessin à deviner';
+        await tester.tap(find.text(drawing ? '1 min' : '30 s'));
         await tester.pump();
         await tester.tap(find.text('Démarrer le jeu'));
         await tester.pumpAndSettle();
@@ -192,10 +193,10 @@ void main() {
         await tester.tap(find.text("C'est parti"));
         await tester.pump(const Duration(seconds: 1));
         expect(find.text('Menu'), findsOneWidget);
-        // The time chosen on the setup screen: 30 s. The clock counts from
-        // its first frame, so 1.5 s later it shows 29.
+        // The time chosen on the setup screen. The clock counts from its
+        // first frame, so 1.5 s later it shows one second less.
         await tester.pump(const Duration(milliseconds: 1500));
-        expect(find.text('29'), findsOneWidget);
+        expect(find.text(drawing ? '59' : '29'), findsOneWidget);
         if (title != 'Dessin à deviner') {
           // The word stays on the phone, hidden from the TV, which gets
           // the clock. The drawing must show on the TV: the word is held.
