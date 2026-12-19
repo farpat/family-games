@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 
 import 'menu_screen.dart';
 import 'sounds.dart';
@@ -13,6 +14,8 @@ Future<void> main() async {
     DeviceOrientation.landscapeRight,
   ]);
   await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+  // Nobody touches the phone while a team mimes or draws.
+  await WakelockPlus.enable();
   // The reels of the draw move in time with this sound.
   Sound.draw.prepare();
   runApp(const FamilyGamesApp());
