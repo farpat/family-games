@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
+import '../hangman/hangman_game.dart' show baseLetter;
 import '../team.dart';
 
 const themes = [
@@ -24,9 +25,25 @@ const letters = 'ABCDEFGILMNOPRSTU';
 
 /// State of a "Deux lettres" game: the current round and the scores.
 class TwoLettersGame extends ChangeNotifier {
-  TwoLettersGame({Random? random}) : _random = random ?? Random() {
+  TwoLettersGame({Random? random, this.listen = _deaf})
+    : _random = random ?? Random() {
     _nextRound();
   }
+
+  static Future<List<String>?> _deaf() async => null;
+
+  /// What the phone heard after a buzz, best guess first. Null: nothing.
+  final Future<List<String>?> Function() listen;
+
+  /// True while the phone listens to the word of the team that buzzed.
+  bool listening = false;
+
+  /// The word the phone heard, for everyone to see. Null: nothing heard.
+  /// The players still judge it: the phone does not know the theme.
+  String? heard;
+
+  /// Changes at each buzz: a late answer of the phone is not shown.
+  int _hearing = 0;
 
   final Random _random;
   final Map<Team, int> _scores = {for (final team in Team.values) team: 0};
@@ -66,6 +83,26 @@ class TwoLettersGame extends ChangeNotifier {
   void buzz(Team team) {
     if (buzzedTeam != null) return;
     buzzedTeam = team;
+    _hear();
+  }
+
+  /// True when [text] has both letters, accents left aside.
+  bool hasLetters(String text) {
+    final found = text.split('').map(baseLetter).toSet();
+    return found.contains(firstLetter) && found.contains(secondLetter);
+  }
+
+  Future<void> _hear() async {
+    final hearing = ++_hearing;
+    listening = true;
+    heard = null;
+    notifyListeners();
+    final sentences = await listen();
+    if (hearing != _hearing) return;
+    listening = false;
+    // The guess with both letters, if the phone has one.
+    heard = sentences?.where(hasLetters).firstOrNull ?? sentences?.firstOrNull;
+    if (heard?.isEmpty ?? false) heard = null;
     notifyListeners();
   }
 
@@ -81,7 +118,7 @@ class TwoLettersGame extends ChangeNotifier {
   /// The answer is wrong or too late: both teams can buzz again.
   void reject() {
     if (buzzedTeam == null) return;
-    buzzedTeam = null;
+    _clearBuzz();
     notifyListeners();
   }
 
@@ -95,7 +132,20 @@ class TwoLettersGame extends ChangeNotifier {
     do {
       secondLetter = letters[_random.nextInt(letters.length)];
     } while (secondLetter == firstLetter);
-    buzzedTeam = null;
+    _clearBuzz();
     round++;
+  }
+
+  @override
+  void dispose() {
+    _hearing++;
+    super.dispose();
+  }
+
+  void _clearBuzz() {
+    _hearing++;
+    buzzedTeam = null;
+    listening = false;
+    heard = null;
   }
 }

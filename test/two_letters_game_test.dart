@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:family_games/games/team.dart';
@@ -59,5 +60,38 @@ void main() {
     expect(game.round, 1);
     game.buzz(Team.red);
     expect(game.buzzedTeam, Team.red);
+  });
+
+  test('shows the heard word that has both letters', () async {
+    final answer = Completer<List<String>?>();
+    final game = TwoLettersGame(random: Random(7), listen: () => answer.future)
+      ..firstLetter = 'A'
+      ..secondLetter = 'E';
+    game.buzz(Team.blue);
+    expect(game.listening, isTrue);
+    answer.complete(['mon chien', 'baleine']);
+    await pumpEventQueue();
+    expect(game.listening, isFalse);
+    expect(game.heard, 'baleine');
+    // The players still judge the theme.
+    expect(game.buzzedTeam, Team.blue);
+  });
+
+  test('letters count without their accents', () {
+    final game = TwoLettersGame(random: Random(8))
+      ..firstLetter = 'E'
+      ..secondLetter = 'C';
+    expect(game.hasLetters('Éléphant'), isFalse);
+    expect(game.hasLetters('Écureuil'), isTrue);
+  });
+
+  test('a late word of the phone is not shown after the round', () async {
+    final answer = Completer<List<String>?>();
+    final game = TwoLettersGame(random: Random(9), listen: () => answer.future);
+    game.buzz(Team.red);
+    game.reject();
+    answer.complete(['baleine']);
+    await pumpEventQueue();
+    expect(game.heard, isNull);
   });
 }

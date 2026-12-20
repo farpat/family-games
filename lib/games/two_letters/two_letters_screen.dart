@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../ears.dart';
 import '../../sounds.dart';
 import '../../theme.dart';
 import '../../widgets/block.dart';
@@ -27,7 +28,8 @@ class TwoLettersScreen extends StatefulWidget {
 
 class _TwoLettersScreenState extends State<TwoLettersScreen>
     with TickerProviderStateMixin {
-  late final TwoLettersGame _game = widget.game ?? TwoLettersGame();
+  late final TwoLettersGame _game =
+      widget.game ?? TwoLettersGame(listen: Ears.listen);
 
   /// Plays the draw of each round: the theme, then each letter.
   late final AnimationController _draw = AnimationController(
@@ -59,6 +61,7 @@ class _TwoLettersScreenState extends State<TwoLettersScreen>
       if (status == AnimationStatus.completed) Sound.gong.play();
     });
     _draw.addListener(_onDrawTick);
+    Ears.prepare();
     _playDraw();
   }
 
@@ -105,6 +108,7 @@ class _TwoLettersScreenState extends State<TwoLettersScreen>
 
   @override
   void dispose() {
+    Ears.stop();
     _game.removeListener(_onGameChanged);
     _draw.dispose();
     _countdown.dispose();
@@ -443,8 +447,9 @@ class _Verdict extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = scale;
+    final heard = game.heard;
     // The table takes the team colour: no need to say who buzzed.
-    return Row(
+    final buttons = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         BlockButton(
@@ -471,6 +476,33 @@ class _Verdict extends StatelessWidget {
             game.accept();
           },
         ),
+      ],
+    );
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (game.listening)
+          Icon(Icons.mic_rounded, size: 56 * s, color: AppColors.text)
+        else if (heard != null)
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text('« $heard »', style: appText(48 * s, weight: 800)),
+              SizedBox(width: 16 * s),
+              // The phone checks the letters; the players check the theme.
+              Icon(
+                game.hasLetters(heard)
+                    ? Icons.check_circle_rounded
+                    : Icons.cancel_rounded,
+                size: 48 * s,
+                color: game.hasLetters(heard)
+                    ? AppColors.text
+                    : AppColors.alert,
+              ),
+            ],
+          ),
+        SizedBox(height: 20 * s),
+        buttons,
       ],
     );
   }
