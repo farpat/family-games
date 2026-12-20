@@ -46,7 +46,7 @@ void main() {
     expect(oneWord.scores, {Team.blue: 5, Team.red: 0});
   });
 
-  test('each clue spent gives the hand and one point less', () async {
+  test('each clue spent gives one point less to the same team', () async {
     final oneWord = game(
       answers: [
         ['sable'],
@@ -57,31 +57,30 @@ void main() {
     await oneWord.hear();
     expect(oneWord.wrongGuess, 'sable');
     expect(oneWord.wrongs, 1);
-    expect((oneWord.turn, oneWord.points), (Team.red, 4));
+    expect((oneWord.turn, oneWord.points), (Team.blue, 4));
     await oneWord.hear();
     expect((oneWord.turn, oneWord.points), (Team.blue, 3));
     await oneWord.hear();
     expect(oneWord.scores, {Team.blue: 3, Team.red: 0});
   });
 
-  test('a forbidden clue passes the hand', () {
+  test('a forbidden clue is spent', () {
     final oneWord = game()..forbidden();
-    expect((oneWord.turn, oneWord.points), (Team.red, 4));
+    expect((oneWord.turn, oneWord.points), (Team.blue, 4));
   });
 
   test('when the phone hears nothing, the players judge', () async {
     final oneWord = game(answers: [null, null]);
     await oneWord.hear();
     expect(oneWord.unheard, isTrue);
-    expect(oneWord.turn, Team.blue);
     oneWord.judge(right: false);
-    expect((oneWord.turn, oneWord.points), (Team.red, 4));
+    expect((oneWord.turn, oneWord.points), (Team.blue, 4));
     await oneWord.hear();
     oneWord.judge(right: true);
-    expect(oneWord.scores, {Team.blue: 0, Team.red: 4});
+    expect(oneWord.scores, {Team.blue: 4, Team.red: 0});
   });
 
-  test('after the last clue, nobody scores', () {
+  test('after the last clue, the team scores nothing', () {
     final oneWord = game();
     for (var clue = 0; clue < OneWordGame.firstPoints; clue++) {
       oneWord.forbidden();
@@ -104,23 +103,39 @@ void main() {
     expect(oneWord.scores[Team.blue], 0);
   });
 
-  test('the other team starts the next word', () {
+  test('the other team plays the next word', () {
     final oneWord = game()..judge(right: true);
     oneWord.next();
     expect(oneWord.phase, OneWordPhase.deal);
-    expect((oneWord.starter, oneWord.turn), (Team.red, Team.red));
+    expect(oneWord.turn, Team.red);
   });
 
-  test('the first team at the goal wins, then a new game starts', () {
+  test('the goal wins once both teams played as many words', () {
     final oneWord = game();
-    oneWord.scores[Team.red] = OneWordGame.goal - 2;
+    oneWord.scores[Team.blue] = OneWordGame.goal - 5;
+    oneWord.judge(right: true);
+    // Red still plays its word.
+    expect(oneWord.winner, isNull);
     oneWord
-      ..forbidden()
+      ..next()
+      ..play()
       ..judge(right: true);
-    expect(oneWord.winner, Team.red);
+    expect(oneWord.winner, Team.blue);
     oneWord.next();
     expect(oneWord.winner, isNull);
     expect(oneWord.scores, {Team.blue: 0, Team.red: 0});
+  });
+
+  test('a tie at the goal plays on', () {
+    final oneWord = game();
+    oneWord.scores[Team.blue] = OneWordGame.goal - 5;
+    oneWord.scores[Team.red] = OneWordGame.goal - 5;
+    oneWord
+      ..judge(right: true)
+      ..next()
+      ..play()
+      ..judge(right: true);
+    expect(oneWord.winner, isNull);
   });
 
   test('every word of the bank is one word, once', () {

@@ -141,7 +141,7 @@ enum WordKind {
       'Loisir',
     ],
     rule:
-        'Un joueur fait deviner le mot à son coéquipier avec un seul mot '
+        'Un joueur fait deviner le mot à son équipe avec un seul mot '
         "d'indice à la fois : chaque mot est un seul nom commun très connu, "
         'sans espace, qui fait penser à beaucoup d\'autres mots simples '
         '(« Plage » : sable, mer, vacances).',

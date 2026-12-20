@@ -13,8 +13,8 @@ import '../game_info.dart';
 import '../team.dart';
 import 'one_word_game.dart';
 
-/// The phone shows the word to one player of each team, then lies on the
-/// table: it listens to the answers and keeps the score.
+/// The phone shows the word to the player who gives the clues, then lies on
+/// the table: it listens to the answers and keeps the score.
 class OneWordScreen extends StatefulWidget {
   const OneWordScreen({super.key, this.game});
 
@@ -83,17 +83,19 @@ class _OneWordScreenState extends State<OneWordScreen> {
             key: ValueKey(game.word),
             info: oneWordInfo,
             names: [for (final team in Team.values) team.name],
-            players: [game.starter.index, game.starter.other.index],
+            players: [game.turn.index],
             cardOf: (_, scale) => _card(game, scale),
             doneLabel: 'On joue',
             onDone: game.play,
           );
         }
         if (_peeking && game.phase == OneWordPhase.clue) {
-          return PeekPage(
+          return DealPage(
             info: oneWordInfo,
             names: [for (final team in Team.values) team.name],
+            players: [game.turn.index],
             cardOf: (_, scale) => _card(game, scale),
+            doneLabel: 'Reprendre la partie',
             onDone: () => setState(() => _peeking = false),
           );
         }
@@ -156,14 +158,14 @@ Widget _button(
   onPressed: onPressed,
 );
 
-/// The team whose partner answers, the points at stake and the answer.
+/// The team that plays, the points at stake and the answer.
 class _Clue extends StatelessWidget {
   const _Clue({required this.game, required this.scale, required this.onPeek});
 
   final OneWordGame game;
   final double scale;
 
-  /// A player who gives the clues forgot the word.
+  /// The player who gives the clues forgot the word.
   final VoidCallback onPeek;
 
   @override
@@ -284,7 +286,7 @@ class _Result extends StatelessWidget {
             (final team?, _) => '${team.name} gagne !',
             (null, final team?) =>
               '${team.name} : +${game.points == 1 ? '1 point' : '${game.points} points'}',
-            _ => 'Personne ne marque',
+            _ => '${game.turn.name} : 0 point',
           },
           textAlign: TextAlign.center,
           style: appText(
@@ -306,7 +308,7 @@ class _Result extends StatelessWidget {
   }
 }
 
-/// The score of a team, lit while its partner answers.
+/// The score of a team, lit while it plays.
 class _TeamSide extends StatelessWidget {
   const _TeamSide({
     required this.game,

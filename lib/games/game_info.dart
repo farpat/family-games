@@ -127,7 +127,7 @@ const riddleInfo = GameInfo(
 
 const oneWordInfo = GameInfo(
   title: 'Un mot',
-  description: 'Fais deviner le mot avec un seul mot à chaque tour.',
+  description: 'Fais deviner le mot à ton équipe, un mot par indice.',
   icon: Icons.short_text_rounded,
   color: Color(0xFFA8DCD9),
   art: GameArt.oneWord,

@@ -28,31 +28,27 @@ void main() {
       await tester.pumpWidget(MaterialApp(home: OneWordScreen(game: game)));
       await tester.pump();
 
-      // One player of each team holds a finger on the card.
-      for (final next in ['Passer à ${Team.red.name}', 'On joue']) {
-        final finger = await tester.startGesture(
-          tester.getCenter(find.text('Garde le doigt appuyé')),
-        );
-        await tester.pump();
-        expect(find.text('Phare'), findsOneWidget);
-        await finger.up();
-        await tester.pump();
-        await tester.tap(find.text(next));
-        await tester.pump();
-      }
+      // The player who gives the clues holds a finger on the card.
+      var finger = await tester.startGesture(
+        tester.getCenter(find.text('Garde le doigt appuyé')),
+      );
+      await tester.pump();
+      expect(find.text('Phare'), findsOneWidget);
+      await finger.up();
+      await tester.pump();
+      await tester.tap(find.text('On joue'));
+      await tester.pump();
 
       expect(find.text('Phare'), findsNothing);
       await tester.tap(find.text('Indice interdit'));
       await tester.pump();
       expect(find.text('4 points'), findsOneWidget);
-      expect(game.turn, Team.red);
+      expect(game.turn, Team.blue);
 
-      // A player who forgot the word sees it again.
+      // The player who forgot the word sees it again.
       await tester.tap(find.text('Revoir le mot'));
       await tester.pump();
-      await tester.tap(find.text(Team.red.name));
-      await tester.pump();
-      final finger = await tester.startGesture(
+      finger = await tester.startGesture(
         tester.getCenter(find.text('Garde le doigt appuyé')),
       );
       await tester.pump();
@@ -69,7 +65,7 @@ void main() {
       await tester.tap(find.text('Bonne réponse'));
       await tester.pump();
       expect(find.text('Phare'), findsOneWidget);
-      expect(find.text('${Team.red.name} : +4 points'), findsOneWidget);
+      expect(find.text('${Team.blue.name} : +4 points'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }
