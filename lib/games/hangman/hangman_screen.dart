@@ -9,7 +9,6 @@ import '../../widgets/block.dart';
 import '../../widgets/team_score.dart';
 import '../../words/word_kind.dart';
 import '../../words/word_stock.dart';
-import '../game_info.dart';
 import '../team.dart';
 import 'hangman_game.dart';
 
@@ -330,20 +329,6 @@ class _Keyboard extends StatelessWidget {
                       width: key,
                       height: height,
                       child: _Key(letter: letter, game: game, scale: s),
-                    ),
-                  ],
-                  if (row.length < 10) ...[
-                    SizedBox(width: gap * 2),
-                    SizedBox(
-                      height: height,
-                      width: key * 3,
-                      child: BlockButton(
-                        label: 'Mot trouvé',
-                        color: hangmanInfo.color,
-                        verticalPadding: 4,
-                        scale: s,
-                        onPressed: game.sayWord,
-                      ),
                     ),
                   ],
                 ],

@@ -8,6 +8,10 @@ void main() {
   HangmanGame gameWith(String word) =>
       HangmanGame(words: [word], random: Random(1));
 
+  /// Calls every letter of the word.
+  void findWord(HangmanGame game) =>
+      game.word.split('').map(baseLetter).nonNulls.forEach(game.call);
+
   test('a letter without accent finds the letters with one', () {
     final game = gameWith('Île');
     game.call('I');
@@ -41,9 +45,9 @@ void main() {
     expect(game.errors, 1);
   });
 
-  test('saying the word scores, then the other team plays', () {
+  test('the found word scores, then the other team plays', () {
     final game = gameWith('Chat');
-    game.sayWord();
+    findWord(game);
     expect(game.scoreOf(Team.blue), 1);
     game.nextWord();
     expect(game.team, Team.red);
@@ -69,15 +73,9 @@ void main() {
     expect(game.errors, HangmanGame.maxErrors - 1);
   });
 
-  test('undo takes back the point of a word said or completed', () {
+  test('undo takes back the point of a completed word', () {
     final game = gameWith('Chat');
-    game.call('C');
-    game.sayWord();
-    game.undo();
-    expect(game.scoreOf(Team.blue), 0);
-    expect(game.shown, ['C', null, null, null]);
-
-    'HAT'.split('').forEach(game.call);
+    'CHAT'.split('').forEach(game.call);
     expect(game.scoreOf(Team.blue), 1);
     game.undo();
     expect(game.scoreOf(Team.blue), 0);
@@ -86,7 +84,7 @@ void main() {
 
   test('undo stops at the start of the word', () {
     final game = gameWith('Chat');
-    game.sayWord();
+    findWord(game);
     game.nextWord();
     expect(game.canUndo, isFalse);
     game.undo();
@@ -100,7 +98,7 @@ void main() {
     );
     final seen = <String>{game.word};
     for (var i = 0; i < 2; i++) {
-      game.sayWord();
+      findWord(game);
       game.nextWord();
       seen.add(game.word);
     }
@@ -132,7 +130,7 @@ void main() {
     );
     expect(game.word, 'Trottinette');
 
-    game.sayWord();
+    findWord(game);
     game.nextWord();
     expect(game.word, 'Chat');
   });

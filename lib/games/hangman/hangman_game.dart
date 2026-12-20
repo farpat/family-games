@@ -9,7 +9,7 @@ enum HangmanPhase {
   /// The team calls letters.
   playing,
 
-  /// Every letter is found, or the team said the word.
+  /// Every letter is found.
   won,
 
   /// The man is hanged.
@@ -85,9 +85,6 @@ class HangmanGame extends ChangeNotifier {
   /// Letters called for this word, without accents.
   final Set<String> called = {};
 
-  /// True when the team said the word instead of calling its last letters.
-  bool _said = false;
-
   int get errors => called.where((letter) => !isInWord(letter)).length;
 
   int scoreOf(Team team) => _scores[team]!;
@@ -136,26 +133,14 @@ class HangmanGame extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// The team said the whole word out loud.
-  void sayWord() {
-    if (phase != HangmanPhase.playing) return;
-    _said = true;
-    _win();
-    notifyListeners();
-  }
-
-  bool get canUndo => _said || called.isNotEmpty;
+  bool get canUndo => called.isNotEmpty;
 
   /// Takes back the last tap on this word, with its point or its error.
   void undo() {
     if (!canUndo) return;
     if (phase == HangmanPhase.won) _scores[team] = _scores[team]! - 1;
     phase = HangmanPhase.playing;
-    if (_said) {
-      _said = false;
-    } else {
-      called.remove(called.last);
-    }
+    called.remove(called.last);
     notifyListeners();
   }
 
@@ -183,7 +168,6 @@ class HangmanGame extends ChangeNotifier {
     word = fresh ?? _bankWord();
     _usedWords.add(word);
     called.clear();
-    _said = false;
     phase = HangmanPhase.playing;
   }
 
