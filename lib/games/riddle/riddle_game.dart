@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
+import '../../words/secret_word.dart';
 import '../team.dart';
 import 'answer_match.dart';
 import 'riddles.dart';
@@ -17,8 +18,9 @@ class RiddleGame extends ChangeNotifier {
     Random? random,
   }) : _random = random ?? Random();
 
-  /// A new riddle of the AI: its answer and its clues. Null: the bank.
-  final MapEntry<String, List<String>>? Function()? freshRiddle;
+  /// A new riddle of the AI: its theme, its answer and its clues. Null: the
+  /// bank.
+  final SecretWord? Function()? freshRiddle;
 
   static Future<List<String>?> _deaf() async => null;
 
@@ -33,8 +35,10 @@ class RiddleGame extends ChangeNotifier {
   final void Function() silence;
 
   final Random _random;
-  final List<MapEntry<String, List<String>>> _deck = [];
+  final List<SecretWord> _deck = [];
 
+  /// Shown on the screen: it helps without giving the answer.
+  late String theme;
   late String _answer;
   late List<String> _clues;
   Timer? _timer;
@@ -85,10 +89,10 @@ class RiddleGame extends ChangeNotifier {
   void start() {
     // No riddle of the bank comes back before all the others.
     if (_deck.isEmpty) _deck.addAll([...riddleBank]..shuffle(_random));
-    final MapEntry(key: answer, value: clues) =
-        freshRiddle?.call() ?? _deck.removeLast();
-    _answer = answer;
-    _clues = clues;
+    final riddle = freshRiddle?.call() ?? _deck.removeLast();
+    theme = riddle.theme;
+    _answer = riddle.word;
+    _clues = riddle.forbidden;
     index = 0;
     over = false;
     _play();
@@ -195,7 +199,9 @@ class RiddleGame extends ChangeNotifier {
   Future<void> _play({String before = ''}) async {
     paused = false;
     text = _clues[index];
-    final clue = index == 0 && before.isEmpty ? 'Devinette. $text' : text;
+    final clue = index == 0 && before.isEmpty
+        ? 'Devinette, thème : $theme. $text'
+        : text;
     final speech = await _speak('$before$clue');
     if (speech != _speech) return;
     _timer = Timer(thinking, skip);

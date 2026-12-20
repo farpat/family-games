@@ -132,7 +132,7 @@ void main() {
       await tap(find.text('Devinettes'));
       // The page slides in.
       await tester.pump(const Duration(seconds: 1));
-      expect(said.single, startsWith('Devinette.'));
+      expect(said.single, startsWith('Devinette, thème : '));
       expect(find.text('Indice 1 sur 3 : 3 points'), findsOneWidget);
       await tap(find.text('Pause'));
       await tap(find.text('Reprendre'));

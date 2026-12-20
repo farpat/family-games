@@ -10,6 +10,8 @@ void main() {
     'with œ written oe': ('L\'œuf', 'un oeuf'),
     'with a hyphen or not': ('L\'arc-en-ciel', 'arc en ciel'),
     'with one letter wrong': ('Le caméléon', 'le cameleo'),
+    'by its proper noun alone': ('Le château de Versailles', 'Versailles'),
+    'by a proper noun after one noun': ('La tour Eiffel', 'Eiffel'),
   };
   for (final MapEntry(key: name, value: (answer, heard))
       in heardRight.entries) {
@@ -23,6 +25,7 @@ void main() {
     'a word one letter away': ('La lune', 'la dune'),
     'only part of the answer': ('La pomme de terre', 'une pomme'),
     'nothing': ('Le livre', ''),
+    'half of a full name': ('Marie Curie', 'Curie'),
   };
   for (final MapEntry(key: name, value: (answer, heard))
       in heardWrong.entries) {

@@ -2,7 +2,33 @@ import 'dart:math';
 
 /// True when one of the [heard] sentences says [answer]. Articles, accents
 /// and plurals do not count, and one small mistake of the phone is forgiven.
-bool saysAnswer(String answer, List<String> heard) {
+bool saysAnswer(String answer, List<String> heard) =>
+    _shortForms(answer).any((form) => _says(form, heard));
+
+/// The answer, and the answer without the common nouns before its proper
+/// noun: « Le château de Versailles » is also « Versailles », « La tour
+/// Eiffel » is also « Eiffel ».
+List<String> _shortForms(String answer) {
+  final words = answer.split(RegExp(r"[\s']+"));
+  final forms = [answer];
+  for (var start = 1; start < words.length; start++) {
+    final before = words[start - 1];
+    // Only an article or lower case words go: « Marie Curie » stays whole.
+    final first = before.isEmpty ? '' : before[0];
+    if (first != first.toLowerCase() &&
+        !_articles.contains(before.toLowerCase())) {
+      break;
+    }
+    final rest = words.skip(start).join(' ');
+    final head = rest.isEmpty ? '' : rest[0];
+    if (head != head.toUpperCase() || head == head.toLowerCase()) continue;
+    forms.add(rest);
+    break;
+  }
+  return forms;
+}
+
+bool _says(String answer, List<String> heard) {
   final wanted = _words(answer);
   if (wanted.isEmpty) return false;
   final target = wanted.join(' ');

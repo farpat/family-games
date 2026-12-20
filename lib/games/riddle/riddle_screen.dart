@@ -29,7 +29,7 @@ class _RiddleScreenState extends State<RiddleScreen> {
     silence: Voice.stop,
     listen: Ears.listen,
     freshRiddle: () => switch (WordStock.shared.take(WordKind.riddle)) {
-      final card? => MapEntry(card.word, card.forbidden),
+      final card? => card,
       null => null,
     },
   );
@@ -94,6 +94,8 @@ class _RiddleScreenState extends State<RiddleScreen> {
 
   Widget _middle(RiddleGame game, double s) => Column(
     children: [
+      Text(game.theme, style: appText(34 * s, weight: 800)),
+      SizedBox(height: 4 * s),
       Text(
         game.over
             ? 'La réponse'

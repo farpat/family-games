@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:family_games/games/riddle/riddle_game.dart';
 import 'package:family_games/games/team.dart';
 import 'package:family_games/games/riddle/riddles.dart';
+import 'package:family_games/words/secret_word.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -24,10 +25,17 @@ void main() {
 
   testWidgets('a riddle of the AI comes before the bank', (tester) async {
     final fresh = [
-      const MapEntry('Saturne', ['Je flotterais', 'Je suis géante', 'Anneaux']),
+      const SecretWord('Espace', 'Saturne', [
+        'Je flotterais',
+        'Je suis géante',
+        'Anneaux',
+      ]),
     ];
     final riddle = RiddleGame(
-      say: (text) async => true,
+      say: (text) async {
+        said.add(text);
+        return true;
+      },
       silence: () {},
       freshRiddle: () => fresh.isEmpty ? null : fresh.removeLast(),
     );
@@ -35,8 +43,11 @@ void main() {
     riddle.start();
     expect(riddle.answer, 'Saturne');
     expect(riddle.text, 'Je flotterais');
+    // The voice says the theme before the first clue.
+    expect(said.last, 'Devinette, thème : Espace. Je flotterais');
     riddle.start();
-    expect(riddles.keys, contains(riddle.answer));
+    expect(riddleBank.map((riddle) => riddle.word), contains(riddle.answer));
+    expect(riddles[riddle.theme], contains(riddle.answer));
     await tester.pump();
   });
 
@@ -211,7 +222,7 @@ void main() {
   });
 
   test('each riddle has three clues that do not give the answer', () {
-    for (final MapEntry(key: answer, value: clues) in riddleBank) {
+    for (final SecretWord(word: answer, forbidden: clues) in riddleBank) {
       expect(clues, hasLength(3), reason: answer);
       final word = answer.split(RegExp("[ ']")).last.toLowerCase();
       for (final clue in clues) {
