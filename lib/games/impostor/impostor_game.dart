@@ -19,12 +19,9 @@ enum ImpostorPhase {
 
 /// Everybody has the same word but one player, who must not be found.
 class ImpostorGame extends ChangeNotifier {
-  ImpostorGame({
-    required this.names,
-    this.freshPair,
-    Random? random,
-  }) : scores = List.filled(names.length, 0),
-       _random = random ?? Random() {
+  ImpostorGame({required this.names, this.freshPair, Random? random})
+    : scores = List.filled(names.length, 0),
+      _random = random ?? Random() {
     _draw();
   }
 
