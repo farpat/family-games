@@ -171,6 +171,36 @@ void main() {
     expect(said.last, 'Non, pas « euh je sais pas ». ${riddle.text}');
   });
 
+  testWidgets('a team that answered wrong waits for the other one', (
+    tester,
+  ) async {
+    final riddle = hearing([
+      ['oh'],
+      ['ah'],
+      ['eh'],
+    ])..start();
+    await tester.pump();
+    riddle.buzz(Team.red);
+    await tester.pump();
+    expect(riddle.canBuzz(Team.red), isFalse);
+    riddle.buzz(Team.red);
+    expect(riddle.buzzed, isNull);
+    // The other way round too.
+    riddle.buzz(Team.blue);
+    await tester.pump();
+    expect(
+      (riddle.canBuzz(Team.red), riddle.canBuzz(Team.blue)),
+      (true, false),
+    );
+    riddle.buzz(Team.red);
+    await tester.pump();
+    expect(riddle.wrongs, 3);
+    // A new riddle frees both teams.
+    riddle.start();
+    expect(riddle.canBuzz(Team.red), isTrue);
+    await tester.pump();
+  });
+
   testWidgets('when the phone hears nothing, the players choose', (
     tester,
   ) async {
@@ -186,6 +216,7 @@ void main() {
     riddle.miss();
     await tester.pump();
     expect(riddle.buzzed, isNull);
+    expect(riddle.canBuzz(Team.red), isFalse);
     expect(said.last, said.first);
   });
 

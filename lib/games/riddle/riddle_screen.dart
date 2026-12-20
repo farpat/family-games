@@ -364,14 +364,15 @@ class _TeamSide extends StatelessWidget {
           ),
         ),
         const Spacer(),
-        // At the end, or while the other team answers, it waits.
+        // At the end, while the other team answers, or after a wrong
+        // answer, it waits.
         Opacity(
-          opacity: game.over || (game.buzzed ?? team) != team ? 0.35 : 1,
+          opacity: game.buzzed == team || game.canBuzz(team) ? 1 : 0.35,
           child: Buzzer(
             team: team,
             scale: s * 0.8,
             onBuzz: () {
-              if (game.over || game.buzzed != null) return;
+              if (!game.canBuzz(team)) return;
               (team == Team.blue ? Sound.buzzBlue : Sound.buzzRed).play();
               game.buzz(team);
             },

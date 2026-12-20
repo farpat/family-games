@@ -67,6 +67,13 @@ class RiddleGame extends ChangeNotifier {
   /// The team that buzzed, while its answer is heard or judged.
   Team? buzzed;
 
+  /// The team that just answered wrong: it waits until the other team
+  /// buzzes, so it cannot try answer after answer.
+  Team? lockedOut;
+
+  /// True when [team] can buzz now.
+  bool canBuzz(Team team) => !over && buzzed == null && lockedOut != team;
+
   /// True while the phone listens to the answer.
   bool listening = false;
 
@@ -95,6 +102,7 @@ class RiddleGame extends ChangeNotifier {
     _clues = riddle.forbidden;
     index = 0;
     over = false;
+    lockedOut = null;
     _play();
   }
 
@@ -108,7 +116,8 @@ class RiddleGame extends ChangeNotifier {
 
   /// A team buzzes: the clock and the voice stop, and the phone listens.
   void buzz(Team team) {
-    if (over || buzzed != null) return;
+    if (!canBuzz(team)) return;
+    lockedOut = null;
     _speech++;
     _timer?.cancel();
     counting = false;
@@ -139,6 +148,7 @@ class RiddleGame extends ChangeNotifier {
     if (guess.isEmpty) return notifyListeners();
     // A wrong answer: the game goes on by itself, for both teams.
     wrongs++;
+    lockedOut = team;
     _clearBuzz();
     _play(before: 'Non, pas « $guess ». ');
   }
@@ -146,6 +156,7 @@ class RiddleGame extends ChangeNotifier {
   /// The answer was wrong: the clue is said again and the game goes on.
   void miss() {
     if (buzzed == null || revealed) return;
+    lockedOut = buzzed;
     _clearBuzz();
     _play();
   }
