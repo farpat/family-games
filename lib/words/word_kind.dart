@@ -49,28 +49,6 @@ enum WordKind {
         'inventée : dans le doute, choisis-en une autre. Pas d\'article '
         'devant un nom (« Parapluie », jamais « Un parapluie »).',
   ),
-  forbidden(
-    count: 12,
-    temperature: 0.4,
-    usesForbidden: true,
-    themes: ['Animal', 'Objet', 'Nourriture', 'Lieu', 'Métier', 'Loisir'],
-    rule:
-        "C'est un Tabou : un joueur fait deviner le mot à l'oral sans dire 5 "
-        'mots interdits. Les mots interdits rendent le jeu difficile : ce '
-        'sont les 5 mots que tout le monde dirait en premier pour faire '
-        'deviner le mot, du plus évident au moins évident. Pour les trouver, '
-        'imagine 10 personnes qui expliquent le mot en une phrase et garde '
-        'les mots qui reviennent le plus. Le premier est celui que personne '
-        "n'oublierait : « Dents » pour Dentiste, « Feu » pour Pompier, "
-        '« Eau » pour Bouteille, « Trompe » pour Éléphant. Chaque mot '
-        "interdit est un mot simple de la vie de tous les jours, qu'un enfant "
-        'de 8 ans dit souvent : un nom, un verbe ou un adjectif. Interdits : '
-        'les mots savants ou rares (Pachyderme, Écholocation, Anesthésie), '
-        'les mots vagues (Garde, Flanc, Remplissage), le langage bébé '
-        '(Dodo), le mot lui-même et les mots de sa famille. Par exemple pour '
-        '« Parapluie » : Pluie, Ouvrir, Mouillé, Protéger, Météo ; pour '
-        '« Boulanger » : Pain, Baguette, Croissant, Four, Matin.',
-  ),
   forehead(
     count: 18,
     themes: [

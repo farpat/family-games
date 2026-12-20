@@ -94,20 +94,20 @@ void main() {
       writer: WordWriterSpy(
         () => [
           for (var i = 0; i < 10; i++)
-            SecretWord('Objet', 'Mot$i', const ['A', 'B', 'C', 'D', 'E']),
+            SecretWord('Animal', 'Mot$i', const ['A', 'B', 'C']),
         ],
       ),
       file: file,
     );
-    await stock.refill(WordKind.forbidden);
-    final first = stock.take(WordKind.forbidden)!;
+    await stock.refill(WordKind.riddle);
+    final first = stock.take(WordKind.riddle)!;
 
     final next = WordStock(writer: null, file: file);
-    final left = [for (var i = 0; i < 9; i++) next.take(WordKind.forbidden)!];
+    final left = [for (var i = 0; i < 9; i++) next.take(WordKind.riddle)!];
 
     expect(left.map((word) => word.word), isNot(contains(first.word)));
-    expect(left.first.forbidden, ['A', 'B', 'C', 'D', 'E']);
-    expect(next.take(WordKind.forbidden), isNull);
+    expect(left.first.forbidden, ['A', 'B', 'C']);
+    expect(next.take(WordKind.riddle), isNull);
   });
 
   test('drops the saved words that break the rules of today', () {

@@ -12,8 +12,8 @@ class SecretWord {
   final String theme;
   final String word;
 
-  /// Tabou: the forbidden words, the most obvious first. Imposteur: the close
-  /// word. Empty for the other games.
+  /// Imposteur: the close word. Devinettes: the 3 clues. Empty for the other
+  /// games.
   final List<String> forbidden;
 
   Map<String, Object> toJson() => {

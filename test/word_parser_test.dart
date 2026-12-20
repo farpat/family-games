@@ -15,8 +15,6 @@ String answer(
 });
 
 void main() {
-  const five = ['Vent', 'Ciel', 'Corde', 'Papier', 'Voler'];
-
   for (final (kind, word, forbidden, expected) in [
     (
       WordKind.mime,
@@ -25,7 +23,6 @@ void main() {
       "Faire d'une pierre deux coups",
     ),
     (WordKind.hangman, 'Sous‑marin', <String>[], 'Sous-marin'),
-    (WordKind.forbidden, 'Cerf‑volant', five, 'Cerf-volant'),
     (WordKind.oneWord, 'arc‑en‑ciel', <String>[], 'Arc-en-ciel'),
   ]) {
     test('keeps $expected for ${kind.name}', () {
@@ -71,13 +68,6 @@ void main() {
       WordKind.hangman,
       'Anticonstitutionnel',
       <String>[],
-    ),
-    ('too few forbidden words', WordKind.forbidden, 'Ski', ['Neige']),
-    (
-      'a forbidden word that holds the word',
-      WordKind.forbidden,
-      'Ski',
-      ['Neige', 'Piste', 'Hiver', 'Bâtons', 'Skieur'],
     ),
     ('more than one word', WordKind.oneWord, 'Brosse à dents', <String>[]),
     ('a riddle with two clues', WordKind.riddle, 'Mars', ['Rouge', 'Lunes']),

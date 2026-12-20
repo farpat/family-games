@@ -52,12 +52,6 @@ SecretWord? checkCard(WordKind kind, SecretWord card) {
         return null;
       }
       return SecretWord(card.theme, word, clues);
-    case WordKind.forbidden:
-      final forbidden = {
-        for (final other in card.forbidden) _tidy(other),
-      }.where((other) => other.isNotEmpty && !_contains(other, word)).toList();
-      if (forbidden.length < 5) return null;
-      return SecretWord(card.theme, word, forbidden.take(5).toList());
   }
 }
 
