@@ -105,7 +105,6 @@ const gooseInfo = GameInfo(
   icon: Icons.casino_rounded,
   color: Color(0xFFF1B8C6),
   art: GameArt.goose,
-  words: WordKind.actionOrTruth,
 );
 
 const impostorInfo = GameInfo(

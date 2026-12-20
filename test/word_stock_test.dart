@@ -64,22 +64,16 @@ void main() {
 
   test('gives only the themes asked, and asks for more of them', () async {
     final writer = WordWriterSpy(
-      () => [
-        ...words('Mot', 10),
-        const SecretWord('Vérité à 1', 'Quel est ton plat préféré ?'),
-      ],
+      () => [...words('Mot', 10), const SecretWord('Émotion', 'Joie')],
     );
     final stock = WordStock(writer: writer);
-    await stock.refill(WordKind.actionOrTruth);
+    await stock.refill(WordKind.mime);
 
-    const themes = {'Vérité à 1', 'Vérité à 2'};
-    expect(
-      stock.take(WordKind.actionOrTruth, themes: themes)!.theme,
-      'Vérité à 1',
-    );
+    const themes = {'Émotion', 'Expression'};
+    expect(stock.take(WordKind.mime, themes: themes)!.theme, 'Émotion');
     // Ten other cards are left, but none of these themes.
     expect(writer.played, hasLength(2));
-    expect(stock.take(WordKind.actionOrTruth, themes: themes), isNull);
+    expect(stock.take(WordKind.mime, themes: themes), isNull);
   });
 
   test('a failure gives no word and is not retried at once', () async {
@@ -121,17 +115,14 @@ void main() {
     addTearDown(() => folder.deleteSync(recursive: true));
     final file = File('${folder.path}/words.json')
       ..writeAsStringSync(
-        '{"actionOrTruth": {"seen": [], "ready": ['
-        '{"theme": "Vérité à 1", "word": "Quel animal serais-tu ?"}, '
-        '{"theme": "Vérité à 1", "word": "Quel est ton pire défaut ?"}]}}',
+        '{"hangman": {"seen": [], "ready": ['
+        '{"theme": "Vêtement", "word": "Œillet"}, '
+        '{"theme": "Vêtement", "word": "Chapeau"}]}}',
       );
     final stock = WordStock(writer: null, file: file);
 
-    expect(
-      stock.take(WordKind.actionOrTruth)!.word,
-      'Quel est ton pire défaut ?',
-    );
-    expect(stock.take(WordKind.actionOrTruth), isNull);
+    expect(stock.take(WordKind.hangman)!.word, 'Chapeau');
+    expect(stock.take(WordKind.hangman), isNull);
   });
 
   test('a broken file does not stop the game', () {

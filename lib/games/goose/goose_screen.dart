@@ -9,8 +9,6 @@ import '../../widgets/block.dart';
 import '../../widgets/game_card.dart';
 import '../../widgets/menu_button.dart';
 import '../../widgets/paper_card.dart';
-import '../../words/word_kind.dart';
-import '../../words/word_stock.dart';
 import '../game_info.dart';
 import '../team.dart';
 import 'goose_board.dart';
@@ -45,8 +43,6 @@ class _GooseScreenState extends State<GooseScreen> {
     squares: widget.squares,
     teamSize: widget.teamSize,
     random: widget.random,
-    freshCard: (themes) =>
-        WordStock.shared.take(WordKind.actionOrTruth, themes: themes),
   );
   Timer? _timer;
 

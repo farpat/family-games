@@ -4,9 +4,6 @@ import 'package:family_games/games/goose/goose_board.dart';
 import 'package:family_games/games/goose/goose_cards.dart';
 import 'package:family_games/games/goose/goose_game.dart';
 import 'package:family_games/games/team.dart';
-import 'package:family_games/words/secret_word.dart';
-import 'package:family_games/words/word_kind.dart';
-import 'package:family_games/words/word_parser.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// A die that gives these faces, then always the last one. The other draws
@@ -185,35 +182,57 @@ void main() {
     expect(game.team, Team.red);
   });
 
-  test('a team of 2 asks the AI for no card of 3 players', () {
-    final asked = <Set<String>>[];
-    final game = GooseGame(
-      squares: 28,
-      teamSize: 2,
-      random: FakeDie([1]),
-      freshCard: (themes) {
-        asked.add(themes);
-        return const SecretWord('Vérité à 2', 'Chien ou chat ?');
-      },
-    );
-    play(game);
-    game.choose(ChallengeKind.truth);
-    expect(asked.single, {'Vérité à 1', 'Vérité à 2'});
-    expect(game.challenge!.players, 2);
-    expect(game.challenge!.text, 'Chien ou chat ?');
-  });
-
-  test('the bank has the themes of the AI, without doubles', () {
-    expect(challengeBank.keys, WordKind.actionOrTruth.themes);
-    for (final MapEntry(key: theme, value: texts) in challengeBank.entries) {
-      for (final text in texts) {
-        final card = checkCard(WordKind.actionOrTruth, SecretWord(theme, text));
-        expect(card?.word, text, reason: text);
-      }
-    }
+  test('the bank has a deck for each kind and size, without doubles', () {
+    expect(challengeBank.keys, {
+      for (final kind in ChallengeKind.values)
+        for (var players = 1; players <= 3; players++) kind.themeFor(players),
+    });
     final cards = challengeBank.values.expand((texts) => texts).toList();
     expect(cards.toSet(), hasLength(cards.length));
   });
+
+  for (final MapEntry(key: theme, value: texts) in challengeBank.entries) {
+    test('the cards of $theme follow the rules of the game', () {
+      final truth = theme.startsWith(ChallengeKind.truth.label);
+      for (final text in texts) {
+        expect(text.length, lessThanOrEqualTo(70), reason: text);
+        // Only a question can be a truth.
+        expect(text.endsWith('?'), truth, reason: text);
+        if (truth) {
+          // About real life, not about what could be.
+          expect(
+            text,
+            isNot(contains(RegExp(r'\bsi (tu|vous)\b|\w{2,}rai(s|t|ent)\b'))),
+            reason: text,
+          );
+          // A group gives one name: the same, or the card fails.
+          if (!theme.endsWith(' 1')) {
+            expect(
+              text,
+              matches(RegExp('^Qui de vous (deux|trois) ')),
+              reason: text,
+            );
+          }
+        } else {
+          // The other team counts: an action has a number.
+          expect(text, contains(RegExp(r'\d')), reason: text);
+          // Children play: nobody falls on their head.
+          expect(
+            text,
+            isNot(
+              contains(
+                RegExp(
+                  r'poirier(?!.*\bmur\b)|pyramide|salto|roulade|en arrière',
+                  caseSensitive: false,
+                ),
+              ),
+            ),
+            reason: text,
+          );
+        }
+      }
+    });
+  }
 
   for (final MapEntry(key: squares, value: (columns, rows))
       in gooseGrids.entries) {

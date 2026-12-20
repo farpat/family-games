@@ -2,7 +2,6 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
-import '../../words/secret_word.dart';
 import '../team.dart';
 import 'goose_cards.dart';
 
@@ -30,22 +29,14 @@ enum GooseNews { none, success, failure, goose, well }
 
 /// State of a goose game: a race between two pawns, one for each team.
 class GooseGame extends ChangeNotifier {
-  GooseGame({
-    this.squares = 40,
-    this.teamSize = 3,
-    this.freshCard,
-    Random? random,
-  }) : _random = random ?? Random();
+  GooseGame({this.squares = 40, this.teamSize = 3, Random? random})
+    : _random = random ?? Random();
 
   /// Squares of the board, with the start and the finish.
   final int squares;
 
   /// The biggest group a card can ask for.
   final int teamSize;
-
-  /// A new card of the AI for one of these themes. The bank is used when
-  /// there is none.
-  final SecretWord? Function(Set<String> themes)? freshCard;
   final Random _random;
 
   final Map<Team, int> _positions = {for (final team in Team.values) team: 0};
@@ -195,15 +186,6 @@ class GooseGame extends ChangeNotifier {
   }
 
   Challenge _draw(ChallengeKind kind) {
-    final take = freshCard;
-    if (take != null) {
-      final themes = kind.themesUpTo(teamSize);
-      var card = take(themes);
-      while (card != null && _played.contains(card.word)) {
-        card = take(themes);
-      }
-      if (card != null) return Challenge.fromWord(kind, card);
-    }
     final players = _random.nextInt(teamSize) + 1;
     final cards = challengeBank[kind.themeFor(players)]!;
     var left = cards.where((text) => !_played.contains(text)).toList();

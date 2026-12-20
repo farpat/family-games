@@ -107,59 +107,6 @@ enum WordKind {
         'Chaque mot se devine lettre par lettre au pendu : un seul nom '
         'commun au singulier, de 5 à 12 lettres, jamais un nom propre.',
   ),
-  actionOrTruth(
-    // More sentences would not fit in the answer of the free plan.
-    count: 12,
-    themesAsked: 6,
-    temperature: 0.6,
-    themes: [
-      'Action à 1',
-      'Action à 2',
-      'Action à 3',
-      'Vérité à 1',
-      'Vérité à 2',
-      'Vérité à 3',
-    ],
-    rule:
-        "Ce sont les cartes d'un action ou vérité pour rire en famille : ici "
-        'un « mot » est une phrase de 70 caractères au plus, comprise en 3 '
-        'secondes par un enfant de 7 ans. Le nombre du thème est le nombre de '
-        'joueurs : « tu » pour 1, « vous » pour 2 ou 3. '
-        'Écris comme un parent parle à voix haute : des phrases simples, '
-        'avec le verbe juste et un geste clair. Jamais « Faites 15 secondes de… » '
-        '(écris « Tenez la planche pendant 15 secondes ») ni « a le plus '
-        'de… » (écris un vrai verbe : « Qui de vous deux boude le plus '
-        'longtemps ? »). '
-        'Une action est un défi simple et concret, comme dans une cour de '
-        "récré : à l'impératif, une seule consigne, avec un nombre ou une "
-        'durée en chiffres que les autres peuvent compter. Par exemple '
-        '« Fais 20 sauts », « Fais 10 pompes », « Fais le poirier '
-        'contre un mur pendant 20 secondes », « Tiens 30 secondes sur un '
-        'pied ». À 2 ou 3, tous font le même défi ensemble : « Faites 10 '
-        'squats en vous tenant la main ». Varie : sport, équilibre, voix, '
-        'grimace, vitesse, immobilité. Un enfant de 7 ans y arrive : 20 '
-        'répétitions ou 30 secondes au plus, dans un salon, sans matériel. '
-        'Interdit dans une action : les comparaisons (« comme un '
-        "kangourou »), les choses imaginaires, des rôles différents (« l'un "
-        "… l'autre »), les acrobaties (pyramide, roue, saut en "
-        "arrière, porter quelqu'un). "
-        'Une vérité est un aveu sur la vraie vie du joueur, un peu culotté '
-        'mais jamais humiliant : défauts, bêtises, petits mensonges, hontes '
-        'drôles, secrets, disputes, manies. Ni amour, ni argent, ni corps, ni '
-        'santé. Elle finit par « ? ». Interdit dans une vérité : le '
-        'conditionnel, « si tu », les suppositions et les goûts banals '
-        '(couleur, plat, animal préféré). À 1, par exemple « Quel est ton '
-        "plus grand défaut ? », « Qu'as-tu fait récemment en cachette ? », "
-        '« Quel est ton dernier mensonge ? ». À 2 ou 3, tous se dénoncent en '
-        'même temps : elle commence par « Qui de vous deux » ou « Qui de vous '
-        'trois », et désigne une seule personne avec « le plus », « le '
-        'moins » ou « le mieux », jamais « a déjà ». Elle compare leur '
-        'caractère, pas l\'école ni les vêtements : colère, patience, mauvaise '
-        'foi, jalousie, courage, orgueil, rancune, paresse. Le modèle parfait '
-        'est « Qui de vous deux se fâche le moins rapidement ? ». Une sur '
-        'deux est un compliment : « Qui de vous deux est le plus drôle ? ». '
-        'Varie les verbes.',
-  ),
   impostor(
     count: 18,
     usesForbidden: true,
@@ -270,7 +217,6 @@ enum WordKind {
     required this.count,
     required this.themes,
     required this.rule,
-    this.themesAsked = 3,
     this.temperature = 1,
     this.usesForbidden = false,
   });
@@ -280,7 +226,7 @@ enum WordKind {
   final List<String> themes;
 
   /// Themes in one request. A few at a time: the words are more varied.
-  final int themesAsked;
+  static const themesAsked = 3;
 
   /// Lower for whole sentences: at 1, some of them make no sense.
   final double temperature;
