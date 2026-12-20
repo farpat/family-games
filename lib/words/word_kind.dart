@@ -77,7 +77,7 @@ enum WordKind {
       'Animal',
       'Métier',
       'Personnage célèbre',
-      "Héros d'histoire",
+      'Nature',
       'Objet',
       'Nourriture',
     ],
@@ -86,12 +86,11 @@ enum WordKind {
         'minute avec des questions auxquelles on répond par oui ou par non : '
         'des mots de 1 à 3 mots, précis et très connus, que petits et grands '
         'connaissent en France. Chaque nom est connu d\'un enfant de 8 ans : '
-        'pour le thème Personnage célèbre, une personne réelle ou une figure '
-        'dont parlent les enfants (Napoléon, Zidane, le Père Noël), jamais '
-        'une actrice, un peintre ou une créatrice que seuls les adultes '
-        'connaissent. Le thème Héros d\'histoire veut un héros de conte, de '
-        'livre, de film ou de dessin animé (Pinocchio, Astérix, Harry Potter), '
-        'jamais une personne réelle. Un même nom ne sert qu\'une fois.',
+        'pour le thème Personnage célèbre, seulement les plus connus de tous, '
+        'que toute la famille nomme sans hésiter (Napoléon, Zidane, le Père '
+        'Noël), jamais une actrice, un peintre ou un chanteur que seuls les '
+        'adultes connaissent. Pour le thème Nature, un élément de la nature '
+        '(Volcan, Arc-en-ciel, Cactus). Un même nom ne sert qu\'une fois.',
   ),
   hangman(
     count: 18,
