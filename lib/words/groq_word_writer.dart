@@ -61,7 +61,9 @@ class GroqWordWriter implements WordWriter {
       'model': _model,
       'temperature': kind.temperature,
       'reasoning_effort': 'medium',
-      'max_completion_tokens': 4000,
+      // The reasoning alone takes up to 3,000 tokens: at 4,000 the cards
+      // were cut one time in two. The free plan allows 8,000 a minute.
+      'max_completion_tokens': 6000,
       'messages': [
         {
           'role': 'system',
