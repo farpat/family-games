@@ -40,7 +40,10 @@ void main() {
       await tester.pump();
 
       expect(find.text('Phare'), findsNothing);
-      await tester.tap(find.text('Indice interdit'));
+      // No ears in tests: the players judge.
+      await tester.tap(find.text('Écouter la réponse'));
+      await tester.pump();
+      await tester.tap(find.text('Raté'));
       await tester.pump();
       expect(find.text('4 points'), findsOneWidget);
       expect(game.turn, Team.blue);
@@ -59,7 +62,6 @@ void main() {
       await tester.pump();
       expect(find.text('Phare'), findsNothing);
 
-      // No ears in tests: the players judge.
       await tester.tap(find.text('Écouter la réponse'));
       await tester.pump();
       await tester.tap(find.text('Bonne réponse'));

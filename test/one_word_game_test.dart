@@ -64,9 +64,10 @@ void main() {
     expect(oneWord.scores, {Team.blue: 3, Team.red: 0});
   });
 
-  test('a forbidden clue is spent', () {
+  test('a forbidden clue loses the word', () {
     final oneWord = game()..forbidden();
-    expect((oneWord.turn, oneWord.points), (Team.blue, 4));
+    expect((oneWord.phase, oneWord.scorer), (OneWordPhase.result, null));
+    expect(oneWord.scores, {Team.blue: 0, Team.red: 0});
   });
 
   test('when the phone hears nothing, the players judge', () async {
@@ -80,10 +81,14 @@ void main() {
     expect(oneWord.scores, {Team.blue: 4, Team.red: 0});
   });
 
-  test('after the last clue, the team scores nothing', () {
-    final oneWord = game();
+  test('after the last clue, the team scores nothing', () async {
+    final oneWord = game(
+      answers: [
+        for (var clue = 0; clue < OneWordGame.firstPoints; clue++) ['mer'],
+      ],
+    );
     for (var clue = 0; clue < OneWordGame.firstPoints; clue++) {
-      oneWord.forbidden();
+      await oneWord.hear();
     }
     expect(oneWord.phase, OneWordPhase.result);
     expect(oneWord.scorer, isNull);
@@ -99,7 +104,7 @@ void main() {
     final hearing = oneWord.hear();
     oneWord.forbidden();
     await hearing;
-    expect(oneWord.phase, OneWordPhase.clue);
+    expect(oneWord.scorer, isNull);
     expect(oneWord.scores[Team.blue], 0);
   });
 

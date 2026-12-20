@@ -101,10 +101,10 @@ class OneWordGame extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// The clue had the word or a word of its family: the clue is spent.
+  /// The clue had the word or a word of its family: the word is lost.
   void forbidden() {
     if (phase != OneWordPhase.clue) return;
-    _pass();
+    _end();
   }
 
   /// The team says its answer: the phone listens.
