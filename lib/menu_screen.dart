@@ -202,42 +202,43 @@ class MenuScreen extends StatelessWidget {
                   ),
                   SizedBox(height: 12 * s),
                   Expanded(
-                    child: Center(
-                      // Cards stay big enough to read: the last ones are a
-                      // swipe away.
-                      child: SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        padding: EdgeInsets.symmetric(horizontal: 20 * s),
-                        child: FittedBox(
-                          child: Padding(
-                            padding: EdgeInsets.symmetric(vertical: 12 * s),
-                            child: Row(
-                              children: [
-                                for (final (index, card) in cards.indexed)
-                                  Padding(
-                                    padding: EdgeInsets.fromLTRB(
-                                      8 * s,
-                                      index.isOdd ? 10 * s : 0,
-                                      8 * s,
-                                      index.isOdd ? 0 : 10 * s,
-                                    ),
-                                    // Laid by hand on the table.
-                                    child: Transform.rotate(
-                                      angle: const [
-                                        -0.03,
-                                        0.015,
-                                        -0.01,
-                                        0.02,
-                                        -0.02,
-                                      ][index % 5],
-                                      child: card,
-                                    ),
-                                  ),
-                              ],
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        // On a tablet every card shows on two rows. On a
+                        // small screen two rows would be too small to read:
+                        // one row, and the last cards are a swipe away.
+                        const rowHeight = GameCard.height + 34;
+                        final rows =
+                            constraints.maxHeight >= 2 * rowHeight * s * 0.75
+                            ? 2
+                            : 1;
+                        final perRow = (cards.length / rows).ceil();
+                        return Center(
+                          child: SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            padding: EdgeInsets.symmetric(horizontal: 20 * s),
+                            child: FittedBox(
+                              child: Padding(
+                                padding: EdgeInsets.symmetric(vertical: 12 * s),
+                                child: Column(
+                                  children: [
+                                    for (var row = 0; row < rows; row++)
+                                      Row(
+                                        children: [
+                                          for (final (index, card)
+                                              in cards.indexed
+                                                  .skip(row * perRow)
+                                                  .take(perRow))
+                                            _laid(index, card, s),
+                                        ],
+                                      ),
+                                  ],
+                                ),
+                              ),
                             ),
                           ),
-                        ),
-                      ),
+                        );
+                      },
                     ),
                   ),
                 ],
@@ -248,6 +249,20 @@ class MenuScreen extends StatelessWidget {
       ),
     );
   }
+
+  /// A card laid by hand on the table: never quite straight nor in line.
+  Widget _laid(int index, Widget card, double s) => Padding(
+    padding: EdgeInsets.fromLTRB(
+      8 * s,
+      index.isOdd ? 10 * s : 0,
+      8 * s,
+      index.isOdd ? 0 : 10 * s,
+    ),
+    child: Transform.rotate(
+      angle: const [-0.03, 0.015, -0.01, 0.02, -0.02][index % 5],
+      child: card,
+    ),
+  );
 }
 
 /// The title, written with the letter tiles of the game box.
