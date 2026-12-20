@@ -34,13 +34,13 @@ class TeamScore extends StatelessWidget {
     final remove = _ScoreButton(
       icon: Icons.remove_rounded,
       label: 'Retirer un point, ${team.name}',
-      scale: inLine ? s * 0.75 : s,
+      scale: s,
       onPressed: onRemove,
     );
     final add = _ScoreButton(
       icon: Icons.add_rounded,
       label: 'Ajouter un point, ${team.name}',
-      scale: inLine ? s * 0.75 : s,
+      scale: s,
       onPressed: () {
         Sound.found.play();
         onAdd();
@@ -61,7 +61,7 @@ class TeamScore extends StatelessWidget {
             ),
             child: Text(
               '${team.shortName} $score',
-              style: appText(30 * s, weight: 800),
+              style: appText(36 * s, weight: 800),
             ),
           ),
           SizedBox(width: 8 * s),
