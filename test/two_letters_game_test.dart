@@ -77,6 +77,27 @@ void main() {
     expect(game.buzzedTeam, Team.blue);
   });
 
+  test('when the phone hears nothing, it can listen again', () async {
+    final answers = [
+      null,
+      <String>['baleine'],
+    ];
+    final game =
+        TwoLettersGame(
+            random: Random(7),
+            listen: () async => answers.removeAt(0),
+          )
+          ..firstLetter = 'A'
+          ..secondLetter = 'E';
+    game.buzz(Team.blue);
+    await pumpEventQueue();
+    expect((game.unheard, game.heard), (true, null));
+    game.repeat();
+    await pumpEventQueue();
+    expect((game.unheard, game.heard), (false, 'baleine'));
+    game.dispose();
+  });
+
   test('letters count without their accents', () {
     final game = TwoLettersGame(random: Random(8))
       ..firstLetter = 'E'

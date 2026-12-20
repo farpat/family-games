@@ -42,6 +42,9 @@ class TwoLettersGame extends ChangeNotifier {
   /// The players still judge it: the phone does not know the theme.
   String? heard;
 
+  /// True when the phone listened and heard nothing.
+  bool unheard = false;
+
   /// Changes at each buzz: a late answer of the phone is not shown.
   int _hearing = 0;
 
@@ -92,17 +95,26 @@ class TwoLettersGame extends ChangeNotifier {
     return found.contains(firstLetter) && found.contains(secondLetter);
   }
 
+  /// The phone heard nothing: it listens again.
+  void repeat() {
+    if (buzzedTeam == null || listening) return;
+    _hear();
+  }
+
   Future<void> _hear() async {
     final hearing = ++_hearing;
     listening = true;
+    unheard = false;
     heard = null;
     notifyListeners();
     final sentences = await listen();
     if (hearing != _hearing) return;
     listening = false;
     // The guess with both letters, if the phone has one.
-    heard = sentences?.where(hasLetters).firstOrNull ?? sentences?.firstOrNull;
-    if (heard?.isEmpty ?? false) heard = null;
+    final guess =
+        sentences?.where(hasLetters).firstOrNull ?? sentences?.firstOrNull;
+    heard = (guess?.isEmpty ?? true) ? null : guess;
+    unheard = heard == null;
     notifyListeners();
   }
 
@@ -146,6 +158,7 @@ class TwoLettersGame extends ChangeNotifier {
     _hearing++;
     buzzedTeam = null;
     listening = false;
+    unheard = false;
     heard = null;
   }
 }

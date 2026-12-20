@@ -452,6 +452,18 @@ class _Verdict extends StatelessWidget {
     final buttons = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
+        if (game.unheard) ...[
+          BlockButton(
+            label: 'Répéter',
+            icon: Icons.mic_rounded,
+            color: AppColors.peach,
+            fontSize: 40,
+            verticalPadding: 24,
+            scale: s,
+            onPressed: game.repeat,
+          ),
+          SizedBox(width: 40 * s),
+        ],
         BlockButton(
           label: 'Raté',
           icon: Icons.close_rounded,
@@ -463,7 +475,7 @@ class _Verdict extends StatelessWidget {
             game.reject();
           },
         ),
-        SizedBox(width: 56 * s),
+        SizedBox(width: 40 * s),
         BlockButton(
           label: 'Trouvé, +1',
           icon: Icons.check_rounded,
@@ -483,6 +495,8 @@ class _Verdict extends StatelessWidget {
       children: [
         if (game.listening)
           Icon(Icons.mic_rounded, size: 56 * s, color: AppColors.text)
+        else if (game.unheard)
+          Text('Pas entendu', style: appText(40 * s, weight: 800))
         else if (heard != null)
           Row(
             mainAxisSize: MainAxisSize.min,
