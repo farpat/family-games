@@ -17,6 +17,8 @@ SecretWord? checkCard(WordKind kind, SecretWord card) {
   final word = _tidy(card.word);
   final longest = kind == WordKind.actionOrTruth ? 80 : 40;
   if (word.isEmpty || word.length > longest) return null;
+  // A theme taken out of the game since the last evening.
+  if (!kind.themes.contains(card.theme)) return null;
   switch (kind) {
     case WordKind.mime || WordKind.drawing || WordKind.forehead:
       return SecretWord(card.theme, word);

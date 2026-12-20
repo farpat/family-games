@@ -139,24 +139,6 @@ const WordBank mimeWords = {
     'Déçu',
     'Fatigué',
   ],
-  'Personnage célèbre': [
-    'Superman',
-    'Spider-Man',
-    'Harry Potter',
-    'Le Père Noël',
-    'Napoléon',
-    'Astérix',
-    'Zorro',
-    'Cendrillon',
-    'Dark Vador',
-    'Tarzan',
-    'Pinocchio',
-    'Mickey',
-    'Le Petit Chaperon rouge',
-    'Charlie Chaplin',
-    'Batman',
-    'Michael Jackson',
-  ],
 };
 
 const WordBank drawingWords = {

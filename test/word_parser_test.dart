@@ -34,9 +34,22 @@ void main() {
     (WordKind.forbidden, 'Cerf‑volant', five, 'Cerf-volant'),
   ]) {
     test('keeps $expected for ${kind.name}', () {
-      expect(parseWords(kind, answer(word, forbidden)).single.word, expected);
+      expect(
+        parseWords(
+          kind,
+          answer(word, forbidden, kind.themes.first),
+        ).single.word,
+        expected,
+      );
     });
   }
+
+  test('drops a card of a theme taken out of the game', () {
+    expect(
+      parseWords(WordKind.mime, answer('Louis XIV', [], 'Personnage célèbre')),
+      isEmpty,
+    );
+  });
 
   test('keeps the three clues of a riddle, without final point', () {
     final card = parseWords(
@@ -45,7 +58,7 @@ void main() {
         'Je ne sais pas rugir.',
         'Mes taches sont pleines',
         'Je cours plus vite que tous',
-      ]),
+      ], 'Animal'),
     ).single;
     expect(card.forbidden, [
       'Je ne sais pas rugir',

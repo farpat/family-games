@@ -11,7 +11,6 @@ enum WordKind {
       'Sport',
       'Action du quotidien',
       'Émotion',
-      'Personnage célèbre',
       'Expression',
     ],
     rule:
@@ -35,18 +34,25 @@ enum WordKind {
   ),
   forbidden(
     count: 12,
-    temperature: 0.6,
+    temperature: 0.4,
     usesForbidden: true,
     themes: ['Animal', 'Objet', 'Nourriture', 'Lieu', 'Métier', 'Loisir'],
     rule:
-        "Chaque mot se fait deviner à l'oral sans dire 5 mots interdits. Les "
-        "mots interdits sont les 5 indices qu'un enfant donnerait en premier "
-        'pour faire deviner le mot : ce que la chose fait, à quoi elle sert, '
-        'où on la trouve, le plus évident au début. Chacun fait penser au mot '
-        'tout de suite. Jamais une pièce secondaire, un mot à double sens ni '
-        'un mot du même genre que lui, et jamais le mot lui-même ni un mot de '
-        'sa famille. Par exemple pour « Parapluie » : Pluie, Ouvrir, Mouillé, '
-        "Protéger, Météo ; jamais « Manche » ni « Tissu ».",
+        "C'est un Tabou : un joueur fait deviner le mot à l'oral sans dire 5 "
+        'mots interdits. Les mots interdits rendent le jeu difficile : ce '
+        'sont les 5 mots que tout le monde dirait en premier pour faire '
+        'deviner le mot, du plus évident au moins évident. Pour les trouver, '
+        'imagine 10 personnes qui expliquent le mot en une phrase et garde '
+        'les mots qui reviennent le plus. Le premier est celui que personne '
+        "n'oublierait : « Dents » pour Dentiste, « Feu » pour Pompier, "
+        '« Eau » pour Bouteille, « Trompe » pour Éléphant. Chaque mot '
+        "interdit est un mot simple de la vie de tous les jours, qu'un enfant "
+        'de 8 ans dit souvent : un nom, un verbe ou un adjectif. Interdits : '
+        'les mots savants ou rares (Pachyderme, Écholocation, Anesthésie), '
+        'les mots vagues (Garde, Flanc, Remplissage), le langage bébé '
+        '(Dodo), le mot lui-même et les mots de sa famille. Par exemple pour '
+        '« Parapluie » : Pluie, Ouvrir, Mouillé, Protéger, Météo ; pour '
+        '« Boulanger » : Pain, Baguette, Croissant, Four, Matin.',
   ),
   forehead(
     count: 18,
@@ -164,21 +170,35 @@ enum WordKind {
       'Invention ou objet célèbre',
     ],
     rule:
-        "C'est un jeu de devinettes de culture générale : une voix lit 3 "
-        'indices, du plus difficile au plus facile, et les équipes crient la '
-        'réponse. Le mot est la réponse, avec son article si c\'est un nom '
-        'commun (« La tour Eiffel », « Le guépard ») et le nom le plus connu '
-        'pour une personne (« Napoléon », « Marie Curie »), facile à dire à '
-        "voix haute. Écris dans la liste forbidden les 3 indices. Chaque indice "
-        'est un fait vrai et vérifiable, que tu es certain de connaître, dit '
-        "à la première personne par la réponse, en 70 caractères au plus, "
-        'simple comme une phrase dite à voix haute : ni guillemets, ni '
-        'chiffres compliqués. Le premier est un fait surprenant et peu connu, '
-        "qui va à plusieurs réponses : jamais l'œuvre, le lieu, le surnom ou "
-        'le symbole le plus célèbre. Le deuxième resserre. Seul le troisième '
-        'donne le plus célèbre, celui qu\'un enfant de 8 ans connaît. Aucun '
-        'indice ne contient la réponse ni un mot de sa famille. Dans le '
-        'doute sur un fait, choisis-en un autre. Par exemple pour '
+        "C'est un jeu de devinettes en famille, de 8 à 80 ans : une voix lit "
+        '3 indices, du plus difficile au plus facile, et les équipes crient la '
+        'réponse. La réponse est connue d\'un enfant de 10 ans : un nom vu à '
+        "l'école, dans les livres ou à la télévision, jamais un nom de "
+        'spécialiste. Le mot est la réponse en français, avec son article si '
+        'c\'est un nom commun ou un lieu (« La tour Eiffel », « Le guépard », '
+        '« Le Nil », « Le téléphone ») et le nom le plus connu pour une '
+        'personne (« Napoléon », « Léonard de Vinci »), facile à dire à voix '
+        'haute. Écris dans la liste forbidden les 3 indices. Chaque indice est '
+        'un fait vrai et vérifiable, que tu es certain de connaître, dit à la '
+        'première personne par la réponse, en 70 caractères au plus, avec les '
+        'mots de tous les jours, comme une phrase dite à voix haute : ni '
+        'guillemets, ni chiffres compliqués, ni mot savant (radioactivité, '
+        'superficie). Chaque indice est un fait précis qu\'on lit dans un '
+        'livre d\'histoire ou une encyclopédie, jamais une habitude inventée '
+        '(« On me voit souvent avec… ») ni une définition vague (« Je suis '
+        'connu pour mes travaux »). Le premier est une anecdote surprenante '
+        "qui va à plusieurs réponses : jamais l'œuvre, le lieu, le pays, le "
+        'surnom ou le record qui donne la réponse à lui seul. Le deuxième '
+        'resserre. Seul le troisième donne le plus célèbre, celui qu\'un '
+        'enfant de 8 ans connaît : la Joconde pour Léonard de Vinci, la tour '
+        'Eiffel pour Paris. Aucun indice ne contient la réponse ni un mot de '
+        'sa famille. Dans le doute sur un fait, choisis-en un autre. Par '
+        'exemple pour « Le Mont-Saint-Michel » : « Je suis en Normandie, tout '
+        'près de la Bretagne », « La mer m\'entoure à marée haute », « Une '
+        'abbaye se dresse à mon sommet » ; pour « Jules Verne » : « J\'ai '
+        'imaginé un voyage vers la Lune bien avant les fusées », « Je suis né '
+        'à Nantes », « J\'ai écrit Le Tour du monde en quatre-vingts jours » ; '
+        'pour '
         '« Le Titanic » : « On disait que je ne pouvais pas couler », « Mon '
         'premier voyage, en 1912, a été le dernier », « J\'ai coulé après '
         'avoir heurté un iceberg ».',
