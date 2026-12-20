@@ -150,33 +150,39 @@ class _GooseScreenState extends State<GooseScreen> {
                     Text(game.team.name, style: appText(28 * s)),
                     Expanded(
                       child: Center(
-                        child: GestureDetector(
-                          onTap: _roll,
-                          child: AnimatedRotation(
-                            turns: _rolling ? 1 : 0,
-                            duration: _rolling
-                                ? _faceTime * _faces
-                                : Duration.zero,
-                            child: _Die(
-                              face: _dieTeam == game.team ? _face : 0,
-                              scale: s,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            GestureDetector(
+                              onTap: _roll,
+                              child: AnimatedRotation(
+                                turns: _rolling ? 1 : 0,
+                                duration: _rolling
+                                    ? _faceTime * _faces
+                                    : Duration.zero,
+                                child: _Die(
+                                  face: _dieTeam == game.team ? _face : 0,
+                                  scale: s,
+                                ),
+                              ),
                             ),
-                          ),
+                            SizedBox(height: 28 * s),
+                            // Keeps its place: the die does not jump.
+                            SizedBox(
+                              width: double.infinity,
+                              height: 84 * s,
+                              child: game.phase == GoosePhase.ready
+                                  ? BlockButton(
+                                      label: 'Lancer le dé',
+                                      color: AppColors.paper,
+                                      scale: s,
+                                      onPressed: _roll,
+                                    )
+                                  : null,
+                            ),
+                          ],
                         ),
                       ),
-                    ),
-                    // Keeps its place: the die does not jump.
-                    SizedBox(
-                      width: double.infinity,
-                      height: 84 * s,
-                      child: game.phase == GoosePhase.ready
-                          ? BlockButton(
-                              label: 'Lancer le dé',
-                              color: AppColors.paper,
-                              scale: s,
-                              onPressed: _roll,
-                            )
-                          : null,
                     ),
                   ],
                 ),
@@ -495,7 +501,20 @@ class _Die extends StatelessWidget {
         radius: 30,
         child: SizedBox.square(
           dimension: 150 * s,
-          child: CustomPaint(painter: _Pips(face)),
+          child: face == 0
+              // Not thrown yet: it asks to be thrown.
+              ? Center(
+                  child: Text(
+                    '?',
+                    style: appText(
+                      90 * s,
+                      weight: 800,
+                      color: AppColors.inkMuted,
+                      height: 1,
+                    ),
+                  ),
+                )
+              : CustomPaint(painter: _Pips(face)),
         ),
       ),
     );
