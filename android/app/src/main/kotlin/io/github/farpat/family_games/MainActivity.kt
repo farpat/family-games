@@ -19,7 +19,6 @@ import io.flutter.embedding.android.FlutterView
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.engine.dart.DartExecutor
 import io.flutter.embedding.engine.renderer.FlutterUiDisplayListener
-import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
@@ -113,9 +112,6 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
-        // Qui suis-je ?: the player tilts the phone on the forehead.
-        EventChannel(flutterEngine.dartExecutor.binaryMessenger, "family_games/tilt")
-            .setStreamHandler(Tilt(this))
         // Devinettes: the phone hears the answer of the team that buzzed.
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "family_games/ears")
             .setMethodCallHandler { call, result ->

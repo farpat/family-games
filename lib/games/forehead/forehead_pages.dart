@@ -1,11 +1,9 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../sounds.dart';
 import '../../theme.dart';
-import '../../tilt.dart';
 import '../../widgets/block.dart';
 import '../../widgets/game_card.dart';
 import '../../widgets/menu_button.dart';
@@ -95,8 +93,8 @@ class _ForeheadWaitState extends State<ForeheadWait> {
 
 /// The word, as big as the screen: the team reads it from the sofa and
 /// answers the questions. When the team says "yes, that's it", the player
-/// tilts the phone down; up gives up. The buttons do the same.
-class ForeheadPlay extends StatefulWidget {
+/// presses the button.
+class ForeheadPlay extends StatelessWidget {
   const ForeheadPlay({
     super.key,
     required this.game,
@@ -111,37 +109,8 @@ class ForeheadPlay extends StatefulWidget {
   final double scale;
 
   @override
-  State<ForeheadPlay> createState() => _ForeheadPlayState();
-}
-
-class _ForeheadPlayState extends State<ForeheadPlay> {
-  late final StreamSubscription<TiltDirection> _tilt;
-
-  @override
-  void initState() {
-    super.initState();
-    _tilt = Tilt.events.listen((direction) {
-      HapticFeedback.heavyImpact();
-      switch (direction) {
-        case TiltDirection.down:
-          widget.game.foundWord();
-        case TiltDirection.up:
-          widget.game.timeUp();
-      }
-    });
-  }
-
-  @override
-  void dispose() {
-    _tilt.cancel();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final game = widget.game;
-    final clock = widget.clock;
-    final s = widget.scale;
+    final s = scale;
     return PopScope(
       canPop: false,
       // The back arrow ends the turn, the scores stay.
