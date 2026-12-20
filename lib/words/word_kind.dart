@@ -30,15 +30,7 @@ enum WordKind {
   ),
   drawing(
     count: 18,
-    themes: [
-      'Animal',
-      'Objet',
-      'Nourriture',
-      'Lieu',
-      'Véhicule',
-      'Nature',
-      'Expression',
-    ],
+    themes: ['Animal', 'Objet', 'Nourriture', 'Lieu', 'Nature', 'Expression'],
     rule:
         'Chaque mot se fait deviner en le dessinant, sans lettres ni '
         'chiffres : il doit se dessiner en une minute. Pour le thème Lieu, '
