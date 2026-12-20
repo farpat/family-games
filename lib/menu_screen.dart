@@ -124,13 +124,19 @@ class MenuScreen extends StatelessWidget {
           gooseInfo,
           settings: const [
             GameSetting(
+              label: 'Joueurs par équipe',
+              choices: [1, 2],
+              names: ['1', 'Plusieurs'],
+              initial: 2,
+            ),
+            GameSetting(
               label: 'Longueur de la course',
               choices: [28, 40, 54],
               names: ['Courte', 'Moyenne', 'Longue'],
               initial: 28,
             ),
           ],
-          (values) => GooseScreen(squares: values[0]),
+          (values) => GooseScreen(alone: values[0] == 1, squares: values[1]),
         ),
       ),
       GameCard(

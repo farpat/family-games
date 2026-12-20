@@ -17,9 +17,15 @@ import 'goose_game.dart';
 
 /// A race on a goose board. Nothing is secret: the TV mirrors the phone.
 class GooseScreen extends StatefulWidget {
-  const GooseScreen({super.key, this.squares = 40, this.random});
+  const GooseScreen({
+    super.key,
+    this.squares = 40,
+    this.alone = false,
+    this.random,
+  });
 
   final int squares;
+  final bool alone;
 
   /// Injected by tests.
   final Random? random;
@@ -35,6 +41,7 @@ class _GooseScreenState extends State<GooseScreen> {
 
   late final GooseGame _game = GooseGame(
     squares: widget.squares,
+    alone: widget.alone,
     random: widget.random,
   );
   Timer? _timer;

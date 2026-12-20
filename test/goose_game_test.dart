@@ -27,8 +27,8 @@ class FakeDie implements Random {
 }
 
 void main() {
-  GooseGame gameWith(List<int> faces) =>
-      GooseGame(squares: 28, random: FakeDie(faces));
+  GooseGame gameWith(List<int> faces, {bool alone = false}) =>
+      GooseGame(squares: 28, alone: alone, random: FakeDie(faces));
 
   void play(GooseGame game) {
     game.roll();
@@ -59,6 +59,17 @@ void main() {
       expect(game.positionOf(Team.blue), position);
       expect(game.news, news);
       expect(game.team, Team.red);
+    });
+  }
+
+  for (final alone in [true, false]) {
+    test('the truths ask ${alone ? 'a player alone' : 'a team'}', () {
+      final game = gameWith([5], alone: alone);
+      play(game);
+      game.choose(ChallengeKind.truth);
+      expect(game.challenge!.together, !alone);
+      game.changeCard();
+      expect(game.challenge!.together, !alone);
     });
   }
 

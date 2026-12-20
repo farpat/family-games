@@ -40,9 +40,9 @@ class Challenge {
   String get rule => switch ((kind, together)) {
     (ChallengeKind.action, _) => "Toute l'équipe joue ensemble.",
     (ChallengeKind.truth, true) =>
-      "Montrez tous quelqu'un en même temps : le même, c'est réussi.",
+      "À 3, chacun montre quelqu'un : tous la même personne, c'est réussi.",
     (ChallengeKind.truth, false) =>
-      "Un joueur répond. L'autre équipe le croit : c'est réussi.",
+      "Réponds. L'autre équipe te croit : c'est réussi.",
   };
 }
 
@@ -133,7 +133,7 @@ const challengeBank = <ChallengeKind, List<String>>{
     'Racontez une histoire, une phrase chacun, pendant 30 secondes',
   ],
   ChallengeKind.truth: [
-    // One player answers about themselves.
+    // For a player alone: they answer about themselves.
     'Quel est ton plus grand défaut ?',
     "Qu'as-tu fait récemment en cachette ?",
     'Quel est ton dernier mensonge ?',
@@ -170,7 +170,7 @@ const challengeBank = <ChallengeKind, List<String>>{
     "Qu'as-tu déjà fait semblant de comprendre ?",
     'Quand as-tu eu un fou rire au mauvais moment ?',
     'Quelle est ta plus grosse colère ?',
-    // The whole team points at one of them.
+    // For a team: everyone points at one of them.
     'Qui de votre équipe ment le mieux ?',
     'Qui de votre équipe est le plus drôle ?',
     'Qui de votre équipe est le plus généreux ?',

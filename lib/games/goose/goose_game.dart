@@ -29,10 +29,14 @@ enum GooseNews { none, success, failure, goose, well }
 
 /// State of a goose game: a race between two pawns, one for each team.
 class GooseGame extends ChangeNotifier {
-  GooseGame({this.squares = 40, Random? random}) : _random = random ?? Random();
+  GooseGame({this.squares = 40, this.alone = false, Random? random})
+    : _random = random ?? Random();
 
   /// Squares of the board, with the start and the finish.
   final int squares;
+
+  /// One player in each team: the truths are about them, not about the team.
+  final bool alone;
   final Random _random;
 
   final Map<Team, int> _positions = {for (final team in Team.values) team: 0};
@@ -182,7 +186,12 @@ class GooseGame extends ChangeNotifier {
   }
 
   Challenge _draw(ChallengeKind kind) {
-    final cards = challengeBank[kind]!;
+    final cards = [
+      for (final text in challengeBank[kind]!)
+        if (kind == ChallengeKind.action ||
+            text.startsWith(Challenge.teamQuestion) != alone)
+          text,
+    ];
     var left = cards.where((text) => !_played.contains(text)).toList();
     if (left.isEmpty) {
       _played.removeAll(cards);
