@@ -96,7 +96,10 @@ class _BlockButtonState extends State<BlockButton> {
     final s = widget.scale;
     final size = widget.fontSize * s;
     final wood = widget.color == AppColors.wood;
-    final foreground = wood ? AppColors.text : AppColors.ink;
+    // Light text on a dark button (wood, red), dark text on a light one.
+    final foreground = widget.color.computeLuminance() < 0.2
+        ? AppColors.text
+        : AppColors.ink;
     return Semantics(
       button: true,
       child: GestureDetector(
