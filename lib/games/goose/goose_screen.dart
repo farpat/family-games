@@ -17,15 +17,9 @@ import 'goose_game.dart';
 
 /// A race on a goose board. Nothing is secret: the TV mirrors the phone.
 class GooseScreen extends StatefulWidget {
-  const GooseScreen({
-    super.key,
-    this.squares = 40,
-    this.teamSize = 3,
-    this.random,
-  });
+  const GooseScreen({super.key, this.squares = 40, this.random});
 
   final int squares;
-  final int teamSize;
 
   /// Injected by tests.
   final Random? random;
@@ -41,7 +35,6 @@ class _GooseScreenState extends State<GooseScreen> {
 
   late final GooseGame _game = GooseGame(
     squares: widget.squares,
-    teamSize: widget.teamSize,
     random: widget.random,
   );
   Timer? _timer;
@@ -375,15 +368,16 @@ class _ChallengePanel extends StatelessWidget {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      for (var i = 0; i < challenge.players; i++)
-                        Icon(
-                          Icons.person_rounded,
-                          size: 38 * s,
-                          color: AppColors.ink,
-                        ),
+                      Icon(
+                        challenge.together
+                            ? Icons.groups_rounded
+                            : Icons.person_rounded,
+                        size: 38 * s,
+                        color: AppColors.ink,
+                      ),
                       SizedBox(width: 12 * s),
                       Text(
-                        challenge.title,
+                        challenge.kind.label,
                         style: appText(
                           32 * s,
                           weight: 800,

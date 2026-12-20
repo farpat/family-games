@@ -29,14 +29,10 @@ enum GooseNews { none, success, failure, goose, well }
 
 /// State of a goose game: a race between two pawns, one for each team.
 class GooseGame extends ChangeNotifier {
-  GooseGame({this.squares = 40, this.teamSize = 3, Random? random})
-    : _random = random ?? Random();
+  GooseGame({this.squares = 40, Random? random}) : _random = random ?? Random();
 
   /// Squares of the board, with the start and the finish.
   final int squares;
-
-  /// The biggest group a card can ask for.
-  final int teamSize;
   final Random _random;
 
   final Map<Team, int> _positions = {for (final team in Team.values) team: 0};
@@ -186,13 +182,12 @@ class GooseGame extends ChangeNotifier {
   }
 
   Challenge _draw(ChallengeKind kind) {
-    final players = _random.nextInt(teamSize) + 1;
-    final cards = challengeBank[kind.themeFor(players)]!;
+    final cards = challengeBank[kind]!;
     var left = cards.where((text) => !_played.contains(text)).toList();
     if (left.isEmpty) {
       _played.removeAll(cards);
       left = cards;
     }
-    return Challenge(kind, players, left[_random.nextInt(left.length)]);
+    return Challenge(kind, left[_random.nextInt(left.length)]);
   }
 }

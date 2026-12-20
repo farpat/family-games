@@ -27,8 +27,8 @@ class FakeDie implements Random {
 }
 
 void main() {
-  GooseGame gameWith(List<int> faces, {int teamSize = 3}) =>
-      GooseGame(squares: 28, teamSize: teamSize, random: FakeDie(faces));
+  GooseGame gameWith(List<int> faces) =>
+      GooseGame(squares: 28, random: FakeDie(faces));
 
   void play(GooseGame game) {
     game.roll();
@@ -182,18 +182,15 @@ void main() {
     expect(game.team, Team.red);
   });
 
-  test('the bank has a deck for each kind and size, without doubles', () {
-    expect(challengeBank.keys, {
-      for (final kind in ChallengeKind.values)
-        for (var players = 1; players <= 3; players++) kind.themeFor(players),
-    });
+  test('the bank has a deck for each kind, without doubles', () {
+    expect(challengeBank.keys, ChallengeKind.values.toSet());
     final cards = challengeBank.values.expand((texts) => texts).toList();
     expect(cards.toSet(), hasLength(cards.length));
   });
 
-  for (final MapEntry(key: theme, value: texts) in challengeBank.entries) {
-    test('the cards of $theme follow the rules of the game', () {
-      final truth = theme.startsWith(ChallengeKind.truth.label);
+  for (final MapEntry(key: kind, value: texts) in challengeBank.entries) {
+    test('the ${kind.label} cards follow the rules of the game', () {
+      final truth = kind == ChallengeKind.truth;
       for (final text in texts) {
         expect(text.length, lessThanOrEqualTo(70), reason: text);
         // Only a question can be a truth.
@@ -205,17 +202,25 @@ void main() {
             isNot(contains(RegExp(r'\bsi (tu|vous)\b|\w{2,}rai(s|t|ent)\b'))),
             reason: text,
           );
-          // A group gives one name: the same, or the card fails.
-          if (!theme.endsWith(' 1')) {
-            expect(
-              text,
-              matches(RegExp('^Qui de vous (deux|trois) ')),
-              reason: text,
-            );
-          }
+          // One player talks about themselves, or the team points at one.
+          final aboutMe = RegExp(
+            r"(?<!\p{L})((tu|te|toi|ton|ta|tes)(?!\p{L})|t')",
+            unicode: true,
+          );
+          expect(
+            text.startsWith(Challenge.teamQuestion),
+            isNot(contains(aboutMe).matches(text, {})),
+            reason: text,
+          );
         } else {
           // The other team counts: an action has a number.
           expect(text, contains(RegExp(r'\d')), reason: text);
+          // Any team plays it: no card for exactly 1, 2 or 3 players.
+          expect(
+            text,
+            isNot(contains(RegExp(r'\b(fais|tiens|dos à dos|face à face)\b'))),
+            reason: text,
+          );
           // Children play: nobody falls on their head.
           expect(
             text,

@@ -127,7 +127,7 @@ void main() {
       }
       await tester.tap(find.text('Vérité'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('Vérité à'), findsOneWidget);
+      expect(find.textContaining(' ?'), findsOneWidget);
       await tester.tap(find.textContaining('Raté, recule de'));
       await tester.pumpAndSettle();
       expect(
