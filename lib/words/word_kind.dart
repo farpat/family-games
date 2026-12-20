@@ -12,6 +12,7 @@ enum WordKind {
       'Action du quotidien',
       'Émotion',
       'Expression',
+      'Nature',
     ],
     rule:
         'Chaque mot se fait deviner en le mimant, sans parler : il doit se '
@@ -22,8 +23,10 @@ enum WordKind {
         'seul (« Brossage »). Pour le thème Expression, une expression '
         'française connue qui se mime au pied de la lettre (« Tomber dans '
         'les pommes », « Avoir un poil dans la main »), jamais inventée : '
-        'dans le doute, choisis-en une autre. Pas d\'article devant un nom '
-        '(« Parapluie », jamais « Un parapluie »).',
+        'dans le doute, choisis-en une autre. Pour le thème Nature, ce que '
+        'le corps peut imiter (« Arbre », « Vague », « Volcan », « Orage »). '
+        'Pas d\'article devant un nom (« Parapluie », jamais « Un '
+        'parapluie »).',
   ),
   drawing(
     count: 18,
