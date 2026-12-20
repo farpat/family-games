@@ -150,7 +150,6 @@ void main() {
         await tester.pump();
         await tester.tap(find.text('Démarrer le jeu'));
         await tester.pumpAndSettle();
-        expect(find.text(title), findsOneWidget);
         expect(find.text('Équipe bleue'), findsWidgets);
 
         final secureCalls = <String>[];

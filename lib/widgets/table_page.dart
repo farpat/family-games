@@ -5,8 +5,8 @@ import '../theme.dart';
 import 'game_card.dart';
 import 'menu_button.dart';
 
-/// A full page of a game: the menu button and the name of the game on top,
-/// the content in the middle, shrunk when the screen is small.
+/// A full page of a game: the menu button on top, the content in the middle,
+/// shrunk when the screen is small.
 class TablePage extends StatelessWidget {
   const TablePage({
     super.key,
@@ -24,7 +24,7 @@ class TablePage extends StatelessWidget {
   final bool asksToLeave;
   final String loss;
 
-  /// At the top right, in place of the name of the game.
+  /// At the top right.
   final Widget? action;
 
   /// False when the content scrolls by itself.
@@ -51,18 +51,7 @@ class TablePage extends StatelessWidget {
                 children: [
                   MenuButton(scale: s, hasScore: asksToLeave, loss: loss),
                   const Spacer(),
-                  action ??
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(info.icon, size: 34 * s, color: info.color),
-                          SizedBox(width: 12 * s),
-                          Text(
-                            info.title,
-                            style: appText(28 * s, color: info.color),
-                          ),
-                        ],
-                      ),
+                  ?action,
                 ],
               ),
               SizedBox(height: 12 * s),

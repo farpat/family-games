@@ -361,11 +361,7 @@ class _Ready extends StatelessWidget {
         child: Column(
           children: [
             Row(
-              children: [
-                MenuButton(scale: s, hasScore: game.hasScore),
-                const Spacer(),
-                _GameTitle(info: widget.info, scale: s),
-              ],
+              children: [MenuButton(scale: s, hasScore: game.hasScore)],
             ),
             Expanded(
               child: Center(
@@ -383,15 +379,6 @@ class _Ready extends StatelessWidget {
                           Text(
                             game.team.name,
                             style: appText(84 * s, weight: 800, height: 1.05),
-                          ),
-                          SizedBox(height: 8 * s),
-                          Text(
-                            widget.info.description,
-                            style: appText(
-                              32 * s,
-                              weight: 600,
-                              color: widget.info.color,
-                            ),
                           ),
                           SizedBox(height: 28 * s),
                           BlockButton(
