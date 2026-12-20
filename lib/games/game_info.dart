@@ -15,6 +15,7 @@ enum GameArt {
   forehead,
   impostor,
   riddle,
+  oneWord,
 }
 
 /// What a game shows of itself: on its menu card and on its first screen.
@@ -123,4 +124,13 @@ const riddleInfo = GameInfo(
   color: Color(0xFFC9CDF0),
   art: GameArt.riddle,
   words: WordKind.riddle,
+);
+
+const oneWordInfo = GameInfo(
+  title: 'Un mot',
+  description: 'Fais deviner le mot avec un seul mot à chaque tour.',
+  icon: Icons.short_text_rounded,
+  color: Color(0xFFA8DCD9),
+  art: GameArt.oneWord,
+  words: WordKind.oneWord,
 );

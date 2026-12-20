@@ -9,6 +9,7 @@ import 'games/goose/goose_screen.dart';
 import 'games/hangman/hangman_screen.dart';
 import 'games/impostor/impostor_screen.dart';
 import 'games/mimes/mimes_screen.dart';
+import 'games/one_word/one_word_screen.dart';
 import 'games/riddle/riddle_screen.dart';
 import 'games/forbidden/forbidden_words.dart';
 import 'games/two_letters/two_letters_screen.dart';
@@ -148,6 +149,11 @@ class MenuScreen extends StatelessWidget {
         info: riddleInfo,
         scale: s,
         onTap: () => _setup(context, riddleInfo, (_) => const RiddleScreen()),
+      ),
+      GameCard(
+        info: oneWordInfo,
+        scale: s,
+        onTap: () => _setup(context, oneWordInfo, (_) => const OneWordScreen()),
       ),
     ];
     return PopScope(

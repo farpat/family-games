@@ -69,6 +69,9 @@ SecretWord? checkCard(WordKind kind, SecretWord card) {
       return fair.hasMatch(word.toLowerCase())
           ? SecretWord(card.theme, word)
           : null;
+    case WordKind.oneWord:
+      // One word: « Arc-en-ciel » is one, « Brosse à dents » is not.
+      return word.contains(' ') ? null : SecretWord(card.theme, word);
     case WordKind.impostor:
       if (card.forbidden.isEmpty) return null;
       final close = _tidy(card.forbidden.first);

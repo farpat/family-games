@@ -156,7 +156,34 @@ class _Art extends CustomPainter {
         _impostor(canvas);
       case GameArt.riddle:
         _riddle(canvas);
+      case GameArt.oneWord:
+        _oneWord(canvas);
     }
+  }
+
+  void _oneWord(Canvas canvas) {
+    // A speech bubble with one word, and a badge that says one.
+    final bubble = RRect.fromLTRBR(10, 18, 82, 70, const Radius.circular(16));
+    canvas.drawPath(
+      Path()
+        ..addRRect(bubble)
+        ..moveTo(26, 68)
+        ..lineTo(20, 88)
+        ..lineTo(44, 68),
+      _fill(_paper),
+    );
+    canvas.drawRRect(bubble, _line(4));
+    canvas.drawLine(const Offset(28, 44), const Offset(62, 44), _line(8));
+    canvas.drawCircle(const Offset(78, 22), 15, _fill(_red));
+    final one = TextPainter(
+      text: TextSpan(
+        text: '1',
+        style: appText(22, weight: 800, color: _paper, height: 1),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    one.paint(canvas, Offset(78 - one.width / 2, 22 - one.height / 2));
+    one.dispose();
   }
 
   void _impostor(Canvas canvas) {

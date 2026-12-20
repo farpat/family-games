@@ -32,6 +32,7 @@ void main() {
       'Imite une poule qui traverse la route pendant 10 secondes',
     ),
     (WordKind.forbidden, 'Cerf‑volant', five, 'Cerf-volant'),
+    (WordKind.oneWord, 'arc‑en‑ciel', <String>[], 'Arc-en-ciel'),
   ]) {
     test('keeps $expected for ${kind.name}', () {
       expect(
@@ -110,6 +111,7 @@ void main() {
       'Ski',
       ['Neige', 'Piste', 'Hiver', 'Bâtons', 'Skieur'],
     ),
+    ('more than one word', WordKind.oneWord, 'Brosse à dents', <String>[]),
     ('a riddle with two clues', WordKind.riddle, 'Mars', ['Rouge', 'Lunes']),
     (
       'a riddle clue that says the answer',

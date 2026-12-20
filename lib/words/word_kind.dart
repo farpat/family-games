@@ -152,6 +152,23 @@ enum WordKind {
         'synonymes ni un exemple l\'un de l\'autre (jamais « Fromage » et '
         '« Camembert »), comme « Plage » et « Piscine » ou « Crêpe » et « Gaufre ».',
   ),
+  oneWord(
+    count: 18,
+    themes: [
+      'Animal',
+      'Objet',
+      'Nourriture',
+      'Lieu',
+      'Métier',
+      'Nature',
+      'Loisir',
+    ],
+    rule:
+        'Un joueur fait deviner le mot à son coéquipier avec un seul mot '
+        "d'indice à la fois : chaque mot est un seul nom commun très connu, "
+        'sans espace, qui fait penser à beaucoup d\'autres mots simples '
+        '(« Plage » : sable, mer, vacances).',
+  ),
   riddle(
     // Each card has three sentences: more would not fit in the answer.
     count: 9,
