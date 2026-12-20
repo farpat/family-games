@@ -15,7 +15,15 @@ enum WordKind {
     ],
     rule:
         'Chaque mot se fait deviner en le mimant, sans parler : il doit se '
-        'jouer avec le corps.',
+        'jouer avec le corps. Écris-le en français normal, avec ses espaces '
+        'et ses accents (« Se cacher », jamais « SeCacher »). Pour le thème '
+        'Action du quotidien, un geste de la journée écrit avec un verbe '
+        '(« Se brosser les dents », « Faire la vaisselle »), jamais un nom '
+        'seul (« Brossage »). Pour le thème Expression, une expression '
+        'française connue qui se mime au pied de la lettre (« Tomber dans '
+        'les pommes », « Avoir un poil dans la main »), jamais inventée : '
+        'dans le doute, choisis-en une autre. Pas d\'article devant un nom '
+        '(« Parapluie », jamais « Un parapluie »).',
   ),
   drawing(
     count: 18,
@@ -30,7 +38,13 @@ enum WordKind {
     ],
     rule:
         'Chaque mot se fait deviner en le dessinant, sans lettres ni '
-        'chiffres : il doit se dessiner en une minute.',
+        'chiffres : il doit se dessiner en une minute. Pour le thème Lieu, '
+        'un lieu que tout le monde reconnaît sur un dessin (« Plage », '
+        '« Ferme »), jamais une ville. Pour le thème Expression, une '
+        'expression française connue qui se dessine au pied de la lettre '
+        '(« Il pleut des cordes », « Avoir la tête dans les nuages »), jamais '
+        'inventée : dans le doute, choisis-en une autre. Pas d\'article '
+        'devant un nom (« Parapluie », jamais « Un parapluie »).',
   ),
   forbidden(
     count: 12,
