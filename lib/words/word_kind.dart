@@ -148,9 +148,19 @@ enum WordKind {
         "C'est le jeu de l'imposteur : le groupe reçoit un mot, l'imposteur "
         'reçoit un mot proche, et chacun donne un indice sur le sien. Écris '
         'dans la liste forbidden un seul mot : le mot proche. Les deux mots '
-        'sont du même genre et partagent beaucoup d\'indices sans être des '
-        'synonymes ni un exemple l\'un de l\'autre (jamais « Fromage » et '
-        '« Camembert »), comme « Plage » et « Piscine » ou « Crêpe » et « Gaufre ».',
+        'sont deux choses différentes de la même famille, que tout enfant de '
+        '8 ans connaît et sait distinguer : ils partagent beaucoup d\'indices '
+        '(« on s\'y baigne ») mais un indice précis les sépare (« il y a des '
+        'vagues »). Bonnes paires : « Plage » et « Piscine », « Crêpe » et '
+        '« Gaufre », « Guitare » et « Violon », « Avion » et « Hélicoptère ». '
+        'Mauvaises paires, à ne jamais écrire : deux noms de la même chose '
+        '(« Pompier » et « Sapeur », « Forêt » et « Bois », « Téléphone » et '
+        '« Smartphone »), une catégorie et un de ses membres (« Oiseau » et '
+        '« Aigle », « Fromage » et « Camembert »), deux choses que seul un '
+        'adulte distingue (« Souris » et « Mulot », « Professeur » et '
+        '« Instituteur »), deux choses sans lien (« Parapluie » et '
+        '« Mouchoir »), ni alcool. Avant de répondre, relis chaque paire avec '
+        'ces règles et remplace celle qui en enfreint une.',
   ),
   oneWord(
     count: 18,
