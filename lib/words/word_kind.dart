@@ -68,7 +68,13 @@ enum WordKind {
         'Un joueur porte le mot sur son front sans le voir, et le trouve en une '
         'minute avec des questions auxquelles on répond par oui ou par non : '
         'des mots de 1 à 3 mots, précis et très connus, que petits et grands '
-        'connaissent en France.',
+        'connaissent en France. Chaque nom est connu d\'un enfant de 8 ans : '
+        'pour le thème Personnage célèbre, une personne réelle ou une figure '
+        'dont parlent les enfants (Napoléon, Zidane, le Père Noël), jamais '
+        'une actrice, un peintre ou une créatrice que seuls les adultes '
+        'connaissent. Le thème Héros d\'histoire veut un héros de conte, de '
+        'livre, de film ou de dessin animé (Pinocchio, Astérix, Harry Potter), '
+        'jamais une personne réelle. Un même nom ne sert qu\'une fois.',
   ),
   hangman(
     count: 18,
