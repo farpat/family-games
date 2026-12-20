@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../theme.dart';
 import '../game_info.dart';
 import '../turns/turn_game.dart';
 import '../turns/turn_game_screen.dart';
@@ -32,24 +31,9 @@ class _DrawingScreenState extends State<DrawingScreen> {
       turnSeconds: widget.turnSeconds,
       clockBeside: true,
       game: widget.game,
-      playArea: (context, game, s) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Sans lettres ni chiffres !',
-            style: appText(22 * s, weight: 500, color: AppColors.muted),
-          ),
-          SizedBox(height: 12 * s),
-          // A new sheet for each word.
-          Expanded(
-            child: DrawingCanvas(
-              key: ValueKey(game.word),
-              sketch: _sketch,
-              scale: s,
-            ),
-          ),
-        ],
-      ),
+      // A new sheet for each word.
+      playArea: (context, game, s) =>
+          DrawingCanvas(key: ValueKey(game.word), sketch: _sketch, scale: s),
       resultArt: (context, game, s) =>
           _sketch.isEmpty ? null : SketchView(sketch: _sketch, scale: s),
     );

@@ -37,9 +37,6 @@ class TurnGame extends ChangeNotifier {
   /// Words found in the current turn.
   int foundThisTurn = 0;
 
-  /// Forbidden words said in the current turn.
-  int foulsThisTurn = 0;
-
   final WordBank bank;
 
   /// A new word of the AI. The bank is used when there is none.
@@ -100,7 +97,6 @@ class TurnGame extends ChangeNotifier {
   void start() {
     if (phase != TurnPhase.secret) return;
     foundThisTurn = 0;
-    foulsThisTurn = 0;
     phase = TurnPhase.playing;
     notifyListeners();
   }
@@ -119,18 +115,10 @@ class TurnGame extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// The player gives up this word and takes another one, with no point.
+  /// The player said a forbidden word or gives up this word: a new word
+  /// comes, with no point.
   void passWord() {
     if (phase != TurnPhase.playing || !chainWords) return;
-    _drawWord();
-    notifyListeners();
-  }
-
-  /// The player said a forbidden word: the other team scores.
-  void sayForbidden() {
-    if (phase != TurnPhase.playing || !chainWords) return;
-    _scores[team.other] = _scores[team.other]! + 1;
-    foulsThisTurn++;
     _drawWord();
     notifyListeners();
   }

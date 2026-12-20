@@ -45,28 +45,11 @@ void main() {
     game.passWord();
     expect(game.word, isNot(second));
     expect(game.scoreOf(Team.blue), 1);
+    expect(game.scoreOf(Team.red), 0);
     game.timeUp();
     expect(game.foundThisTurn, 1);
     expect(game.found, isTrue);
     expect(game.phase, TurnPhase.result);
-  });
-
-  test('a forbidden word scores for the other team, with a new word', () {
-    final game = TurnGame(bank: bank, chainWords: true, random: Random(7));
-    game.reveal();
-    game.start();
-    final first = game.word;
-    game.sayForbidden();
-    expect(game.word, isNot(first));
-    expect(game.scoreOf(Team.blue), 0);
-    expect(game.scoreOf(Team.red), 1);
-    expect(game.foulsThisTurn, 1);
-
-    game.timeUp();
-    game.nextTurn();
-    game.reveal();
-    game.start();
-    expect(game.foulsThisTurn, 0);
   });
 
   test('every word comes once before any comes back', () {

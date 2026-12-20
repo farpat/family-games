@@ -80,11 +80,16 @@ void main() {
       // The theme would make the word too easy.
       expect(find.textContaining('Thème'), findsNothing);
 
-      await tester.tap(find.bySemanticsLabel('Z'));
-      await tester.pump();
-      await tester.tap(find.text('Mot trouvé'));
-      await tester.pumpAndSettle();
-      expect(find.text("+1 pour l'équipe bleue"), findsOneWidget);
+      // No button gives the word: a wrong tap would give a point.
+      expect(find.text('Mot trouvé'), findsNothing);
+      // The word ends found or hanged, by its letters only.
+      final next = find.text("Au tour de l'équipe rouge");
+      for (final letter in 'EASRINTULODCMPGBVHFQYXJKWZ'.split('')) {
+        await tester.tap(find.bySemanticsLabel(letter));
+        await tester.pumpAndSettle();
+        if (next.evaluate().isNotEmpty) break;
+      }
+      expect(find.textContaining(RegExp('pour l|aucun point')), findsWidgets);
       expect(find.textContaining('erreurs possibles'), findsNothing);
 
       await tester.tap(find.text("Au tour de l'équipe rouge"));
@@ -229,19 +234,14 @@ void main() {
           // The turn goes on with a new word until the time is over.
           await tester.pump();
           expect(find.text('1 trouvé'), findsOneWidget);
+          // A forbidden word said or a word given up: the same button.
+          expect(find.text('Mot tabou dit'), findsNothing);
           await tester.tap(find.text('Passer'));
-          await tester.pump();
-          expect(find.text('1 trouvé'), findsOneWidget);
-          await tester.tap(find.text('Mot tabou dit'));
           await tester.pump();
           expect(find.text('1 trouvé'), findsOneWidget);
           await tester.pump(const Duration(seconds: 30));
           await tester.pumpAndSettle();
           expect(find.text("+1 pour l'équipe bleue"), findsOneWidget);
-          expect(
-            find.text("Mots tabous dits : +1 pour l'équipe rouge"),
-            findsOneWidget,
-          );
           // The TV mirrors the phone again for the result.
           expect(tvCalls.last, 'hide');
         } else {

@@ -44,7 +44,6 @@ class TurnGameScreen extends StatefulWidget {
     this.showsTheme = false,
     this.clockBeside = false,
     this.chainWords = false,
-    this.foulLabel,
     this.showWord = false,
     this.hiddenFromTv = true,
     this.readyLabel = 'Voir mon mot',
@@ -63,9 +62,6 @@ class TurnGameScreen extends StatefulWidget {
   /// A turn goes on until the time is over, word after word.
   final bool chainWords;
 
-  /// The button for a forbidden word said, null when no word is forbidden.
-  final String? foulLabel;
-
   /// The player reads the word all along the turn (Tabou): the phone stays
   /// hidden from the TV, which gets the clock when it is a second screen.
   final bool showWord;
@@ -73,8 +69,8 @@ class TurnGameScreen extends StatefulWidget {
   /// False when the TV may show the word, like the phone.
   final bool hiddenFromTv;
 
-  /// Puts the clock beside the play area, when the play area needs all its
-  /// height (a drawing). Otherwise the clock sits big above the play area.
+  /// Puts the clock in the team band, when the play area needs all the room
+  /// (a drawing). Otherwise the clock sits big above the play area.
   final bool clockBeside;
 
   /// More for the player only, under the secret word (forbidden words).
@@ -177,18 +173,14 @@ class _TurnGameScreenState extends State<TurnGameScreen>
   }
 
   int _shownFound = 0;
-  int _shownFouls = 0;
 
   void _onGameChanged() {
     final foundOne = _game.foundThisTurn > _shownFound;
     _shownFound = _game.foundThisTurn;
-    final newFoul = _game.foulsThisTurn > _shownFouls;
-    _shownFouls = _game.foulsThisTurn;
     if (_game.phase == _shownPhase) {
       if (_shownPhase == TurnPhase.secret) Sound.card.play();
       // A found word in a chained turn, which goes on.
       if (foundOne) Sound.found.play();
-      if (newFoul) Sound.wrong.play();
       _sendToTv();
       return;
     }
@@ -563,17 +555,35 @@ class _PlayingState extends State<_Playing> {
                 width: double.infinity,
                 child: MenuButton(scale: s, hasScore: game.hasScore),
               ),
-              SizedBox(height: 12 * s),
-              Text(game.team.name, style: appText(28 * s)),
-              // The word card already says what to do.
-              if (!widget.showWord) ...[
-                SizedBox(height: 8 * s),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: _GameTitle(info: widget.info, scale: s),
-                ),
+              if (widget.clockBeside)
+                // The sheet takes all the room on the right; the band colour
+                // already says which team draws.
+                Expanded(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(vertical: 16 * s),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: _Clock(
+                        clock: clock,
+                        seconds: game.turnSeconds,
+                        scale: s * 1.1,
+                      ),
+                    ),
+                  ),
+                )
+              else ...[
+                SizedBox(height: 12 * s),
+                Text(game.team.name, style: appText(28 * s)),
+                // The word card already says what to do.
+                if (!widget.showWord) ...[
+                  SizedBox(height: 8 * s),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: _GameTitle(info: widget.info, scale: s),
+                  ),
+                ],
+                const Spacer(),
               ],
-              const Spacer(),
               if (!widget.showWord) ...[
                 _PeekButton(
                   peeking: _peeking,
@@ -604,59 +614,31 @@ class _PlayingState extends State<_Playing> {
                   onPressed: widget.chainWords ? game.passWord : game.timeUp,
                 ),
               ),
-              if (widget.foulLabel case final label?) ...[
-                // Red: it gives a point to the other team.
-                SizedBox(height: 24 * s),
-                SizedBox(
-                  width: double.infinity,
-                  child: BlockButton(
-                    label: label,
-                    icon: Icons.block_rounded,
-                    color: AppColors.alert,
-                    fontSize: 24,
-                    scale: s,
-                    onPressed: game.sayForbidden,
-                  ),
-                ),
-              ],
             ],
           ),
         ),
         Expanded(
           child: GameTable(
             child: Padding(
-              padding: EdgeInsets.fromLTRB(
-                24 * s,
-                insets.top + 24 * s,
-                edge + 24 * s,
-                insets.bottom + 24 * s,
-              ),
+              padding: widget.clockBeside
+                  ? EdgeInsets.fromLTRB(
+                      12 * s,
+                      insets.top + 12 * s,
+                      edge + 12 * s,
+                      insets.bottom + 12 * s,
+                    )
+                  : EdgeInsets.fromLTRB(
+                      24 * s,
+                      insets.top + 24 * s,
+                      edge + 24 * s,
+                      insets.bottom + 24 * s,
+                    ),
               child: Stack(
                 fit: StackFit.expand,
                 children: [
                   if (widget.clockBeside)
-                    Row(
-                      children: [
-                        Expanded(
-                          child:
-                              widget.playArea?.call(context, game, s) ??
-                              const SizedBox.shrink(),
-                        ),
-                        SizedBox(width: 24 * s),
-                        // Big enough to be read from the sofa.
-                        SizedBox(
-                          width: 220 * s,
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: _Clock(
-                              clock: clock,
-                              seconds: game.turnSeconds,
-                              scale: s * 1.1,
-                            ),
-                          ),
-                        ),
-                      ],
-                    )
+                    widget.playArea?.call(context, game, s) ??
+                        const SizedBox.shrink()
                   else
                     Column(
                       children: [
@@ -844,11 +826,6 @@ class _Result extends StatelessWidget {
                             : '+${game.foundThisTurn} pour l\'${game.team.name.toLowerCase()}',
                         style: appText(48 * s, weight: 800),
                       ),
-                      if (game.foulsThisTurn > 0)
-                        Text(
-                          'Mots tabous dits : +${game.foulsThisTurn} pour l\'${next.name.toLowerCase()}',
-                          style: appText(28 * s, weight: 600),
-                        ),
                     ] else ...[
                       Text(
                         'Le mot était :',
