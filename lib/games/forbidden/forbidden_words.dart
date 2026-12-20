@@ -1,8 +1,25 @@
 import '../turns/word_banks.dart';
+import 'bank/animal_cards.dart';
+import 'bank/food_cards.dart';
+import 'bank/hobby_cards.dart';
+import 'bank/job_cards.dart';
+import 'bank/object_cards.dart';
+import 'bank/place_cards.dart';
 
 /// Words to explain, by theme, each with the 5 words the player must not
 /// say, the most obvious first: with fewer, the game keeps the first ones.
-const Map<String, Map<String, List<String>>> forbiddenBank = {
+/// No AI: in a game, no card comes back before all the others.
+final Map<String, Map<String, List<String>>> forbiddenBank = {
+  'Objet': {...objectCards, ..._firstCards['Objet']!},
+  'Animal': {...animalCards, ..._firstCards['Animal']!},
+  'Nourriture': {...foodCards, ..._firstCards['Nourriture']!},
+  'Lieu': {...placeCards, ..._firstCards['Lieu']!},
+  'Métier': {...jobCards, ..._firstCards['Métier']!},
+  'Loisir': {...hobbyCards, ..._firstCards['Loisir']!},
+};
+
+/// The first cards of the game, kept with the others.
+const Map<String, Map<String, List<String>>> _firstCards = {
   'Objet': {
     'Parapluie': ['Pluie', 'Ouvrir', 'Mouillé', 'Temps', 'Protéger'],
     'Réveil': ['Matin', 'Sonner', 'Heure', 'Dormir', 'Lever'],

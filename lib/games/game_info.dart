@@ -77,7 +77,7 @@ const forbiddenInfo = GameInfo(
   icon: Icons.block_rounded,
   color: Color(0xFFF0D59A),
   art: GameArt.forbidden,
-  words: WordKind.forbidden,
+  // A bank written by hand: no AI.
   task: 'Fais deviner ce mot',
 );
 
