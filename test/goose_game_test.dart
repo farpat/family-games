@@ -195,41 +195,57 @@ void main() {
 
   test('the bank has a deck for each kind, without doubles', () {
     expect(challengeBank.keys, ChallengeKind.values.toSet());
-    final cards = challengeBank.values.expand((texts) => texts).toList();
+    final cards = [
+      for (final deck in challengeBank.values) ...[...deck.alone, ...deck.team],
+    ];
     expect(cards.toSet(), hasLength(cards.length));
   });
 
-  for (final MapEntry(key: kind, value: texts) in challengeBank.entries) {
-    test('the ${kind.label} cards follow the rules of the game', () {
-      final truth = kind == ChallengeKind.truth;
-      for (final text in texts) {
-        expect(text.length, lessThanOrEqualTo(70), reason: text);
-        // Only a question can be a truth.
-        expect(text.endsWith('?'), truth, reason: text);
-        if (truth) {
-          // About real life, not about what could be.
-          expect(
-            text,
-            isNot(contains(RegExp(r'\bsi (tu|vous)\b|\w{2,}rai(s|t|ent)\b'))),
-            reason: text,
-          );
-          // One player talks about themselves, or the team points at one.
-          final aboutMe = RegExp(
-            r"(?<!\p{L})((tu|te|toi|ton|ta|tes)(?!\p{L})|t')",
-            unicode: true,
-          );
-          expect(
-            text.startsWith(Challenge.teamQuestion),
-            isNot(contains(aboutMe).matches(text, {})),
-            reason: text,
-          );
-        } else {
+  // Words that talk to several players.
+  final toAll = RegExp(
+    r'(?<!\p{L})(vous|votre|vos|faites|dites)(?!\p{L})|ez(?!\p{L})',
+    caseSensitive: false,
+    unicode: true,
+  );
+  // Words that talk to one player.
+  final toOne = RegExp(
+    r"(?<!\p{L})((tu|te|toi|ton|ta|tes)(?!\p{L})|t')",
+    unicode: true,
+  );
+
+  for (final MapEntry(key: kind, value: deck) in challengeBank.entries) {
+    for (final alone in [true, false]) {
+      final texts = alone ? deck.alone : deck.team;
+      final who = alone ? 'a player alone' : 'a team';
+      test('the ${kind.label} cards for $who follow the rules', () {
+        final truth = kind == ChallengeKind.truth;
+        for (final text in texts) {
+          expect(text.length, lessThanOrEqualTo(70), reason: text);
+          // Only a question can be a truth.
+          expect(text.endsWith('?'), truth, reason: text);
+          // The card talks to the players who play it.
+          expect(toAll.hasMatch(text), !alone, reason: text);
+          if (truth) {
+            // About real life, not about what could be.
+            expect(
+              text,
+              isNot(contains(RegExp(r'\bsi (tu|vous)\b|\w{2,}rai(s|t|ent)\b'))),
+              reason: text,
+            );
+            // A player alone talks about themselves; a team points at one.
+            if (alone) {
+              expect(text, contains(toOne), reason: text);
+            } else {
+              expect(text, startsWith('Qui de votre équipe '), reason: text);
+            }
+            continue;
+          }
           // The other team counts: an action has a number.
           expect(text, contains(RegExp(r'\d')), reason: text);
-          // Any team plays it: no card for exactly 1, 2 or 3 players.
+          // Any team plays it: no card for exactly 2 or 3 players.
           expect(
             text,
-            isNot(contains(RegExp(r'\b(fais|tiens|dos à dos|face à face)\b'))),
+            isNot(contains(RegExp('dos à dos|face à face'))),
             reason: text,
           );
           // Children play: nobody falls on their head.
@@ -246,8 +262,8 @@ void main() {
             reason: text,
           );
         }
-      }
-    });
+      });
+    }
   }
 
   for (final MapEntry(key: squares, value: (columns, rows))

@@ -424,16 +424,18 @@ class _ChallengePanel extends StatelessWidget {
                           height: 1.15,
                         ),
                       ),
-                      SizedBox(height: 16 * s),
-                      Text(
-                        challenge.rule,
-                        textAlign: TextAlign.center,
-                        style: appText(
-                          25 * s,
-                          weight: 600,
-                          color: AppColors.inkMuted,
+                      if (challenge.rule case final rule?) ...[
+                        SizedBox(height: 16 * s),
+                        Text(
+                          rule,
+                          textAlign: TextAlign.center,
+                          style: appText(
+                            25 * s,
+                            weight: 600,
+                            color: AppColors.inkMuted,
+                          ),
                         ),
-                      ),
+                      ],
                     ],
                   ),
                 ),

@@ -186,17 +186,17 @@ class GooseGame extends ChangeNotifier {
   }
 
   Challenge _draw(ChallengeKind kind) {
-    final cards = [
-      for (final text in challengeBank[kind]!)
-        if (kind == ChallengeKind.action ||
-            text.startsWith(Challenge.teamQuestion) != alone)
-          text,
-    ];
+    final deck = challengeBank[kind]!;
+    final cards = alone ? deck.alone : deck.team;
     var left = cards.where((text) => !_played.contains(text)).toList();
     if (left.isEmpty) {
       _played.removeAll(cards);
       left = cards;
     }
-    return Challenge(kind, left[_random.nextInt(left.length)]);
+    return Challenge(
+      kind,
+      left[_random.nextInt(left.length)],
+      together: !alone,
+    );
   }
 }
