@@ -47,6 +47,22 @@ void main() {
       expect(find.text('4 points'), findsOneWidget);
       expect(game.turn, Team.red);
 
+      // A player who forgot the word sees it again.
+      await tester.tap(find.text('Revoir le mot'));
+      await tester.pump();
+      await tester.tap(find.text(Team.red.name));
+      await tester.pump();
+      final finger = await tester.startGesture(
+        tester.getCenter(find.text('Garde le doigt appuyé')),
+      );
+      await tester.pump();
+      expect(find.text('Phare'), findsOneWidget);
+      await finger.up();
+      await tester.pump();
+      await tester.tap(find.text('Reprendre la partie'));
+      await tester.pump();
+      expect(find.text('Phare'), findsNothing);
+
       // No ears in tests: the players judge.
       await tester.tap(find.text('Écouter la réponse'));
       await tester.pump();

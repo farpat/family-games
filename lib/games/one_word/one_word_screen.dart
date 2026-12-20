@@ -36,6 +36,9 @@ class _OneWordScreenState extends State<OneWordScreen> {
   int _wrongs = 0;
   OneWordPhase _phase = OneWordPhase.deal;
 
+  /// True while a player who forgot the word sees it again.
+  bool _peeking = false;
+
   void _onGameChanged() {
     if (_game.wrongs > _wrongs) Sound.wrong.play();
     _wrongs = _game.wrongs;
@@ -86,6 +89,14 @@ class _OneWordScreenState extends State<OneWordScreen> {
             onDone: game.play,
           );
         }
+        if (_peeking && game.phase == OneWordPhase.clue) {
+          return PeekPage(
+            info: oneWordInfo,
+            names: [for (final team in Team.values) team.name],
+            cardOf: (_, scale) => _card(game, scale),
+            onDone: () => setState(() => _peeking = false),
+          );
+        }
         return TablePage(
           info: oneWordInfo,
           shrinks: false,
@@ -96,7 +107,11 @@ class _OneWordScreenState extends State<OneWordScreen> {
               SizedBox(width: 24 * s),
               Expanded(
                 child: game.phase == OneWordPhase.clue
-                    ? _Clue(game: game, scale: s)
+                    ? _Clue(
+                        game: game,
+                        scale: s,
+                        onPeek: () => setState(() => _peeking = true),
+                      )
                     : _Result(game: game, scale: s),
               ),
               SizedBox(width: 24 * s),
@@ -143,10 +158,13 @@ Widget _button(
 
 /// The team whose partner answers, the points at stake and the answer.
 class _Clue extends StatelessWidget {
-  const _Clue({required this.game, required this.scale});
+  const _Clue({required this.game, required this.scale, required this.onPeek});
 
   final OneWordGame game;
   final double scale;
+
+  /// A player who gives the clues forgot the word.
+  final VoidCallback onPeek;
 
   @override
   Widget build(BuildContext context) {
@@ -180,6 +198,8 @@ class _Clue extends StatelessWidget {
       ];
     } else {
       buttons = [
+        _button('Revoir le mot', Icons.visibility_rounded, onPeek, s),
+        SizedBox(width: 16 * s),
         _button(
           'Indice interdit',
           Icons.block_rounded,

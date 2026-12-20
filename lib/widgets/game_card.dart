@@ -173,17 +173,30 @@ class _Art extends CustomPainter {
       _fill(_paper),
     );
     canvas.drawRRect(bubble, _line(4));
-    canvas.drawLine(const Offset(28, 44), const Offset(62, 44), _line(8));
+    _text(canvas, 'Mot', const Offset(46, 44), 26, _ink);
     canvas.drawCircle(const Offset(78, 22), 15, _fill(_red));
-    final one = TextPainter(
+    _text(canvas, '1', const Offset(78, 22), 22, _paper);
+  }
+
+  void _text(
+    Canvas canvas,
+    String text,
+    Offset center,
+    double size,
+    Color color,
+  ) {
+    final painter = TextPainter(
       text: TextSpan(
-        text: '1',
-        style: appText(22, weight: 800, color: _paper, height: 1),
+        text: text,
+        style: appText(size, weight: 800, color: color, height: 1),
       ),
       textDirection: TextDirection.ltr,
     )..layout();
-    one.paint(canvas, Offset(78 - one.width / 2, 22 - one.height / 2));
-    one.dispose();
+    painter.paint(
+      canvas,
+      center - Offset(painter.width / 2, painter.height / 2),
+    );
+    painter.dispose();
   }
 
   void _impostor(Canvas canvas) {
