@@ -106,6 +106,8 @@ class _TwoLettersScreenState extends State<TwoLettersScreen>
         _countdown.forward(from: 0);
       }
     }
+    // The team said its word in time: no gong over it.
+    if (_game.heard != null) _countdown.stop();
   }
 
   @override
