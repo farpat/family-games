@@ -504,7 +504,12 @@ class _Verdict extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (game.listening)
-          Icon(Icons.mic_rounded, size: 56 * s, color: AppColors.text)
+          Icon(
+            Icons.mic_rounded,
+            size: 56 * s,
+            color: AppColors.text,
+            semanticLabel: 'Le téléphone écoute',
+          )
         else if (game.unheard)
           Text('Pas entendu', style: appText(40 * s, weight: 800))
         else if (heard != null)
@@ -518,15 +523,17 @@ class _Verdict extends StatelessWidget {
                 dimension: 48 * s,
                 child: switch (game.isRight) {
                   null => null,
-                  true => Icon(
-                    Icons.check_circle_rounded,
-                    size: 48 * s,
-                    color: AppColors.text,
+                  true => _Badge(
+                    icon: Icons.check_rounded,
+                    label: 'Mot juste',
+                    color: AppColors.ink,
+                    scale: s,
                   ),
-                  false => Icon(
-                    Icons.cancel_rounded,
-                    size: 48 * s,
+                  false => _Badge(
+                    icon: Icons.close_rounded,
+                    label: 'Mot faux',
                     color: AppColors.alert,
+                    scale: s,
                   ),
                 },
               ),
@@ -535,6 +542,33 @@ class _Verdict extends StatelessWidget {
         SizedBox(height: 20 * s),
         buttons,
       ],
+    );
+  }
+}
+
+/// What the phone thinks of the word. On a paper disc: red cannot be seen on
+/// the colors of the teams.
+class _Badge extends StatelessWidget {
+  const _Badge({
+    required this.icon,
+    required this.label,
+    required this.color,
+    required this.scale,
+  });
+
+  final IconData icon;
+  final String label;
+  final Color color;
+  final double scale;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        color: AppColors.paper,
+        shape: BoxShape.circle,
+      ),
+      child: Icon(icon, size: 40 * scale, color: color, semanticLabel: label),
     );
   }
 }

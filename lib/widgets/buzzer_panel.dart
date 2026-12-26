@@ -45,7 +45,8 @@ class BuzzerPanel extends StatelessWidget {
     final insets = MediaQuery.paddingOf(context);
     final outer = edge + 30 * s;
     return AnimatedOpacity(
-      opacity: otherTeamBuzzed ? 0.5 : 1,
+      // The score stays easy to read.
+      opacity: otherTeamBuzzed ? 0.7 : 1,
       duration: const Duration(milliseconds: 150),
       child: Container(
         width: 200 * s + 30 * s + outer,

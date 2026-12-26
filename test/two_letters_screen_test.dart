@@ -37,4 +37,27 @@ void main() {
       game.dispose();
     });
   }
+
+  for (final (fits, label) in [(true, 'Mot juste'), (false, 'Mot faux')]) {
+    testWidgets('a screen reader says « $label »', (tester) async {
+      tester.view.physicalSize = const Size(1600, 720);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      late final TwoLettersGame game;
+      game = TwoLettersGame(
+        listen: () async => [game.firstLetter + game.secondLetter],
+        judgeTheme: (_, _) async => fits,
+      );
+      await tester.pumpWidget(MaterialApp(home: TwoLettersScreen(game: game)));
+      await tester.pump(const Duration(milliseconds: drawMs + 100));
+
+      game.buzz(Team.blue);
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.bySemanticsLabel(label), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+      game.dispose();
+    });
+  }
 }

@@ -95,11 +95,10 @@ class _BlockButtonState extends State<BlockButton> {
   Widget build(BuildContext context) {
     final s = widget.scale;
     final size = widget.fontSize * s;
-    final wood = widget.color == AppColors.wood;
-    // Light text on a dark button (wood, red), dark text on a light one.
-    final foreground = widget.color.computeLuminance() < 0.2
-        ? AppColors.text
-        : AppColors.ink;
+    // Wood and red. They get light text, and a light edge to stand out from the
+    // cloth.
+    final isDark = widget.color.computeLuminance() < 0.2;
+    final foreground = isDark ? AppColors.text : AppColors.ink;
     return Semantics(
       button: true,
       child: GestureDetector(
@@ -121,7 +120,7 @@ class _BlockButtonState extends State<BlockButton> {
             pressed: pressed,
             color: widget.color,
             edgeColor: Color.lerp(widget.color, Colors.black, 0.35)!,
-            borderColor: wood ? AppColors.woodEdge : null,
+            borderColor: isDark ? AppColors.woodEdge : null,
             child: child!,
           ),
           child: Container(

@@ -11,11 +11,11 @@ class _Stroke {
 }
 
 const _inks = [
-  Color(0xFF14161F),
-  Color(0xFFD64545),
-  Color(0xFF3B6FD6),
-  Color(0xFF2E9E5B),
-  Color(0xFFE8A93B),
+  (color: Color(0xFF14161F), name: 'Noir'),
+  (color: Color(0xFFD64545), name: 'Rouge'),
+  (color: Color(0xFF3B6FD6), name: 'Bleu'),
+  (color: Color(0xFF2E9E5B), name: 'Vert'),
+  (color: Color(0xFFE8A93B), name: 'Jaune'),
 ];
 
 /// The drawing of the last sheet. It outlives the sheet, to be shown at the
@@ -65,7 +65,7 @@ class _DrawingCanvasState extends State<DrawingCanvas> {
 
   /// The stroke of each finger on the sheet: a palm must not bend the line.
   final Map<int, _Stroke> _current = {};
-  Color _ink = _inks.first;
+  Color _ink = _inks.first.color;
   bool _eraser = false;
 
   void _start(int pointer, Offset point) {
@@ -111,11 +111,11 @@ class _DrawingCanvasState extends State<DrawingCanvas> {
         SizedBox(height: 14 * s),
         Row(
           children: [
-            for (final ink in _inks)
+            for (final (color: ink, :name) in _inks)
               _ToolButton(
                 scale: s,
                 selected: !_eraser && ink == _ink,
-                label: 'Couleur',
+                label: name,
                 onTap: () => setState(() {
                   _ink = ink;
                   _eraser = false;

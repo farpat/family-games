@@ -327,7 +327,8 @@ class _TeamSide extends StatelessWidget {
     final s = scale;
     final waits = game.phase == OneWordPhase.clue && game.turn != team;
     return Opacity(
-      opacity: waits ? 0.35 : 1,
+      // The score stays easy to read.
+      opacity: waits ? 0.7 : 1,
       child: Column(
         children: [
           Text(team.name, style: appText(24 * s)),

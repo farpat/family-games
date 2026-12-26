@@ -284,6 +284,8 @@ class _Word extends StatelessWidget {
       thickness: 8,
       radius: 14,
       color: missed ? const Color(0xFFF2B3B6) : AppColors.paper,
+      // Not by the color alone.
+      borderColor: missed ? AppColors.alert : null,
       child: SizedBox(
         width: 72 * s,
         height: 88 * s,
