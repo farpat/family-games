@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../sounds.dart';
 import '../../theme.dart';
+import '../../words/played_cards.dart';
 import '../../widgets/block.dart';
 import '../../widgets/game_card.dart';
 import '../../widgets/menu_button.dart';
@@ -43,6 +44,7 @@ class _GooseScreenState extends State<GooseScreen> {
     squares: widget.squares,
     alone: widget.alone,
     random: widget.random,
+    played: PlayedCards.saved(gooseInfo.art.name),
   );
   Timer? _timer;
 

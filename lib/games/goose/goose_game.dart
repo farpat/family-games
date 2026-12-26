@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
+import '../../words/played_cards.dart';
 import '../team.dart';
 import 'goose_cards.dart';
 
@@ -29,8 +30,13 @@ enum GooseNews { none, success, failure, goose, well }
 
 /// State of a goose game: a race between two pawns, one for each team.
 class GooseGame extends ChangeNotifier {
-  GooseGame({this.squares = 40, this.alone = false, Random? random})
-    : _random = random ?? Random();
+  GooseGame({
+    this.squares = 40,
+    this.alone = false,
+    PlayedCards? played,
+    Random? random,
+  }) : _played = played ?? PlayedCards(),
+       _random = random ?? Random();
 
   /// Squares of the board, with the start and the finish.
   final int squares;
@@ -41,7 +47,9 @@ class GooseGame extends ChangeNotifier {
 
   final Map<Team, int> _positions = {for (final team in Team.values) team: 0};
   final Set<Team> _inWell = {};
-  final Set<String> _played = {};
+
+  /// The cards already played, this evening or before.
+  final PlayedCards _played;
   int _stepsLeft = 0;
 
   Team team = Team.blue;
@@ -133,9 +141,7 @@ class GooseGame extends ChangeNotifier {
   }
 
   void _deal(ChallengeKind kind) {
-    final card = _draw(kind);
-    _played.add(card.text);
-    challenge = card.atLevel(levelAt(_positions[team]!));
+    challenge = _draw(kind).atLevel(levelAt(_positions[team]!));
   }
 
   /// The other team says if the card is done.
@@ -188,14 +194,9 @@ class GooseGame extends ChangeNotifier {
   Challenge _draw(ChallengeKind kind) {
     final deck = challengeBank[kind]!;
     final cards = alone ? deck.alone : deck.team;
-    var left = cards.where((text) => !_played.contains(text)).toList();
-    if (left.isEmpty) {
-      _played.removeAll(cards);
-      left = cards;
-    }
     return Challenge(
       kind,
-      left[_random.nextInt(left.length)],
+      _played.draw(cards, nameOf: (text) => text, random: _random),
       together: !alone,
     );
   }

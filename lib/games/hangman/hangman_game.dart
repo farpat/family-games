@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
+import '../../words/played_cards.dart';
 import '../team.dart';
 import '../turns/word_banks.dart';
 
@@ -61,9 +62,14 @@ String? baseLetter(String char) {
 
 /// State of a hangman game: the teams take turns, one word each.
 class HangmanGame extends ChangeNotifier {
-  HangmanGame({List<String>? words, this.freshWord, Random? random})
-    : words = words ?? hangmanWords,
-      _random = random ?? Random() {
+  HangmanGame({
+    List<String>? words,
+    this.freshWord,
+    PlayedCards? played,
+    Random? random,
+  }) : words = words ?? hangmanWords,
+       _played = played ?? PlayedCards(),
+       _random = random ?? Random() {
     _drawWord();
   }
 
@@ -76,7 +82,9 @@ class HangmanGame extends ChangeNotifier {
   final String? Function()? freshWord;
   final Random _random;
   final Map<Team, int> _scores = {for (final team in Team.values) team: 0};
-  final Set<String> _usedWords = {};
+
+  /// The cards already played, this evening or before.
+  final PlayedCards _played;
 
   Team team = Team.blue;
   HangmanPhase phase = HangmanPhase.playing;
@@ -157,26 +165,16 @@ class HangmanGame extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// A word of the AI, or a random word of the bank not played yet in this
-  /// game. Once every word was played,
-  /// they all come back.
+  /// A word of the AI, or a random word of the bank not played yet.
   void _drawWord() {
     var fresh = freshWord?.call();
-    while (fresh != null && _usedWords.contains(fresh)) {
+    while (fresh != null && _played.has(fresh)) {
       fresh = freshWord?.call();
     }
-    word = fresh ?? _bankWord();
-    _usedWords.add(word);
+    if (fresh != null) _played.add(fresh);
+    word =
+        fresh ?? _played.draw(words, nameOf: (word) => word, random: _random);
     called.clear();
     phase = HangmanPhase.playing;
-  }
-
-  String _bankWord() {
-    var left = words.where((word) => !_usedWords.contains(word)).toList();
-    if (left.isEmpty) {
-      _usedWords.clear();
-      left = words;
-    }
-    return left[_random.nextInt(left.length)];
   }
 }

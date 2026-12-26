@@ -8,6 +8,7 @@ import '../../widgets/deal_page.dart';
 import '../../widgets/paper_card.dart';
 import '../../widgets/table_page.dart';
 import '../../words/word_kind.dart';
+import '../../words/played_cards.dart';
 import '../../words/word_stock.dart';
 import '../game_info.dart';
 import '../team.dart';
@@ -30,6 +31,7 @@ class _OneWordScreenState extends State<OneWordScreen> {
       widget.game ??
       OneWordGame(
         listen: Ears.listen,
+        played: PlayedCards.saved(oneWordInfo.art.name),
         freshWord: () => WordStock.shared.take(WordKind.oneWord),
       );
 

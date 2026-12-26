@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
+import '../../words/played_cards.dart';
 import '../../words/secret_word.dart';
 import '../riddle/answer_match.dart';
 import '../team.dart';
@@ -22,8 +23,13 @@ enum OneWordPhase {
 /// gives their team one word at a time, 5 clues at most: the first clue is
 /// worth the most, then one point less at each clue.
 class OneWordGame extends ChangeNotifier {
-  OneWordGame({this.listen = _deaf, this.freshWord, Random? random})
-    : _random = random ?? Random();
+  OneWordGame({
+    this.listen = _deaf,
+    this.freshWord,
+    PlayedCards? played,
+    Random? random,
+  }) : _played = played ?? PlayedCards(),
+       _random = random ?? Random();
 
   /// Points of the first clue.
   static const firstPoints = 5;
@@ -40,7 +46,9 @@ class OneWordGame extends ChangeNotifier {
   final SecretWord? Function()? freshWord;
 
   final Random _random;
-  final List<SecretWord> _deck = [];
+
+  /// The cards already played, this evening or before.
+  final PlayedCards _played;
 
   final Map<Team, int> scores = {for (final team in Team.values) team: 0};
 
@@ -84,9 +92,11 @@ class OneWordGame extends ChangeNotifier {
 
   /// A new word, shown first to the player who gives the clues.
   void start() {
-    // No word of the bank comes back before all the others.
-    if (_deck.isEmpty) _deck.addAll([...oneWordBank]..shuffle(_random));
-    word = (freshWord?.call() ?? _deck.removeLast()).word;
+    final SecretWord card =
+        freshWord?.call() ??
+        _played.draw(oneWordBank, nameOf: (card) => card.word, random: _random);
+    word = card.word;
+    _played.add(word);
     points = firstPoints;
     scorer = null;
     phase = OneWordPhase.deal;

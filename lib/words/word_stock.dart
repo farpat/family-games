@@ -4,6 +4,7 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
+import '../saved_file.dart';
 import 'groq_client.dart';
 import 'groq_word_writer.dart';
 import 'secret_word.dart';
@@ -21,7 +22,7 @@ class WordStock {
       ? WordStock(writer: null)
       : WordStock(
           writer: GroqWordWriter(groqKey),
-          file: File('${Directory.systemTemp.path}/words.json'),
+          file: savedFile('words.json'),
         );
 
   /// Below this, new words are on their way.

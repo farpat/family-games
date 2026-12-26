@@ -4,6 +4,7 @@ import '../../secret_screen.dart';
 import '../../sounds.dart';
 import '../../theme.dart';
 import '../../tv/tv_link.dart';
+import '../../words/played_cards.dart';
 import '../../words/word_stock.dart';
 import '../../widgets/block.dart';
 import '../../widgets/clock_face.dart';
@@ -109,6 +110,7 @@ class _TurnGameScreenState extends State<TurnGameScreen>
         bank: widget.bank,
         turnSeconds: widget.turnSeconds,
         chainWords: widget.chainWords,
+        played: PlayedCards.saved(widget.info.art.name),
         freshWord: switch (widget.info.words) {
           null => null,
           final kind => () => WordStock.shared.take(kind),

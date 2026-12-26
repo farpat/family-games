@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
+import '../../words/played_cards.dart';
 import '../../words/secret_word.dart';
 import '../team.dart';
 import 'answer_match.dart';
@@ -15,8 +16,10 @@ class RiddleGame extends ChangeNotifier {
     required this.silence,
     this.listen = _deaf,
     this.freshRiddle,
+    PlayedCards? played,
     Random? random,
-  }) : _random = random ?? Random();
+  }) : _played = played ?? PlayedCards(),
+       _random = random ?? Random();
 
   /// A new riddle of the AI: its theme, its answer and its clues. Null: the
   /// bank.
@@ -35,7 +38,9 @@ class RiddleGame extends ChangeNotifier {
   final void Function() silence;
 
   final Random _random;
-  final List<SecretWord> _deck = [];
+
+  /// The cards already played, this evening or before.
+  final PlayedCards _played;
 
   /// Shown on the screen: it helps without giving the answer.
   late String theme;
@@ -94,9 +99,14 @@ class RiddleGame extends ChangeNotifier {
   int get points => clueCount - index;
 
   void start() {
-    // No riddle of the bank comes back before all the others.
-    if (_deck.isEmpty) _deck.addAll([...riddleBank]..shuffle(_random));
-    final riddle = freshRiddle?.call() ?? _deck.removeLast();
+    final SecretWord riddle =
+        freshRiddle?.call() ??
+        _played.draw(
+          riddleBank,
+          nameOf: (riddle) => riddle.word,
+          random: _random,
+        );
+    _played.add(riddle.word);
     theme = riddle.theme;
     _answer = riddle.word;
     _clues = riddle.forbidden;

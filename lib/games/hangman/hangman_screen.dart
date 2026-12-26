@@ -8,7 +8,9 @@ import '../../widgets/paper_card.dart';
 import '../../widgets/block.dart';
 import '../../widgets/team_score.dart';
 import '../../words/word_kind.dart';
+import '../../words/played_cards.dart';
 import '../../words/word_stock.dart';
+import '../game_info.dart';
 import '../team.dart';
 import 'hangman_game.dart';
 
@@ -27,6 +29,7 @@ class _HangmanScreenState extends State<HangmanScreen> {
   late final HangmanGame _game =
       widget.game ??
       HangmanGame(
+        played: PlayedCards.saved(hangmanInfo.art.name),
         freshWord: () => WordStock.shared.take(WordKind.hangman)?.word,
       );
   late int _shownCalls = _game.called.length;

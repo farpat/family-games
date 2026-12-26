@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
+import '../../words/played_cards.dart';
 import '../../words/secret_word.dart';
 import 'impostor_words.dart';
 
@@ -19,9 +20,14 @@ enum ImpostorPhase {
 
 /// Everybody has the same word but one player, who must not be found.
 class ImpostorGame extends ChangeNotifier {
-  ImpostorGame({required this.names, this.freshPair, Random? random})
-    : scores = List.filled(names.length, 0),
-      _random = random ?? Random() {
+  ImpostorGame({
+    required this.names,
+    this.freshPair,
+    PlayedCards? played,
+    Random? random,
+  }) : _played = played ?? PlayedCards(),
+       scores = List.filled(names.length, 0),
+       _random = random ?? Random() {
     _draw();
   }
 
@@ -33,7 +39,9 @@ class ImpostorGame extends ChangeNotifier {
   /// A new pair of the AI. The bank is used when there is none.
   final SecretWord? Function()? freshPair;
   final Random _random;
-  final Set<String> _used = {};
+
+  /// The cards already played, this evening or before.
+  final PlayedCards _played;
 
   ImpostorPhase phase = ImpostorPhase.deal;
   late String word;
@@ -88,7 +96,6 @@ class ImpostorGame extends ChangeNotifier {
 
   void _draw() {
     final pair = _drawPair();
-    _used.add(pair.word);
     // Either word can be the one of the group.
     final both = [pair.word, pair.forbidden.first]..shuffle(_random);
     word = both.first;
@@ -100,15 +107,17 @@ class ImpostorGame extends ChangeNotifier {
 
   SecretWord _drawPair() {
     var fresh = freshPair?.call();
-    while (fresh != null && _used.contains(fresh.word)) {
+    while (fresh != null && _played.has(fresh.word)) {
       fresh = freshPair?.call();
     }
-    if (fresh != null) return fresh;
-    var left = impostorBank.where((pair) => !_used.contains(pair.word));
-    if (left.isEmpty) {
-      _used.clear();
-      left = impostorBank;
+    if (fresh != null) {
+      _played.add(fresh.word);
+      return fresh;
     }
-    return left.elementAt(_random.nextInt(left.length));
+    return _played.draw(
+      impostorBank,
+      nameOf: (pair) => pair.word,
+      random: _random,
+    );
   }
 }

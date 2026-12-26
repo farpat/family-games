@@ -9,6 +9,7 @@ import '../../widgets/buzzer.dart';
 import '../../widgets/paper_card.dart';
 import '../../widgets/table_page.dart';
 import '../../words/word_kind.dart';
+import '../../words/played_cards.dart';
 import '../../words/word_stock.dart';
 import '../game_info.dart';
 import '../team.dart';
@@ -28,6 +29,7 @@ class _RiddleScreenState extends State<RiddleScreen> {
     say: Voice.say,
     silence: Voice.stop,
     listen: Ears.listen,
+    played: PlayedCards.saved(riddleInfo.art.name),
     freshRiddle: () => switch (WordStock.shared.take(WordKind.riddle)) {
       final card? => card,
       null => null,

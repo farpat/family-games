@@ -3,17 +3,14 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 
+import 'saved_file.dart';
+
 /// The names of the last players, kept from one game and one evening to the
 /// next.
 class PlayerNames {
   PlayerNames({this.file});
 
-  static final shared = PlayerNames(
-    // Tests do not write on the disk.
-    file: Platform.environment.containsKey('FLUTTER_TEST')
-        ? null
-        : File('${Directory.systemTemp.path}/players.json'),
-  );
+  static final shared = PlayerNames(file: savedFile('players.json'));
 
   final File? file;
 

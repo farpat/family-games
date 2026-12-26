@@ -20,6 +20,7 @@ lib/
   sounds.dart          the list of the sounds
   secret_screen.dart   covers the TV before a secret word is drawn
   player_names.dart    the names of the last players
+  saved_file.dart      where the files kept between two evenings go
   voice.dart           reads a text aloud
   games/
     game_info.dart     name, colour and picture of each game
@@ -31,7 +32,7 @@ lib/
     forehead/          phone on the forehead, yes or no questions
     impostor/          one player has another word
     riddle/            three clues read aloud, find the answer
-  words/               new words from Groq, kept on the phone in advance
+  words/               new words from Groq, kept on the phone in advance, and the cards already played
   tv/                  the board shown on the TV
   widgets/             cards, tiles, buttons, clock, setup screen, secret deal
 android/…/MainActivity.kt   second screen and protection of the secret word

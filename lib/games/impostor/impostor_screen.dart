@@ -10,6 +10,7 @@ import '../../widgets/name_grid.dart';
 import '../../widgets/players_page.dart';
 import '../../widgets/table_page.dart';
 import '../../words/word_kind.dart';
+import '../../words/played_cards.dart';
 import '../../words/word_stock.dart';
 import '../game_info.dart';
 import 'impostor_game.dart';
@@ -34,6 +35,7 @@ class _ImpostorScreenState extends State<ImpostorScreen> {
     () => _game = ImpostorGame(
       names: names,
       random: widget.random,
+      played: PlayedCards.saved(impostorInfo.art.name),
       freshPair: () => WordStock.shared.take(WordKind.impostor),
     ),
   );

@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
+import '../../words/played_cards.dart';
 import '../../words/secret_word.dart';
 import '../team.dart';
 import 'word_banks.dart';
@@ -27,8 +28,10 @@ class TurnGame extends ChangeNotifier {
     this.turnSeconds = 60,
     this.chainWords = false,
     this.freshWord,
+    PlayedCards? played,
     Random? random,
-  }) : _random = random ?? Random();
+  }) : _played = played ?? PlayedCards(),
+       _random = random ?? Random();
 
   /// True when a turn goes on until the time is over: each found or passed
   /// word gives a new one (Tabou). Otherwise a found word ends the turn.
@@ -43,7 +46,9 @@ class TurnGame extends ChangeNotifier {
   final SecretWord? Function()? freshWord;
   final Random _random;
   final Map<Team, int> _scores = {for (final team in Team.values) team: 0};
-  final Set<String> _usedWords = {};
+
+  /// The cards already played, this evening or before.
+  final PlayedCards _played;
 
   TurnPhase phase = TurnPhase.ready;
   Team team = Team.blue;
@@ -139,34 +144,29 @@ class TurnGame extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// A word of the AI, or a random word of the bank not played yet in this
-  /// game. Once every word was played,
-  /// they all come back.
+  /// A word of the AI, or a random word of the bank not played yet.
   void _drawWord() {
     var fresh = freshWord?.call();
-    while (fresh != null && _usedWords.contains(fresh.word)) {
+    while (fresh != null && _played.has(fresh.word)) {
       fresh = freshWord?.call();
     }
     if (fresh != null) {
       theme = fresh.theme;
       word = fresh.word;
       forbidden = fresh.forbidden;
-      _usedWords.add(fresh.word);
+      _played.add(fresh.word);
       return;
     }
     forbidden = const [];
-    final all = [
-      for (final entry in bank.entries)
-        for (final word in entry.value) (entry.key, word),
-    ];
-    var left = all.where((pair) => !_usedWords.contains(pair.$2)).toList();
-    if (left.isEmpty) {
-      _usedWords.clear();
-      left = all;
-    }
-    final (nextTheme, nextWord) = left[_random.nextInt(left.length)];
+    final (nextTheme, nextWord) = _played.draw(
+      [
+        for (final entry in bank.entries)
+          for (final word in entry.value) (entry.key, word),
+      ],
+      nameOf: (card) => card.$2,
+      random: _random,
+    );
     theme = nextTheme;
     word = nextWord;
-    _usedWords.add(nextWord);
   }
 }
