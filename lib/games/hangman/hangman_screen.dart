@@ -119,9 +119,12 @@ class _HangmanScreenState extends State<HangmanScreen> {
                     ),
                     FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: Text(
-                        _errorsLeft(game),
-                        style: appText(24 * s, weight: 600),
+                      child: Semantics(
+                        liveRegion: true,
+                        child: Text(
+                          _errorsLeft(game),
+                          style: appText(24 * s, weight: 600),
+                        ),
                       ),
                     ),
                   ],
@@ -243,18 +246,31 @@ class _Word extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = scale;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (final (index, char) in game.shown.indexed)
-          if (char == ' ')
-            SizedBox(width: 36 * s)
-          else
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 4 * s),
-              child: _tile(game.word[index], char, s),
-            ),
-      ],
+    return Semantics(
+      liveRegion: true,
+      // The empty places have no text of their own.
+      label: [
+        for (final char in game.shown)
+          switch (char) {
+            null => 'vide',
+            ' ' => 'espace',
+            final letter => letter,
+          },
+      ].join(', '),
+      excludeSemantics: true,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final (index, char) in game.shown.indexed)
+            if (char == ' ')
+              SizedBox(width: 36 * s)
+            else
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 4 * s),
+                child: _tile(game.word[index], char, s),
+              ),
+        ],
+      ),
     );
   }
 
@@ -363,6 +379,13 @@ class _Key extends StatelessWidget {
       button: true,
       enabled: !called,
       label: letter,
+      value: switch ((called, right)) {
+        (false, _) => null,
+        (true, true) => 'dans le mot',
+        (true, false) => 'pas dans le mot',
+      },
+      // The gesture below is excluded with the rest of the key.
+      onTap: called ? null : () => game.call(letter),
       excludeSemantics: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,

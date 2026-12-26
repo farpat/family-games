@@ -124,8 +124,10 @@ class _BlockButtonState extends State<BlockButton> {
             child: child!,
           ),
           child: Container(
-            // 44 px is the smallest comfortable touch target.
-            constraints: const BoxConstraints(minHeight: 44),
+            constraints: const BoxConstraints(
+              minWidth: touchTarget,
+              minHeight: touchTarget,
+            ),
             padding: EdgeInsets.symmetric(
               horizontal: 32 * s,
               vertical: widget.verticalPadding * s,

@@ -279,7 +279,7 @@ class _Answer extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          title,
+          Semantics(liveRegion: true, child: title),
           if (buttons.isNotEmpty) ...[
             SizedBox(height: 12 * s),
             Row(mainAxisSize: MainAxisSize.min, children: buttons),

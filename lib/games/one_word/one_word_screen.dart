@@ -239,16 +239,20 @@ class _Clue extends StatelessWidget {
         SizedBox(height: 24 * s),
         SizedBox(
           height: 60 * s,
-          child: switch ((game.listening, game.unheard, game.wrongGuess)) {
-            (true, _, _) => Icon(
-              Icons.mic_rounded,
-              size: 56 * s,
-              color: team.buzzer,
-            ),
-            (_, true, _) => Text('Rien entendu', style: _style(s)),
-            (_, _, final guess?) => Text('Pas « $guess »', style: _style(s)),
-            _ => null,
-          },
+          child: Semantics(
+            liveRegion: true,
+            child: switch ((game.listening, game.unheard, game.wrongGuess)) {
+              (true, _, _) => Icon(
+                Icons.mic_rounded,
+                size: 56 * s,
+                color: team.buzzer,
+                semanticLabel: 'Le téléphone écoute',
+              ),
+              (_, true, _) => Text('Rien entendu', style: _style(s)),
+              (_, _, final guess?) => Text('Pas « $guess »', style: _style(s)),
+              _ => null,
+            },
+          ),
         ),
         const Spacer(),
         FittedBox(

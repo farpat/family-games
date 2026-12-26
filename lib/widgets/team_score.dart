@@ -123,8 +123,7 @@ class _ScoreButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // 44 px is the smallest comfortable touch target, even on a phone.
-    final size = max(64 * scale, 44.0);
+    final size = max(64 * scale, touchTarget);
     return Semantics(
       button: true,
       label: label,

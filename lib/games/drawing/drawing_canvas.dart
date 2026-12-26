@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme.dart';
@@ -189,7 +191,7 @@ class _ToolButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final size = 60 * scale < 44 ? 44.0 : 60 * scale;
+    final size = max(60 * scale, touchTarget);
     return Padding(
       padding: EdgeInsets.only(right: 8 * scale),
       child: Semantics(

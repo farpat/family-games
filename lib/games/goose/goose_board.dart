@@ -185,12 +185,34 @@ class _SquareTile extends StatelessWidget {
             top: 2 * s,
             child: Text(
               '$number',
+              semanticsLabel: switch (square) {
+                Square.card => 'Case $number, carte de niveau $level',
+                Square.goose => 'Case $number, oie',
+                Square.well => 'Case $number, puits',
+                Square.finish => 'Case $number, arrivée',
+                Square.start => 'Départ',
+                Square.plain => 'Case $number',
+              },
               style: appText(20 * s, weight: 800, color: AppColors.ink),
             ),
           ),
           if (icon != null)
             Center(
-              child: Icon(icon, size: 40 * s, color: AppColors.ink),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icon, size: 40 * s, color: AppColors.ink),
+                  // The flames of the card: the level is not told by the color
+                  // alone.
+                  if (square == Square.card)
+                    for (var i = 1; i < level; i++)
+                      Icon(
+                        Icons.local_fire_department_rounded,
+                        size: 24 * s,
+                        color: AppColors.ink,
+                      ),
+                ],
+              ),
             ),
           if (square == Square.goose)
             const Center(
@@ -215,7 +237,7 @@ class _Pawn extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: 'Pion ${team.shortName.toLowerCase()}',
+      label: "Pion de l'${team.name.toLowerCase()}",
       excludeSemantics: true,
       child: Container(
         width: size,

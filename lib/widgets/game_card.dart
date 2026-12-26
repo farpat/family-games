@@ -50,53 +50,56 @@ class GameCard extends StatelessWidget {
               clipBehavior: Clip.antiAlias,
               child: InkWell(
                 onTap: onTap,
-                child: SizedBox(
-                  width: width * s,
-                  height: height * s,
-                  child: Padding(
-                    padding: EdgeInsets.all(12 * s),
-                    child: Column(
-                      children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(13 * s),
-                          child: ColoredBox(
-                            color: info.color,
-                            child: SizedBox(
-                              width: double.infinity,
-                              height: 196 * s,
-                              child: CustomPaint(painter: _Art(info.art)),
-                            ),
-                          ),
-                        ),
-                        SizedBox(height: 10 * s),
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            info.title,
-                            style: appText(
-                              31 * s,
-                              weight: 800,
-                              color: AppColors.ink,
-                              height: 1.1,
-                            ),
-                          ),
-                        ),
-                        SizedBox(height: 4 * s),
-                        Expanded(
-                          child: Center(
-                            child: Text(
-                              info.description,
-                              textAlign: TextAlign.center,
-                              style: appText(
-                                20 * s,
-                                weight: 600,
-                                color: AppColors.ink,
-                                height: 1.15,
+                child: Semantics(
+                  button: onTap != null,
+                  child: SizedBox(
+                    width: width * s,
+                    height: height * s,
+                    child: Padding(
+                      padding: EdgeInsets.all(12 * s),
+                      child: Column(
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(13 * s),
+                            child: ColoredBox(
+                              color: info.color,
+                              child: SizedBox(
+                                width: double.infinity,
+                                height: 196 * s,
+                                child: CustomPaint(painter: _Art(info.art)),
                               ),
                             ),
                           ),
-                        ),
-                      ],
+                          SizedBox(height: 10 * s),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              info.title,
+                              style: appText(
+                                31 * s,
+                                weight: 800,
+                                color: AppColors.ink,
+                                height: 1.1,
+                              ),
+                            ),
+                          ),
+                          SizedBox(height: 4 * s),
+                          Expanded(
+                            child: Center(
+                              child: Text(
+                                info.description,
+                                textAlign: TextAlign.center,
+                                style: appText(
+                                  20 * s,
+                                  weight: 600,
+                                  color: AppColors.ink,
+                                  height: 1.15,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),

@@ -240,7 +240,7 @@ class _Board extends StatelessWidget {
       left: false,
       right: false,
       child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 40 * s, vertical: 32 * s),
+        padding: EdgeInsets.symmetric(horizontal: 40 * s, vertical: 24 * s),
         child: Column(
           children: [
             Row(
@@ -283,7 +283,7 @@ class _Board extends StatelessWidget {
                 ),
               ),
             ),
-            SizedBox(height: 16 * s),
+            SizedBox(height: 12 * s),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -308,7 +308,7 @@ class _Board extends StatelessWidget {
                 ),
               ],
             ),
-            SizedBox(height: 20 * s),
+            SizedBox(height: 12 * s),
             Expanded(
               child: Center(
                 // Shrinks on short screens instead of overflowing.
@@ -511,7 +511,10 @@ class _Verdict extends StatelessWidget {
             semanticLabel: 'Le téléphone écoute',
           )
         else if (game.unheard)
-          Text('Pas entendu', style: appText(40 * s, weight: 800))
+          Semantics(
+            liveRegion: true,
+            child: Text('Pas entendu', style: appText(40 * s, weight: 800)),
+          )
         else if (heard != null)
           Row(
             mainAxisSize: MainAxisSize.min,
@@ -563,12 +566,15 @@ class _Badge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: const BoxDecoration(
-        color: AppColors.paper,
-        shape: BoxShape.circle,
+    return Semantics(
+      liveRegion: true,
+      child: DecoratedBox(
+        decoration: const BoxDecoration(
+          color: AppColors.paper,
+          shape: BoxShape.circle,
+        ),
+        child: Icon(icon, size: 40 * scale, color: color, semanticLabel: label),
       ),
-      child: Icon(icon, size: 40 * scale, color: color, semanticLabel: label),
     );
   }
 }

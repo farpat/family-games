@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../secret_screen.dart';
@@ -703,6 +705,8 @@ class _PeekButton extends StatelessWidget {
     return Semantics(
       button: true,
       label: 'Revoir mon mot',
+      // A screen reader cannot hold: one tap shows the word, another hides it.
+      onTap: peeking ? onEnd : onStart,
       // A Listener reacts at once, a tap gesture waits 100 ms.
       child: Listener(
         behavior: HitTestBehavior.opaque,
@@ -719,7 +723,7 @@ class _PeekButton extends StatelessWidget {
           borderColor: AppColors.woodEdge,
           child: Container(
             width: double.infinity,
-            constraints: BoxConstraints(minHeight: 64 * s < 44 ? 44 : 64 * s),
+            constraints: BoxConstraints(minHeight: max(64 * s, touchTarget)),
             padding: EdgeInsets.symmetric(horizontal: 12 * s),
             alignment: Alignment.center,
             child: FittedBox(
@@ -799,13 +803,16 @@ class _Result extends StatelessWidget {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      game.chainWords
-                          ? 'Temps écoulé'
-                          : game.found
-                          ? 'Trouvé ! +1'
-                          : 'Temps écoulé',
-                      style: appText(72 * s, weight: 800, height: 1.05),
+                    Semantics(
+                      liveRegion: true,
+                      child: Text(
+                        game.chainWords
+                            ? 'Temps écoulé'
+                            : game.found
+                            ? 'Trouvé ! +1'
+                            : 'Temps écoulé',
+                        style: appText(72 * s, weight: 800, height: 1.05),
+                      ),
                     ),
                     SizedBox(height: 12 * s),
                     if (game.chainWords) ...[

@@ -176,6 +176,9 @@ class _DealPageState extends State<DealPage> {
               child: Semantics(
                 button: true,
                 label: 'Garder le doigt appuyé pour voir la carte',
+                // A screen reader cannot hold: one tap shows the card, another
+                // hides it.
+                onTap: _held ? _release : _hold,
                 // A Listener reacts at once, a tap gesture waits 100 ms.
                 child: Listener(
                   behavior: HitTestBehavior.opaque,

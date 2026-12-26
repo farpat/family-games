@@ -203,9 +203,12 @@ class _GooseScreenState extends State<GooseScreen> {
                               height: 44 * s,
                               child: FittedBox(
                                 fit: BoxFit.scaleDown,
-                                child: Text(
-                                  _newsOf(game),
-                                  style: appText(30 * s, weight: 800),
+                                child: Semantics(
+                                  liveRegion: true,
+                                  child: Text(
+                                    _newsOf(game),
+                                    style: appText(30 * s, weight: 800),
+                                  ),
                                 ),
                               ),
                             ),

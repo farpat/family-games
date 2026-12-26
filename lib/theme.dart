@@ -7,7 +7,7 @@ abstract final class AppColors {
   static const text = Color(0xFFF5F3EE);
   static const paper = text;
   static const muted = Color(0xFFDEDFD6);
-  static const faint = Color(0xFFB5BDB4);
+  static const faint = Color(0xFFC3CAC2);
 
   /// The text on the paper.
   static const ink = Color(0xFF14161F);
@@ -28,6 +28,9 @@ abstract final class AppColors {
   static const feltShade = Color(0xFF16342C);
   static const peach = Color(0xFFF2C4A8);
 }
+
+/// The smallest comfortable touch target, even on a phone.
+const touchTarget = 48.0;
 
 /// Text in the app font. The font is variable, so the weight goes
 /// through a font variation.
