@@ -7,6 +7,7 @@ Party games for the family, on one shared phone or tablet, with a TV as a second
 - `cp .env.example .env`, then write your [Groq key](https://console.groq.com/keys) in it. Groq writes new words; without a key or a network, the games use the words of the app. The key ends up inside the APK: keep that file private.
 - `make adb-install`: build the app and install it on the device plugged in by USB.
 - `make flutter-run`: the same with hot reload.
+- `make adb-screenshot`: take a small picture of the screen of that device.
 - `make flutter-test` and `make flutter-analyze`: check the code.
 - `make sounds`: write the sounds again after a change in `tool/make_sounds.dart`.
 
