@@ -273,16 +273,4 @@ const WordBank drawingWords = {
     'Feuille',
     'Vague',
   ],
-  'Expression': [
-    'Tomber dans les pommes',
-    'Avoir la tête dans les nuages',
-    'Poser un lapin',
-    'Avoir un poil dans la main',
-    'Une pierre deux coups',
-    'Mettre la charrue avant les bœufs',
-    'Avoir le cœur sur la main',
-    'Un froid de canard',
-    'Être dans la lune',
-    'Avoir la main verte',
-  ],
 };

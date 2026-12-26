@@ -30,15 +30,12 @@ enum WordKind {
   ),
   drawing(
     count: 18,
-    themes: ['Animal', 'Objet', 'Nourriture', 'Lieu', 'Nature', 'Expression'],
+    themes: ['Animal', 'Objet', 'Nourriture', 'Lieu', 'Nature'],
     rule:
         'Chaque mot se fait deviner en le dessinant, sans lettres ni '
         'chiffres : il doit se dessiner en une minute. Pour le thème Lieu, '
         'un lieu que tout le monde reconnaît sur un dessin (« Plage », '
-        '« Ferme »), jamais une ville. Pour le thème Expression, une '
-        'expression française connue qui se dessine au pied de la lettre '
-        '(« Il pleut des cordes », « Avoir la tête dans les nuages »), jamais '
-        'inventée : dans le doute, choisis-en une autre. Pas d\'article '
+        '« Ferme »), jamais une ville. Pas d\'article '
         'devant un nom (« Parapluie », jamais « Un parapluie »).',
   ),
   forehead(
