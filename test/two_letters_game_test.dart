@@ -98,6 +98,60 @@ void main() {
     game.dispose();
   });
 
+  for (final (word, fits, isRight, asked) in [
+    ('mortuaire', false, false, true),
+    ('castor', true, true, true),
+    // No network: the phone does not say.
+    ('castor', null, null, true),
+    // A letter is missing: no need to ask.
+    ('chat', true, false, false),
+  ]) {
+    test('« $word », theme $fits: the phone says $isRight', () async {
+      final questions = <(String, String)>[];
+      final game =
+          TwoLettersGame(
+              random: Random(7),
+              listen: () async => [word],
+              judgeTheme: (theme, word) async {
+                questions.add((theme, word));
+                return fits;
+              },
+            )
+            ..theme = 'Animal'
+            ..firstLetter = 'O'
+            ..secondLetter = 'R';
+      game.buzz(Team.blue);
+      await pumpEventQueue();
+      expect(game.isRight, isRight);
+      expect(questions, asked ? [('Animal', word)] : isEmpty);
+      // The players have the last word.
+      expect((game.buzzedTeam, game.scoreOf(Team.blue)), (Team.blue, 0));
+    });
+  }
+
+  test('a late verdict does not mark the next word', () async {
+    final verdict = Completer<bool?>();
+    final heard = ['castor', 'mortuaire'];
+    final verdicts = [verdict.future, Completer<bool?>().future];
+    final game =
+        TwoLettersGame(
+            random: Random(7),
+            listen: () async => [heard.removeAt(0)],
+            judgeTheme: (_, _) => verdicts.removeAt(0),
+          )
+          ..firstLetter = 'O'
+          ..secondLetter = 'R';
+    game.buzz(Team.blue);
+    await pumpEventQueue();
+    game
+      ..reject()
+      ..buzz(Team.red);
+    await pumpEventQueue();
+    verdict.complete(true);
+    await pumpEventQueue();
+    expect((game.heard, game.isRight), ('mortuaire', null));
+  });
+
   test('letters count without their accents', () {
     final game = TwoLettersGame(random: Random(8))
       ..firstLetter = 'E'

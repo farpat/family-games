@@ -25,8 +25,11 @@ const letters = 'ABCDEFGILMNOPRSTU';
 
 /// State of a "Deux lettres" game: the current round and the scores.
 class TwoLettersGame extends ChangeNotifier {
-  TwoLettersGame({Random? random, this.listen = _deaf})
-    : _random = random ?? Random() {
+  TwoLettersGame({
+    Random? random,
+    this.listen = _deaf,
+    this.judgeTheme = _unsure,
+  }) : _random = random ?? Random() {
     _nextRound();
   }
 
@@ -35,12 +38,30 @@ class TwoLettersGame extends ChangeNotifier {
   /// What the phone heard after a buzz, best guess first. Null: nothing.
   final Future<List<String>?> Function() listen;
 
+  static Future<bool?> _unsure(String theme, String word) async => null;
+
+  /// Says if a word goes with a theme. Null: nobody knows but the players.
+  final Future<bool?> Function(String theme, String word) judgeTheme;
+
   /// True while the phone listens to the word of the team that buzzed.
   bool listening = false;
 
   /// The word the phone heard, for everyone to see. Null: nothing heard.
-  /// The players still judge it: the phone does not know the theme.
   String? heard;
+
+  /// True when the heard word goes with the theme, null when it is not known.
+  bool? _fitsTheme;
+
+  /// What the phone thinks of the heard word, null when it does not know.
+  /// The players have the last word.
+  bool? get isRight => switch (heard) {
+    null => null,
+    final word when !hasLetters(word) => false,
+    _ => _fitsTheme,
+  };
+
+  /// True when the heard word has this letter: its tile lights up.
+  bool isHeard(String letter) => _lettersOf(heard ?? '').contains(letter);
 
   /// True when the phone listened and heard nothing.
   bool unheard = false;
@@ -91,9 +112,12 @@ class TwoLettersGame extends ChangeNotifier {
 
   /// True when [text] has both letters, accents left aside.
   bool hasLetters(String text) {
-    final found = text.split('').map(baseLetter).toSet();
+    final found = _lettersOf(text);
     return found.contains(firstLetter) && found.contains(secondLetter);
   }
+
+  Set<String?> _lettersOf(String text) =>
+      text.split('').map(baseLetter).toSet();
 
   /// The phone heard nothing: it listens again.
   void repeat() {
@@ -106,6 +130,7 @@ class TwoLettersGame extends ChangeNotifier {
     listening = true;
     unheard = false;
     heard = null;
+    _fitsTheme = null;
     notifyListeners();
     final sentences = await listen();
     if (hearing != _hearing) return;
@@ -115,6 +140,11 @@ class TwoLettersGame extends ChangeNotifier {
         sentences?.where(hasLetters).firstOrNull ?? sentences?.firstOrNull;
     heard = (guess?.isEmpty ?? true) ? null : guess;
     unheard = heard == null;
+    notifyListeners();
+    if (guess == null || !hasLetters(guess)) return;
+    final fits = await judgeTheme(theme, guess);
+    if (hearing != _hearing) return;
+    _fitsTheme = fits;
     notifyListeners();
   }
 
@@ -160,5 +190,6 @@ class TwoLettersGame extends ChangeNotifier {
     listening = false;
     unheard = false;
     heard = null;
+    _fitsTheme = null;
   }
 }

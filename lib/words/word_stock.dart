@@ -4,13 +4,12 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
+import 'groq_client.dart';
 import 'groq_word_writer.dart';
 import 'secret_word.dart';
 import 'word_kind.dart';
 import 'word_parser.dart';
 import 'word_writer.dart';
-
-const _groqKey = String.fromEnvironment('GROQ_API_KEY');
 
 /// Words of the AI, ready before a game needs them. A game never waits: when
 /// the stock is empty (no network, no quota left), it uses its own bank.
@@ -18,10 +17,10 @@ class WordStock {
   WordStock({required this.writer, this.file});
 
   /// The stock of the app. Without a key, the games use their own banks.
-  static final shared = _groqKey.isEmpty
+  static final shared = groqKey.isEmpty
       ? WordStock(writer: null)
       : WordStock(
-          writer: GroqWordWriter(_groqKey),
+          writer: GroqWordWriter(groqKey),
           file: File('${Directory.systemTemp.path}/words.json'),
         );
 

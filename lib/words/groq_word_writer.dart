@@ -1,57 +1,26 @@
-import 'dart:convert';
-import 'dart:io';
 import 'dart:math';
 
+import 'groq_client.dart';
 import 'secret_word.dart';
 import 'word_kind.dart';
 import 'word_parser.dart';
 import 'word_writer.dart';
 
-/// Asks Groq for words. The free plan gives 100 requests a day.
+/// Asks Groq for words.
 class GroqWordWriter implements WordWriter {
-  GroqWordWriter(this._key);
+  GroqWordWriter(String key)
+    : _client = GroqClient(key, timeout: const Duration(seconds: 20));
 
   static const _model = 'openai/gpt-oss-120b';
-  static const _timeout = Duration(seconds: 20);
 
-  final String _key;
+  final GroqClient _client;
   final _random = Random();
 
   @override
   Future<List<SecretWord>> write(
     WordKind kind, {
     required List<String> played,
-  }) async {
-    final client = HttpClient()..connectionTimeout = _timeout;
-    try {
-      return await _ask(client, kind, played).timeout(_timeout);
-    } finally {
-      client.close(force: true);
-    }
-  }
-
-  Future<List<SecretWord>> _ask(
-    HttpClient client,
-    WordKind kind,
-    List<String> played,
-  ) async {
-    final request = await client.postUrl(
-      Uri.https('api.groq.com', '/openai/v1/chat/completions'),
-    );
-    request.headers
-      ..set(HttpHeaders.authorizationHeader, 'Bearer $_key')
-      ..contentType = ContentType.json;
-    request.add(utf8.encode(jsonEncode(_body(kind, played))));
-    final response = await request.close();
-    final text = await utf8.decodeStream(response);
-    if (response.statusCode != HttpStatus.ok) {
-      throw HttpException('Groq ${response.statusCode}: $text');
-    }
-    final answer = jsonDecode(text) as Map<String, Object?>;
-    final choice = (answer['choices']! as List).first as Map<String, Object?>;
-    final message = choice['message']! as Map<String, Object?>;
-    return parseWords(kind, message['content']! as String);
-  }
+  }) async => parseWords(kind, await _client.ask(_body(kind, played)));
 
   Map<String, Object> _body(WordKind kind, List<String> played) {
     final themes = ([

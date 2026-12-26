@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../ears.dart';
 import '../../sounds.dart';
 import '../../theme.dart';
+import '../../words/groq_theme_judge.dart';
 import '../../widgets/block.dart';
 import '../../widgets/game_card.dart';
 import '../../widgets/menu_button.dart';
@@ -29,7 +30,8 @@ class TwoLettersScreen extends StatefulWidget {
 class _TwoLettersScreenState extends State<TwoLettersScreen>
     with TickerProviderStateMixin {
   late final TwoLettersGame _game =
-      widget.game ?? TwoLettersGame(listen: Ears.listen);
+      widget.game ??
+      TwoLettersGame(listen: Ears.listen, judgeTheme: GroqThemeJudge.judge);
 
   /// Plays the draw of each round: the theme, then each letter.
   late final AnimationController _draw = AnimationController(
@@ -289,6 +291,7 @@ class _Board extends StatelessWidget {
                   pool: letterPool,
                   from: from.first,
                   value: game.firstLetter,
+                  lit: game.isHeard(game.firstLetter),
                   scale: s,
                 ),
                 SizedBox(width: 32 * s),
@@ -298,6 +301,7 @@ class _Board extends StatelessWidget {
                   pool: letterPool,
                   from: from.second,
                   value: game.secondLetter,
+                  lit: game.isHeard(game.secondLetter),
                   scale: s,
                 ),
               ],
@@ -383,6 +387,7 @@ class _LetterTile extends StatelessWidget {
     required this.pool,
     required this.from,
     required this.value,
+    required this.lit,
     required this.scale,
   });
 
@@ -391,6 +396,9 @@ class _LetterTile extends StatelessWidget {
   final List<String> pool;
   final String from;
   final String value;
+
+  /// True when the heard word has the letter.
+  final bool lit;
   final double scale;
 
   @override
@@ -404,7 +412,7 @@ class _LetterTile extends StatelessWidget {
       thickness: 12,
       radius: 36,
       pressed: impact,
-      color: Color.lerp(AppColors.text, AppColors.peach, impact)!,
+      color: Color.lerp(AppColors.text, AppColors.peach, lit ? 1 : impact)!,
       child: Container(
         width: 200 * s,
         height: 188 * s,
@@ -503,15 +511,22 @@ class _Verdict extends StatelessWidget {
             children: [
               Text('« $heard »', style: appText(48 * s, weight: 800)),
               SizedBox(width: 16 * s),
-              // The phone checks the letters; the players check the theme.
-              Icon(
-                game.hasLetters(heard)
-                    ? Icons.check_circle_rounded
-                    : Icons.cancel_rounded,
-                size: 48 * s,
-                color: game.hasLetters(heard)
-                    ? AppColors.text
-                    : AppColors.alert,
+              // Nothing when the phone does not know: the players judge.
+              SizedBox.square(
+                dimension: 48 * s,
+                child: switch (game.isRight) {
+                  null => null,
+                  true => Icon(
+                    Icons.check_circle_rounded,
+                    size: 48 * s,
+                    color: AppColors.text,
+                  ),
+                  false => Icon(
+                    Icons.cancel_rounded,
+                    size: 48 * s,
+                    color: AppColors.alert,
+                  ),
+                },
               ),
             ],
           ),
