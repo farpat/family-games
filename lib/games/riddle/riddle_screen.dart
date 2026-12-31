@@ -152,7 +152,7 @@ class _RiddleScreenState extends State<RiddleScreen> {
       if (!game.hasVoice) ...[
         SizedBox(height: 8 * s),
         Text(
-          'Ce téléphone n\'a pas de voix française : un joueur lit à voix '
+          'Cet appareil n\'a pas de voix française : un joueur lit à voix '
           'haute.',
           textAlign: TextAlign.center,
           style: appText(22 * s, weight: 600, color: AppColors.muted),

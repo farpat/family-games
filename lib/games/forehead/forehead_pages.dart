@@ -67,7 +67,7 @@ class _ForeheadWaitState extends State<ForeheadWait> {
                   child: Column(
                     children: [
                       Text(
-                        'Pose le téléphone sur ton front',
+                        'Pose l\'écran sur ton front',
                         style: appText(60 * s, weight: 800),
                       ),
                       SizedBox(height: 8 * s),

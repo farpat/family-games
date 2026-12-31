@@ -248,7 +248,7 @@ class _Clue extends StatelessWidget {
                 Icons.mic_rounded,
                 size: 56 * s,
                 color: team.buzzer,
-                semanticLabel: 'Le téléphone écoute',
+                semanticLabel: 'Le micro écoute',
               ),
               (_, true, _) => Text('Rien entendu', style: _style(s)),
               (_, _, final guess?) => Text('Pas « $guess »', style: _style(s)),

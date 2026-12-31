@@ -128,7 +128,7 @@ class _DealPageState extends State<DealPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Le téléphone est pour',
+                    'Passez l\'écran à',
                     style: appText(28 * s, color: AppColors.muted),
                   ),
                   FittedBox(
@@ -141,7 +141,7 @@ class _DealPageState extends State<DealPage> {
                   SizedBox(height: 8 * s),
                   Text(
                     _seen && !_held
-                        ? 'Ta carte est cachée, tu peux passer le téléphone.'
+                        ? 'Ta carte est cachée, tu peux passer l\'écran.'
                         : 'Cache l\'écran des autres, puis garde le doigt sur '
                               'la carte.',
                     style: appText(

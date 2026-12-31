@@ -508,7 +508,7 @@ class _Verdict extends StatelessWidget {
             Icons.mic_rounded,
             size: 56 * s,
             color: AppColors.text,
-            semanticLabel: 'Le téléphone écoute',
+            semanticLabel: 'Le micro écoute',
           )
         else if (game.unheard)
           Semantics(

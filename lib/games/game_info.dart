@@ -118,7 +118,7 @@ const impostorInfo = GameInfo(
 
 const riddleInfo = GameInfo(
   title: 'Devinettes',
-  description: 'Le téléphone lit trois indices, trouve la réponse.',
+  description: 'Écoute trois indices et trouve la réponse.',
   icon: Icons.question_mark_rounded,
   color: Color(0xFFC9CDF0),
   art: GameArt.riddle,

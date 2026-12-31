@@ -37,7 +37,7 @@ void main() {
       // The word stays hidden while the phone goes to the forehead.
       await tester.pump(const Duration(seconds: 1));
       await tester.pump(const Duration(seconds: 3));
-      expect(find.text('Pose le téléphone sur ton front'), findsOneWidget);
+      expect(find.text("Pose l'écran sur ton front"), findsOneWidget);
       await tester.pump(const Duration(seconds: 1));
       await tester.pump(const Duration(seconds: 1));
       expect(find.text('Trouvé, +1'), findsOneWidget);
