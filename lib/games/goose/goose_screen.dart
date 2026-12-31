@@ -140,7 +140,8 @@ class _GooseScreenState extends State<GooseScreen> {
                       width: double.infinity,
                       child: MenuButton(
                         scale: s,
-                        hasScore: game.hasMoved && game.phase != GoosePhase.won,
+                        asksToLeave:
+                            game.hasMoved && game.phase != GoosePhase.won,
                         loss: 'Les pions reviendront au départ.',
                       ),
                     ),

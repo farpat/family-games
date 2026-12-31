@@ -5,25 +5,29 @@ import 'package:material_ui/material_ui.dart';
 import '../theme.dart';
 import 'block.dart';
 
-/// Back to the game list. Asks first once a team has scored, so that a
-/// wrong tap does not lose the game.
+/// Back to the game list. Asks first when leaving loses something, so
+/// that a wrong tap does not lose the game.
 class MenuButton extends StatelessWidget {
   const MenuButton({
     super.key,
     required this.scale,
-    required this.hasScore,
-    this.loss = 'Les scores seront perdus.',
+    required this.asksToLeave,
+    this.loss = scoresLoss,
   });
 
+  static const scoresLoss = 'Les scores seront perdus.';
+
   final double scale;
-  final bool hasScore;
+
+  /// False when leaving loses nothing.
+  final bool asksToLeave;
 
   /// What leaving costs, under the question.
   final String loss;
 
   Future<void> _leave(BuildContext context) async {
     final navigator = Navigator.of(context);
-    if (hasScore && !await _confirm(context)) return;
+    if (asksToLeave && !await _confirm(context)) return;
     navigator.pop();
   }
 
@@ -90,7 +94,7 @@ class MenuButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return PopScope(
-      canPop: !hasScore,
+      canPop: !asksToLeave,
       // The back arrow of the phone asks the same question.
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _leave(context);

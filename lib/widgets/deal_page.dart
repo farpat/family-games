@@ -26,6 +26,7 @@ class DealPage extends StatefulWidget {
     required this.cardOf,
     required this.onDone,
     required this.doneLabel,
+    this.tvColor = AppColors.felt,
   });
 
   final GameInfo info;
@@ -38,6 +39,9 @@ class DealPage extends StatefulWidget {
 
   /// The button after the last card.
   final String doneLabel;
+
+  /// Background of the TV: the color of the team, when a team plays.
+  final Color tvColor;
 
   @override
   State<DealPage> createState() => _DealPageState();
@@ -56,7 +60,7 @@ class _DealPageState extends State<DealPage> {
 
   TvState get _board => (
     team: widget.names[_player],
-    teamColor: AppColors.felt.toARGB32(),
+    teamColor: widget.tvColor.toARGB32(),
     theme: '',
     secondsLeft: 0,
     seconds: 1,

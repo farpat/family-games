@@ -114,7 +114,7 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
                   children: [
                     Align(
                       alignment: Alignment.centerLeft,
-                      child: MenuButton(scale: s, hasScore: false),
+                      child: MenuButton(scale: s, asksToLeave: false),
                     ),
                     SizedBox(height: 20 * s),
                     Expanded(

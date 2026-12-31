@@ -94,7 +94,7 @@ class _HangmanScreenState extends State<HangmanScreen> {
                   children: [
                     SizedBox(
                       width: double.infinity,
-                      child: MenuButton(scale: s, hasScore: game.hasScore),
+                      child: MenuButton(scale: s, asksToLeave: game.hasScore),
                     ),
                     SizedBox(height: 12 * s),
                     Text(game.team.name, style: appText(28 * s)),

@@ -88,6 +88,7 @@ class _OneWordScreenState extends State<OneWordScreen> {
             players: [game.turn.index],
             cardOf: (_, scale) => _card(game, scale),
             doneLabel: 'On joue',
+            tvColor: game.turn.band,
             onDone: game.play,
           );
         }
@@ -98,6 +99,7 @@ class _OneWordScreenState extends State<OneWordScreen> {
             players: [game.turn.index],
             cardOf: (_, scale) => _card(game, scale),
             doneLabel: 'Reprendre la partie',
+            tvColor: game.turn.band,
             onDone: () => setState(() => _peeking = false),
           );
         }

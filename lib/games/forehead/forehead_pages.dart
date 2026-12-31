@@ -59,7 +59,7 @@ class _ForeheadWaitState extends State<ForeheadWait> {
             children: [
               Align(
                 alignment: Alignment.centerLeft,
-                child: MenuButton(scale: s, hasScore: widget.game.hasScore),
+                child: MenuButton(scale: s, asksToLeave: widget.game.hasScore),
               ),
               Expanded(
                 child: FittedBox(

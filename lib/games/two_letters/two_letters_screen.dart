@@ -248,7 +248,7 @@ class _Board extends StatelessWidget {
                 Expanded(
                   child: Align(
                     alignment: Alignment.centerLeft,
-                    child: MenuButton(scale: s, hasScore: game.hasScore),
+                    child: MenuButton(scale: s, asksToLeave: game.hasScore),
                   ),
                 ),
                 Text(

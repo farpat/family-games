@@ -163,7 +163,20 @@ class _TurnGameScreenState extends State<TurnGameScreen>
 
   /// The TV board follows the turn while the word is on the phone.
   void _sendToTv() {
-    if (_wordShown) TvLink.show(_board);
+    if (_wordShown || _isPeeking) TvLink.show(_board);
+  }
+
+  /// True while the player holds the button to see the word again.
+  bool _isPeeking = false;
+
+  Future<void> _coverPeek() {
+    _isPeeking = true;
+    return SecretScreen.cover(_board);
+  }
+
+  void _uncoverPeek() {
+    _isPeeking = false;
+    SecretScreen.uncover();
   }
 
   /// The TV is covered first, then the word is drawn.
@@ -240,7 +253,8 @@ class _TurnGameScreenState extends State<TurnGameScreen>
                   game: _game,
                   clock: _clock,
                   scale: s,
-                  board: () => _board,
+                  onPeekStart: _coverPeek,
+                  onPeekEnd: _uncoverPeek,
                 ),
           TurnPhase.result => _Result(
             game: _game,
@@ -283,7 +297,7 @@ class _WithMenu extends StatelessWidget {
       children: [
         Align(
           alignment: Alignment.centerLeft,
-          child: MenuButton(scale: scale, hasScore: game.hasScore),
+          child: MenuButton(scale: scale, asksToLeave: game.hasScore),
         ),
         Expanded(child: Center(child: child)),
       ],
@@ -365,7 +379,7 @@ class _Ready extends StatelessWidget {
         child: Column(
           children: [
             Row(
-              children: [MenuButton(scale: s, hasScore: game.hasScore)],
+              children: [MenuButton(scale: s, asksToLeave: game.hasScore)],
             ),
             Expanded(
               child: Center(
@@ -483,10 +497,13 @@ class _Playing extends StatefulWidget {
     required this.game,
     required this.clock,
     required this.scale,
-    required this.board,
+    required this.onPeekStart,
+    required this.onPeekEnd,
   });
 
-  final TvState Function() board;
+  /// Covers the TV: the word is drawn once this is done.
+  final Future<void> Function() onPeekStart;
+  final VoidCallback onPeekEnd;
   final TurnGameScreen widget;
   final TurnGame game;
   final AnimationController clock;
@@ -503,7 +520,7 @@ class _PlayingState extends State<_Playing> {
 
   Future<void> _startPeek() async {
     _held = true;
-    await SecretScreen.cover(widget.board());
+    await widget.onPeekStart();
     if (mounted && _held) setState(() => _peeking = true);
   }
 
@@ -511,12 +528,12 @@ class _PlayingState extends State<_Playing> {
     _held = false;
     if (!mounted) return;
     setState(() => _peeking = false);
-    SecretScreen.uncover();
+    widget.onPeekEnd();
   }
 
   @override
   void dispose() {
-    if (_held) SecretScreen.uncover();
+    if (_held) widget.onPeekEnd();
     super.dispose();
   }
 
@@ -544,7 +561,13 @@ class _PlayingState extends State<_Playing> {
             children: [
               SizedBox(
                 width: double.infinity,
-                child: MenuButton(scale: s, hasScore: game.hasScore),
+                child: MenuButton(
+                  scale: s,
+                  asksToLeave: true,
+                  loss: game.hasScore
+                      ? MenuButton.scoresLoss
+                      : 'Le tour sera perdu.',
+                ),
               ),
               if (widget.clockBeside)
                 // The sheet takes all the room on the right; the band colour

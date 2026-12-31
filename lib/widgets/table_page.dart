@@ -49,7 +49,7 @@ class TablePage extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  MenuButton(scale: s, hasScore: asksToLeave, loss: loss),
+                  MenuButton(scale: s, asksToLeave: asksToLeave, loss: loss),
                   const Spacer(),
                   ?action,
                 ],
