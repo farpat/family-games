@@ -5,15 +5,9 @@ import 'package:family_games/words/secret_word.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  /// A game on [word], where the phone hears [answers] one after the other.
-  OneWordGame game({
-    String word = 'Plage',
-    List<List<String>?> answers = const [],
-  }) {
-    final heard = [...answers];
+  OneWordGame game() {
     final game = OneWordGame(
-      listen: () async => heard.isEmpty ? null : heard.removeAt(0),
-      freshWord: () => SecretWord('Lieu', word),
+      freshWord: () => const SecretWord('Lieu', 'Plage'),
     );
     addTearDown(game.dispose);
     return game
@@ -34,33 +28,19 @@ void main() {
     expect(oneWordBank.map((card) => card.word), contains(oneWord.word));
   });
 
-  test('the phone gives the points when it hears the word', () async {
-    final oneWord = game(
-      answers: [
-        ['je dirais la plage'],
-      ],
-    );
-    await oneWord.hear();
+  test('the word found at the first clue gives all the points', () {
+    final oneWord = game()..found();
     expect(oneWord.phase, OneWordPhase.result);
     expect(oneWord.scorer, Team.blue);
     expect(oneWord.scores, {Team.blue: 5, Team.red: 0});
   });
 
-  test('each clue spent gives one point less to the same team', () async {
-    final oneWord = game(
-      answers: [
-        ['sable'],
-        ['mer'],
-        ['plage'],
-      ],
-    );
-    await oneWord.hear();
-    expect(oneWord.wrongGuess, 'sable');
-    expect(oneWord.wrongs, 1);
+  test('each clue spent gives one point less to the same team', () {
+    final oneWord = game()..miss();
     expect((oneWord.turn, oneWord.points), (Team.blue, 4));
-    await oneWord.hear();
+    oneWord.miss();
     expect((oneWord.turn, oneWord.points), (Team.blue, 3));
-    await oneWord.hear();
+    oneWord.found();
     expect(oneWord.scores, {Team.blue: 3, Team.red: 0});
   });
 
@@ -70,46 +50,18 @@ void main() {
     expect(oneWord.scores, {Team.blue: 0, Team.red: 0});
   });
 
-  test('when the phone hears nothing, the players judge', () async {
-    final oneWord = game(answers: [null, null]);
-    await oneWord.hear();
-    expect(oneWord.unheard, isTrue);
-    oneWord.judge(right: false);
-    expect((oneWord.turn, oneWord.points), (Team.blue, 4));
-    await oneWord.hear();
-    oneWord.judge(right: true);
-    expect(oneWord.scores, {Team.blue: 4, Team.red: 0});
-  });
-
-  test('after the last clue, the team scores nothing', () async {
-    final oneWord = game(
-      answers: [
-        for (var clue = 0; clue < OneWordGame.firstPoints; clue++) ['mer'],
-      ],
-    );
+  test('after the last clue, the team scores nothing', () {
+    final oneWord = game();
     for (var clue = 0; clue < OneWordGame.firstPoints; clue++) {
-      await oneWord.hear();
+      oneWord.miss();
     }
     expect(oneWord.phase, OneWordPhase.result);
     expect(oneWord.scorer, isNull);
     expect(oneWord.scores, {Team.blue: 0, Team.red: 0});
   });
 
-  test('a late answer of the phone is forgotten', () async {
-    final oneWord = game(
-      answers: [
-        ['plage'],
-      ],
-    );
-    final hearing = oneWord.hear();
-    oneWord.forbidden();
-    await hearing;
-    expect(oneWord.scorer, isNull);
-    expect(oneWord.scores[Team.blue], 0);
-  });
-
   test('the other team plays the next word', () {
-    final oneWord = game()..judge(right: true);
+    final oneWord = game()..found();
     oneWord.next();
     expect(oneWord.phase, OneWordPhase.deal);
     expect(oneWord.turn, Team.red);
@@ -118,13 +70,13 @@ void main() {
   test('the goal wins once both teams played as many words', () {
     final oneWord = game();
     oneWord.scores[Team.blue] = OneWordGame.goal - 5;
-    oneWord.judge(right: true);
+    oneWord.found();
     // Red still plays its word.
     expect(oneWord.winner, isNull);
     oneWord
       ..next()
       ..play()
-      ..judge(right: true);
+      ..found();
     expect(oneWord.winner, Team.blue);
     oneWord.next();
     expect(oneWord.winner, isNull);
@@ -136,10 +88,10 @@ void main() {
     oneWord.scores[Team.blue] = OneWordGame.goal - 5;
     oneWord.scores[Team.red] = OneWordGame.goal - 5;
     oneWord
-      ..judge(right: true)
+      ..found()
       ..next()
       ..play()
-      ..judge(right: true);
+      ..found();
     expect(oneWord.winner, isNull);
   });
 

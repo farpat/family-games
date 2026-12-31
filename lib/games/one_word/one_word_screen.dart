@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../ears.dart';
 import '../../sounds.dart';
 import '../../theme.dart';
 import '../../widgets/block.dart';
@@ -15,7 +14,7 @@ import '../team.dart';
 import 'one_word_game.dart';
 
 /// The phone shows the word to the player who gives the clues, then lies on
-/// the table: it listens to the answers and keeps the score.
+/// the table and keeps the score: the players say if the answer is right.
 class OneWordScreen extends StatefulWidget {
   const OneWordScreen({super.key, this.game});
 
@@ -30,20 +29,16 @@ class _OneWordScreenState extends State<OneWordScreen> {
   late final OneWordGame _game =
       widget.game ??
       OneWordGame(
-        listen: Ears.listen,
         played: PlayedCards.saved(oneWordInfo.art.name),
         freshWord: () => WordStock.shared.take(WordKind.oneWord),
       );
 
-  int _wrongs = 0;
   OneWordPhase _phase = OneWordPhase.deal;
 
   /// True while a player who forgot the word sees it again.
   bool _peeking = false;
 
   void _onGameChanged() {
-    if (_game.wrongs > _wrongs) Sound.wrong.play();
-    _wrongs = _game.wrongs;
     if (_game.phase == _phase) return;
     _phase = _game.phase;
     if (_phase == OneWordPhase.result) {
@@ -60,13 +55,11 @@ class _OneWordScreenState extends State<OneWordScreen> {
   void initState() {
     super.initState();
     _game.addListener(_onGameChanged);
-    Ears.prepare();
     _game.start();
   }
 
   @override
   void dispose() {
-    Ears.stop();
     _game.removeListener(_onGameChanged);
     if (widget.game == null) _game.dispose();
     super.dispose();
@@ -176,56 +169,33 @@ class _Clue extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = scale;
     final team = game.turn;
-    final List<Widget> buttons;
-    if (game.listening) {
-      buttons = [];
-    } else if (game.unheard) {
-      buttons = [
-        _button('Répéter', Icons.mic_rounded, game.hear, s),
-        SizedBox(width: 16 * s),
-        _button(
-          'Raté',
-          Icons.close_rounded,
-          () {
-            Sound.wrong.play();
-            game.judge(right: false);
-          },
-          s,
-          color: AppColors.alert,
-        ),
-        SizedBox(width: 40 * s),
-        _button(
-          'Bonne réponse',
-          Icons.check_rounded,
-          () => game.judge(right: true),
-          s,
-          color: AppColors.paper,
-        ),
-      ];
-    } else {
-      buttons = [
-        _button('Revoir le mot', Icons.visibility_rounded, onPeek, s),
-        SizedBox(width: 16 * s),
-        _button(
-          'Indice interdit',
-          Icons.block_rounded,
-          () {
-            Sound.wrong.play();
-            game.forbidden();
-          },
-          s,
-          color: AppColors.alert,
-        ),
-        SizedBox(width: 40 * s),
-        _button(
-          'Écouter la réponse',
-          Icons.mic_rounded,
-          game.hear,
-          s,
-          color: AppColors.paper,
-        ),
-      ];
-    }
+    final buttons = [
+      _button('Revoir le mot', Icons.visibility_rounded, onPeek, s),
+      SizedBox(width: 16 * s),
+      _button(
+        'Indice interdit',
+        Icons.block_rounded,
+        () {
+          Sound.wrong.play();
+          game.forbidden();
+        },
+        s,
+        color: AppColors.alert,
+      ),
+      SizedBox(width: 40 * s),
+      _button('Raté', Icons.close_rounded, () {
+        Sound.wrong.play();
+        game.miss();
+      }, s),
+      SizedBox(width: 16 * s),
+      _button(
+        'Trouvé',
+        Icons.check_rounded,
+        game.found,
+        s,
+        color: AppColors.paper,
+      ),
+    ];
     return Column(
       children: [
         const Spacer(),
@@ -238,24 +208,6 @@ class _Clue extends StatelessWidget {
           game.points == 1 ? '1 point' : '${game.points} points',
           style: appText(40 * s, weight: 700, color: oneWordInfo.color),
         ),
-        SizedBox(height: 24 * s),
-        SizedBox(
-          height: 60 * s,
-          child: Semantics(
-            liveRegion: true,
-            child: switch ((game.listening, game.unheard, game.wrongGuess)) {
-              (true, _, _) => Icon(
-                Icons.mic_rounded,
-                size: 56 * s,
-                color: team.buzzer,
-                semanticLabel: 'Le micro écoute',
-              ),
-              (_, true, _) => Text('Rien entendu', style: _style(s)),
-              (_, _, final guess?) => Text('Pas « $guess »', style: _style(s)),
-              _ => null,
-            },
-          ),
-        ),
         const Spacer(),
         FittedBox(
           fit: BoxFit.scaleDown,
@@ -264,9 +216,6 @@ class _Clue extends StatelessWidget {
       ],
     );
   }
-
-  static TextStyle _style(double s) =>
-      appText(34 * s, weight: 800, color: AppColors.muted);
 }
 
 /// The word, who scored, and the next word or the winner.
