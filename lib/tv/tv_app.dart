@@ -73,9 +73,9 @@ class _Board extends StatelessWidget {
         color: Color(state['teamColor']! as int),
         child: Padding(
           padding: EdgeInsets.all(40 * s),
-          child: Center(
+          // As big as the TV allows: it is read from the couch.
+          child: SizedBox.expand(
             child: FittedBox(
-              fit: BoxFit.scaleDown,
               child: !playing
                   ? Column(
                       children: [
@@ -83,7 +83,11 @@ class _Board extends StatelessWidget {
                         SizedBox(height: 16 * s),
                         Text(
                           state['waiting']! as String,
-                          style: appText(44 * s, color: AppColors.muted),
+                          style: appText(
+                            52 * s,
+                            weight: 600,
+                            color: AppColors.muted,
+                          ),
                         ),
                       ],
                     )
@@ -106,7 +110,7 @@ class _Board extends StatelessWidget {
                               team,
                               style: theme.isEmpty
                                   ? appText(80 * s, weight: 800)
-                                  : appText(40 * s),
+                                  : appText(60 * s, weight: 800),
                             ),
                             if (theme.isNotEmpty) ...[
                               SizedBox(height: 16 * s),

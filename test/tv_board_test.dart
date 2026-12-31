@@ -2,6 +2,7 @@ import 'package:family_games/games/drawing/drawing_screen.dart';
 import 'package:family_games/games/mimes/mimes_screen.dart';
 import 'package:family_games/games/one_word/one_word_screen.dart';
 import 'package:family_games/games/team.dart';
+import 'package:family_games/tv/tv_app.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -85,4 +86,49 @@ void main() {
     await openGame(tester, const OneWordScreen());
     expect(boards.last['teamColor'], Team.blue.band.toARGB32());
   });
+
+  for (final (name, playing, theme) in [
+    ('the wait', false, ''),
+    ('a turn', true, ''),
+    ('a turn with a theme', true, 'Mer'),
+  ]) {
+    testWidgets('$name fills the TV, to be read from the couch', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1920, 1080);
+      tester.view.devicePixelRatio = 2;
+      addTearDown(tester.view.reset);
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('family_games/tv_state'),
+        (call) async => <Object?, Object?>{
+          // Short: the letters of the test font are very wide.
+          'team': 'Léa',
+          'teamColor': Team.blue.band.toARGB32(),
+          'playing': playing,
+          'waiting': 'attend',
+          'seconds': 60,
+          'secondsLeft': 42,
+          'found': playing ? 3 : -1,
+          'theme': theme,
+        },
+      );
+      await tester.pumpWidget(const TvApp());
+      await tester.pumpAndSettle();
+
+      final board = tester.getRect(find.byType(FittedBox).first);
+      final drawn = tester.getRect(
+        find
+            .descendant(
+              of: find.byType(FittedBox).first,
+              matching: find.byWidgetPredicate((widget) => widget is Flex),
+            )
+            .first,
+      );
+      expect(board.width, greaterThan(960 * 0.85));
+      expect(
+        drawn.width > board.width * 0.99 || drawn.height > board.height * 0.99,
+        isTrue,
+      );
+    });
+  }
 }
