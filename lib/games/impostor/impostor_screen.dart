@@ -7,13 +7,13 @@ import '../../theme.dart';
 import '../../widgets/block.dart';
 import '../../widgets/deal_page.dart';
 import '../../widgets/name_grid.dart';
-import '../../widgets/players_page.dart';
 import '../../widgets/table_page.dart';
 import '../../words/word_kind.dart';
 import '../../words/played_cards.dart';
 import '../../words/word_stock.dart';
 import '../game_info.dart';
 import 'impostor_game.dart';
+import 'players_page.dart';
 
 /// Only the cards are secret: the TV mirrors every other page.
 class ImpostorScreen extends StatefulWidget {
@@ -31,14 +31,19 @@ class _ImpostorScreenState extends State<ImpostorScreen> {
   ImpostorGame? _game;
   bool _peeking = false;
 
-  void _start(List<String> names) => setState(
-    () => _game = ImpostorGame(
+  /// Kept when the players change, null for the advised number.
+  int? _chosenTours;
+
+  void _start(List<String> names, int tours, int? chosenTours) => setState(() {
+    _chosenTours = chosenTours;
+    _game = ImpostorGame(
       names: names,
+      tours: tours,
       random: widget.random,
       played: PlayedCards.saved(impostorInfo.art.name),
       freshPair: () => WordStock.shared.take(WordKind.impostor),
-    ),
-  );
+    );
+  });
 
   void _changePlayers() {
     final game = _game;
@@ -61,11 +66,7 @@ class _ImpostorScreenState extends State<ImpostorScreen> {
   Widget build(BuildContext context) {
     final game = _game;
     if (game == null) {
-      return PlayersPage(
-        info: impostorInfo,
-        fewest: ImpostorGame.fewestPlayers,
-        onStart: _start,
-      );
+      return PlayersPage(tours: _chosenTours, onStart: _start);
     }
     final s = scaleOf(context, designHeight: 600);
     Widget cardOf(int player, double scale) => _card(game, player, scale);
@@ -95,6 +96,10 @@ class _ImpostorScreenState extends State<ImpostorScreen> {
         ImpostorPhase.vote => TablePage(
           info: impostorInfo,
           child: _vote(game, s),
+        ),
+        ImpostorPhase.wrong => TablePage(
+          info: impostorInfo,
+          child: _wrong(game, s),
         ),
         ImpostorPhase.result => TablePage(
           info: impostorInfo,
@@ -130,6 +135,11 @@ class _ImpostorScreenState extends State<ImpostorScreen> {
 
   Widget _talk(ImpostorGame game, double s) => Column(
     children: [
+      Text(switch (game) {
+        ImpostorGame(tours: 1) => 'Un seul tour, puis on vote',
+        _ when game.tour == game.tours => 'Dernier tour',
+        _ => 'Tour ${game.tour} sur ${game.tours}',
+      }, style: appText(40 * s, weight: 700, color: impostorInfo.color)),
       Text(
         '${game.names[game.first]} commence',
         style: appText(68 * s, weight: 800),
@@ -171,19 +181,46 @@ class _ImpostorScreenState extends State<ImpostorScreen> {
       ),
       SizedBox(height: 30 * s),
       NameGrid(
-        names: game.names,
+        names: [for (final player in game.playersIn) game.names[player]],
         scale: s,
-        onPick: (player) => _accuse(game, player),
+        onPick: (index) => _accuse(game, game.playersIn[index]),
       ),
       SizedBox(height: 26 * s),
       BlockButton(
-        label: 'Égalité, encore un tour',
+        label: 'Égalité, on refait ce tour',
         icon: Icons.refresh_rounded,
         scale: s,
         onPressed: game.talkAgain,
       ),
     ],
   );
+
+  /// The words stay secret: the impostor may not know their role yet.
+  Widget _wrong(ImpostorGame game, double s) {
+    final player = game.names[game.accused!];
+    return Column(
+      children: [
+        Text(
+          'Raté, ce n\'était pas $player !',
+          style: appText(60 * s, weight: 800, color: impostorInfo.color),
+        ),
+        SizedBox(height: 8 * s),
+        Text(
+          '$player sort de la manche, sans dire son mot.',
+          style: appText(36 * s, weight: 600),
+        ),
+        SizedBox(height: 40 * s),
+        BlockButton(
+          label: 'Tour suivant',
+          icon: Icons.arrow_forward_rounded,
+          color: AppColors.paper,
+          fontSize: 34,
+          scale: s,
+          onPressed: game.nextTour,
+        ),
+      ],
+    );
+  }
 
   Widget _result(ImpostorGame game, double s) {
     final impostor = game.names[game.impostor];

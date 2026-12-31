@@ -1,3 +1,6 @@
+import 'dart:math';
+
+import 'package:family_games/games/impostor/impostor_screen.dart';
 import 'package:family_games/main.dart';
 import 'package:family_games/player_names.dart';
 import 'package:family_games/widgets/deal_page.dart';
@@ -83,6 +86,8 @@ void main() {
       final tv = listenTv(tester);
       await open(tester, "L'imposteur");
       await tester.enterText(find.byType(TextField).first, 'Léa');
+      // An empty field goes, never the typed name.
+      await press(tester, '-');
       await press(tester, 'Distribuer les cartes');
       await deal(
         tester,
@@ -101,6 +106,33 @@ void main() {
       expect(find.textContaining("L'imposteur, c'était"), findsOneWidget);
       await press(tester, 'Manche suivante');
       expect(find.text('Garde le doigt appuyé'), findsOneWidget);
+    });
+
+    testWidgets('a wrong vote gives another tour at $size', (tester) async {
+      setSize(tester);
+      final tv = listenTv(tester);
+      await tester.pumpWidget(
+        MaterialApp(home: ImpostorScreen(random: Random(1))),
+      );
+      await press(tester, 'Distribuer les cartes');
+      await deal(
+        tester,
+        [for (var i = 1; i <= 4; i++) 'Joueur $i'],
+        'Tout le monde a vu',
+        tv,
+      );
+
+      // The seed says who the impostor is: Joueur 1 is not.
+      expect(find.text('Tour 1 sur 2'), findsOneWidget);
+      await press(tester, 'On vote');
+      await press(tester, 'Joueur 1');
+      expect(find.text("Raté, ce n'était pas Joueur 1 !"), findsOneWidget);
+      await press(tester, 'Tour suivant');
+      expect(find.text('Dernier tour'), findsOneWidget);
+      await press(tester, 'On vote');
+      expect(find.text('Joueur 1'), findsNothing);
+      await press(tester, 'Joueur 2');
+      expect(find.textContaining("L'imposteur, c'était"), findsOneWidget);
     });
 
     testWidgets('the riddles speak at $size', (tester) async {

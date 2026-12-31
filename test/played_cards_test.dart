@@ -72,6 +72,7 @@ void main() {
       'impostor': (played) {
         final game = ImpostorGame(
           names: ['A', 'B', 'C'],
+          tours: 1,
           played: played,
           random: FirstChoice(),
         );

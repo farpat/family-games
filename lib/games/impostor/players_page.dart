@@ -1,27 +1,22 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../games/game_info.dart';
-import '../player_names.dart';
-import '../theme.dart';
-import 'block.dart';
-import 'table_page.dart';
+import '../../player_names.dart';
+import '../../theme.dart';
+import '../../widgets/block.dart';
+import '../../widgets/table_page.dart';
+import '../game_info.dart';
+import 'impostor_game.dart';
 
-/// Who plays, in the order of the table: the phone goes round in this order.
+/// How many play and in how many tours, then who, in the order of the table:
+/// the phone goes round in this order.
 class PlayersPage extends StatefulWidget {
-  const PlayersPage({
-    super.key,
-    required this.info,
-    required this.fewest,
-    required this.onStart,
-  });
+  const PlayersPage({super.key, this.tours, required this.onStart});
 
-  static const most = 10;
+  /// The tours of the last game, when the players chose them.
+  final int? tours;
 
-  final GameInfo info;
-
-  /// With fewer players, the game makes no sense.
-  final int fewest;
-  final void Function(List<String> names) onStart;
+  /// [chosenTours] is null when the players kept the advised number.
+  final void Function(List<String> names, int tours, int? chosenTours) onStart;
 
   @override
   State<PlayersPage> createState() => _PlayersPageState();
@@ -32,12 +27,30 @@ class _PlayersPageState extends State<PlayersPage> {
     for (final name in _firstNames()) TextEditingController(text: name),
   ];
 
+  late int? _chosenTours = widget.tours;
+
+  List<int> get _tourChoices => ImpostorGame.tourChoices(_fields.length);
+
+  int get _tours => _tourChoices.contains(_chosenTours)
+      ? _chosenTours!
+      : ImpostorGame.toursFor(_fields.length);
+
   List<String> _firstNames() {
     final saved = PlayerNames.shared.load();
-    return [...saved, for (var i = saved.length; i < widget.fewest; i++) ''];
+    return saved.isEmpty
+        ? List.filled(ImpostorGame.usualPlayers, '')
+        : List.of(saved);
   }
 
   void _add() => setState(() => _fields.add(TextEditingController()));
+
+  /// A field with no name goes first: a typed name is not lost for nothing.
+  void _removeOne() => _remove(
+    _fields.lastWhere(
+      (field) => field.text.trim().isEmpty,
+      orElse: () => _fields.last,
+    ),
+  );
 
   void _remove(TextEditingController field) {
     setState(() => _fields.remove(field));
@@ -49,7 +62,7 @@ class _PlayersPageState extends State<PlayersPage> {
     FocusManager.instance.primaryFocus?.unfocus();
     final typed = [for (final field in _fields) field.text.trim()];
     PlayerNames.shared.save(typed);
-    widget.onStart(cleanNames(typed));
+    widget.onStart(cleanNames(typed), _tours, _chosenTours);
   }
 
   @override
@@ -64,14 +77,14 @@ class _PlayersPageState extends State<PlayersPage> {
   Widget build(BuildContext context) {
     final s = scaleOf(context, designHeight: 600);
     return TablePage(
-      info: widget.info,
+      info: impostorInfo,
       asksToLeave: false,
       shrinks: false,
       // On top: the keyboard never hides it.
       action: BlockButton(
         label: 'Distribuer les cartes',
         icon: Icons.play_arrow_rounded,
-        color: widget.info.color,
+        color: impostorInfo.color,
         fontSize: 26,
         scale: s,
         onPressed: _start,
@@ -79,14 +92,22 @@ class _PlayersPageState extends State<PlayersPage> {
       child: SingleChildScrollView(
         child: Column(
           children: [
-            Text('Qui joue ?', style: appText(48 * s, weight: 800)),
-            SizedBox(height: 4 * s),
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 96 * s,
+              runSpacing: 16 * s,
+              children: [
+                _Setting(label: 'Joueurs', scale: s, child: _playerCount(s)),
+                _Setting(label: 'Tours', scale: s, child: _tourCount(s)),
+              ],
+            ),
+            SizedBox(height: 28 * s),
             Text(
               'Écrivez les prénoms, dans l\'ordre de la table.',
               textAlign: TextAlign.center,
               style: appText(24 * s, weight: 600, color: AppColors.muted),
             ),
-            SizedBox(height: 20 * s),
+            SizedBox(height: 16 * s),
             Wrap(
               alignment: WrapAlignment.center,
               crossAxisAlignment: WrapCrossAlignment.center,
@@ -98,32 +119,125 @@ class _PlayersPageState extends State<PlayersPage> {
                     key: ObjectKey(field),
                     controller: field,
                     number: index + 1,
-                    color: widget.info.color,
                     scale: s,
                     last: index == _fields.length - 1,
-                    onRemove: _fields.length > widget.fewest
+                    onRemove: _fields.length > ImpostorGame.fewestPlayers
                         ? () => _remove(field)
                         : null,
                   ),
               ],
             ),
-            if (_fields.length < PlayersPage.most) ...[
-              SizedBox(height: 28 * s),
-              BlockButton(
-                label: 'Ajouter un joueur',
-                icon: Icons.person_add_rounded,
-                fontSize: 26,
-                scale: s,
-                onPressed: _add,
-              ),
-            ],
-            // Room for the thickness of the button.
             SizedBox(height: 12 * s),
           ],
         ),
       ),
     );
   }
+
+  Widget _playerCount(double s) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      _StepButton(
+        sign: '-',
+        label: 'Un joueur de moins',
+        scale: s,
+        onPressed: _fields.length > ImpostorGame.fewestPlayers
+            ? _removeOne
+            : null,
+      ),
+      SizedBox(
+        width: 84 * s,
+        child: Text(
+          '${_fields.length}',
+          textAlign: TextAlign.center,
+          style: appText(48 * s, weight: 800, height: 1),
+        ),
+      ),
+      _StepButton(
+        sign: '+',
+        label: 'Un joueur de plus',
+        scale: s,
+        onPressed: _fields.length < ImpostorGame.mostPlayers ? _add : null,
+      ),
+    ],
+  );
+
+  Widget _tourCount(double s) => Row(
+    mainAxisSize: MainAxisSize.min,
+    spacing: 12 * s,
+    children: [
+      for (final tours in _tourChoices)
+        Semantics(
+          selected: tours == _tours,
+          child: BlockButton(
+            label: '$tours',
+            // Not by the color alone.
+            icon: tours == _tours ? Icons.check_rounded : null,
+            color: tours == _tours ? AppColors.paper : AppColors.wood,
+            scale: s,
+            onPressed: () => setState(() => _chosenTours = tours),
+          ),
+        ),
+    ],
+  );
+}
+
+class _Setting extends StatelessWidget {
+  const _Setting({
+    required this.label,
+    required this.scale,
+    required this.child,
+  });
+
+  final String label;
+  final double scale;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Text(label, style: appText(34 * scale, weight: 800)),
+      SizedBox(height: 10 * scale),
+      child,
+    ],
+  );
+}
+
+class _StepButton extends StatelessWidget {
+  const _StepButton({
+    required this.sign,
+    required this.label,
+    required this.scale,
+    required this.onPressed,
+  });
+
+  final String sign;
+
+  /// Read by a screen reader.
+  final String label;
+  final double scale;
+
+  /// Null at the limit: the button goes, its place stays.
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => Visibility.maintain(
+    visible: onPressed != null,
+    child: Semantics(
+      button: true,
+      label: label,
+      onTap: onPressed,
+      excludeSemantics: true,
+      child: BlockButton(
+        label: sign,
+        fontSize: 32,
+        verticalPadding: 12,
+        scale: scale,
+        onPressed: onPressed ?? () {},
+      ),
+    ),
+  );
 }
 
 class _NameField extends StatelessWidget {
@@ -131,7 +245,6 @@ class _NameField extends StatelessWidget {
     super.key,
     required this.controller,
     required this.number,
-    required this.color,
     required this.scale,
     required this.last,
     required this.onRemove,
@@ -141,7 +254,6 @@ class _NameField extends StatelessWidget {
 
   /// The place of the player around the table, from 1.
   final int number;
-  final Color color;
   final double scale;
   final bool last;
 
@@ -162,7 +274,7 @@ class _NameField extends StatelessWidget {
             SizedBox(width: 12 * s),
             CircleAvatar(
               radius: 23 * s,
-              backgroundColor: color,
+              backgroundColor: impostorInfo.color,
               child: Text(
                 '$number',
                 semanticsLabel: 'Joueur $number',
