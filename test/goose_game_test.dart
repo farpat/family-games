@@ -120,6 +120,18 @@ void main() {
       'Dites 10 animaux en 15 secondes',
       'Dites 10 animaux en 15 secondes',
     ),
+    // Round numbers only: nobody counts 23 seconds.
+    (
+      'Reste 15 secondes sans cligner des yeux',
+      'Reste 25 secondes sans cligner des yeux',
+      'Reste 30 secondes sans cligner des yeux',
+    ),
+    // More would make a child fall.
+    (
+      'Tourne 5 fois sur toi-même',
+      'Tourne 5 fois sur toi-même',
+      'Tourne 5 fois sur toi-même',
+    ),
   ]) {
     test('"$action" gets harder', () {
       expect(harden(action, 1), action);
