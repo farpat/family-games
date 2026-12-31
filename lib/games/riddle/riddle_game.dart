@@ -15,6 +15,7 @@ class RiddleGame extends ChangeNotifier {
     required this.say,
     required this.silence,
     this.listen = _deaf,
+    this.stopListening = _nothing,
     this.freshRiddle,
     PlayedCards? played,
     Random? random,
@@ -29,6 +30,11 @@ class RiddleGame extends ChangeNotifier {
 
   /// What the phone heard after a buzz, best guess first. Null: nothing.
   final Future<List<String>?> Function() listen;
+
+  static void _nothing() {}
+
+  /// The players decided before the phone heard: the microphone closes.
+  final void Function() stopListening;
 
   /// Time to think after each clue.
   static const thinking = Duration(seconds: 12);
@@ -82,8 +88,15 @@ class RiddleGame extends ChangeNotifier {
   /// True while the phone listens to the answer.
   bool listening = false;
 
-  /// Wrong answers heard by the phone, for the screen to play a sound.
-  int wrongs = 0;
+  /// What the phone heard, for everyone to see. Null: nothing heard.
+  String? heard;
+
+  /// What the phone thinks of the heard answer, null when it heard nothing.
+  /// The players have the last word.
+  bool? get isRight => switch (heard) {
+    null => null,
+    final heard => saysAnswer(_answer, [heard]),
+  };
 
   /// True once the answer is shown, for the players to judge.
   bool revealed = false;
@@ -144,28 +157,28 @@ class RiddleGame extends ChangeNotifier {
   }
 
   Future<void> _hear() async {
-    final team = buzzed!;
     listening = true;
+    heard = null;
     notifyListeners();
-    final speech = _speech;
+    final speech = ++_speech;
     final sentences = await listen();
-    if (speech != _speech || buzzed != team) return;
+    if (speech != _speech) return;
     listening = false;
-    if (sentences != null && saysAnswer(_answer, sentences)) {
-      return found(team);
-    }
-    final guess = sentences?.firstOrNull ?? '';
-    if (guess.isEmpty) return notifyListeners();
-    // A wrong answer: the game goes on by itself, for both teams.
-    wrongs++;
-    lockedOut = team;
-    _clearBuzz();
-    _play(before: 'Non, pas « $guess ». ');
+    // The guess with the answer, if the phone has one.
+    final guess =
+        sentences
+            ?.where((sentence) => saysAnswer(_answer, [sentence]))
+            .firstOrNull ??
+        sentences?.firstOrNull;
+    heard = (guess?.isEmpty ?? true) ? null : guess;
+    notifyListeners();
   }
 
-  /// The answer was wrong: the clue is said again and the game goes on.
+  /// The answer was wrong: the clue is said again and the game goes on. Once
+  /// everyone has seen the answer, the riddle ends.
   void miss() {
-    if (buzzed == null || revealed) return;
+    if (buzzed == null) return;
+    if (revealed) return _end('La réponse était : $_answer');
     lockedOut = buzzed;
     _clearBuzz();
     _play();
@@ -173,22 +186,23 @@ class RiddleGame extends ChangeNotifier {
 
   /// Shows the answer: the players judge what the phone did not get.
   void reveal() {
-    if (buzzed == null || listening) return;
+    if (buzzed == null) return;
+    _stopHearing();
     revealed = true;
     notifyListeners();
   }
 
-  void judge({required bool right}) {
-    final team = buzzed;
-    if (team == null || !revealed) return;
-    if (right) return found(team);
-    _end('La réponse était : $_answer');
+  /// A late answer of the phone is forgotten.
+  void _stopHearing() {
+    _speech++;
+    if (listening) stopListening();
+    listening = false;
   }
 
   void _clearBuzz() {
-    _speech++;
+    _stopHearing();
     buzzed = null;
-    listening = false;
+    heard = null;
     revealed = false;
   }
 
@@ -217,13 +231,12 @@ class RiddleGame extends ChangeNotifier {
     if (!over && buzzed == null) _play();
   }
 
-  Future<void> _play({String before = ''}) async {
+  Future<void> _play() async {
     paused = false;
     text = _clues[index];
-    final clue = index == 0 && before.isEmpty
-        ? 'Devinette, thème : $theme. $text'
-        : text;
-    final speech = await _speak('$before$clue');
+    final speech = await _speak(
+      index == 0 ? 'Devinette, thème : $theme. $text' : text,
+    );
     if (speech != _speech) return;
     _timer = Timer(thinking, skip);
     counting = true;

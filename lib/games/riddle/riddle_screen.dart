@@ -6,6 +6,7 @@ import '../../theme.dart';
 import '../../voice.dart';
 import '../../widgets/block.dart';
 import '../../widgets/buzzer.dart';
+import '../../widgets/heard_word.dart';
 import '../../widgets/paper_card.dart';
 import '../../widgets/table_page.dart';
 import '../../words/word_kind.dart';
@@ -18,36 +19,37 @@ import 'riddle_game.dart';
 /// Every clue is said aloud. The clues stay on the screen, between the two
 /// teams: the first team that finds buzzes and says its answer.
 class RiddleScreen extends StatefulWidget {
-  const RiddleScreen({super.key});
+  const RiddleScreen({super.key, this.game});
+
+  /// Injected by tests.
+  final RiddleGame? game;
 
   @override
   State<RiddleScreen> createState() => _RiddleScreenState();
 }
 
 class _RiddleScreenState extends State<RiddleScreen> {
-  late final RiddleGame _game = RiddleGame(
-    say: Voice.say,
-    silence: Voice.stop,
-    listen: Ears.listen,
-    played: PlayedCards.saved(riddleInfo.art.name),
-    freshRiddle: () => switch (WordStock.shared.take(WordKind.riddle)) {
-      final card? => card,
-      null => null,
-    },
-  );
+  late final RiddleGame _game =
+      widget.game ??
+      RiddleGame(
+        say: Voice.say,
+        silence: Voice.stop,
+        listen: Ears.listen,
+        stopListening: Ears.stop,
+        played: PlayedCards.saved(riddleInfo.art.name),
+        freshRiddle: () => switch (WordStock.shared.take(WordKind.riddle)) {
+          final card? => card,
+          null => null,
+        },
+      );
 
   int _scored = 0;
 
-  /// Points won, heard by the phone or given by the players.
   void _onGameChanged() {
     final scored = _game.scores.values.fold(0, (sum, score) => sum + score);
     if (scored > _scored) Sound.found.play();
     _scored = scored;
-    if (_game.wrongs > _wrongs) Sound.wrong.play();
-    _wrongs = _game.wrongs;
   }
-
-  int _wrongs = 0;
 
   /// The voice does not go on behind another app.
   late final AppLifecycleListener _lifecycle;
@@ -65,7 +67,8 @@ class _RiddleScreenState extends State<RiddleScreen> {
   void dispose() {
     Ears.stop();
     _lifecycle.dispose();
-    _game.dispose();
+    _game.removeListener(_onGameChanged);
+    if (widget.game == null) _game.dispose();
     super.dispose();
   }
 
@@ -203,8 +206,7 @@ class _RiddleScreenState extends State<RiddleScreen> {
   );
 }
 
-/// After a buzz: the phone listens, then the players judge what it did not
-/// get.
+/// After a buzz: the phone says what it heard, the players decide.
 class _Answer extends StatelessWidget {
   const _Answer({required this.game, required this.team, required this.scale});
 
@@ -229,9 +231,11 @@ class _Answer extends StatelessWidget {
       scale: s,
       onPressed: onPressed,
     );
+    final heard = game.heard;
     final Widget title;
-    final List<Widget> buttons;
-    if (game.listening) {
+    if (game.revealed) {
+      title = Text('C\'était : ${game.answer}', style: _style(s));
+    } else if (game.listening) {
       title = Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -240,50 +244,46 @@ class _Answer extends StatelessWidget {
           Text('${team.name} : votre réponse ?', style: _style(s)),
         ],
       );
-      buttons = [];
-    } else if (game.revealed) {
-      title = Text('C\'était : ${game.answer}', style: _style(s));
-      buttons = [
-        button('Mauvaise réponse', Icons.close_rounded, () {
-          Sound.wrong.play();
-          game.judge(right: false);
-        }, color: AppColors.alert),
-        SizedBox(width: 40 * s),
-        button(
-          'Bonne réponse',
-          Icons.check_rounded,
-          () => game.judge(right: true),
-          color: AppColors.paper,
-        ),
-      ];
+    } else if (heard != null) {
+      title = HeardWord(word: heard, isRight: game.isRight, scale: s);
     } else {
-      title = Text('Rien entendu', style: _style(s));
-      buttons = [
+      title = Text('Pas entendu', style: _style(s));
+    }
+    final isRight = game.isRight ?? false;
+    final buttons = [
+      if (!game.listening && !game.revealed && !isRight) ...[
         button('Répéter', Icons.mic_rounded, game.listenAgain),
         SizedBox(width: 16 * s),
-        button('Raté', Icons.close_rounded, () {
-          Sound.wrong.play();
-          game.miss();
-        }, color: AppColors.alert),
-        SizedBox(width: 40 * s),
+      ],
+      button('Raté', Icons.close_rounded, () {
+        Sound.wrong.play();
+        game.miss();
+      }, color: AppColors.alert),
+      SizedBox(width: 40 * s),
+      // Nobody at the table knows the answer: they see it before they judge.
+      if (game.revealed || isRight)
+        button(
+          'Trouvé',
+          Icons.check_rounded,
+          () => game.found(team),
+          color: AppColors.paper,
+        )
+      else
         button(
           'Voir la réponse',
           Icons.visibility_rounded,
           game.reveal,
           color: AppColors.paper,
         ),
-      ];
-    }
+    ];
     return FittedBox(
       fit: BoxFit.scaleDown,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Semantics(liveRegion: true, child: title),
-          if (buttons.isNotEmpty) ...[
-            SizedBox(height: 12 * s),
-            Row(mainAxisSize: MainAxisSize.min, children: buttons),
-          ],
+          SizedBox(height: 12 * s),
+          Row(mainAxisSize: MainAxisSize.min, children: buttons),
         ],
       ),
     );

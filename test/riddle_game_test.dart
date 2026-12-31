@@ -155,7 +155,7 @@ void main() {
     return riddle;
   }
 
-  testWidgets('a wrong answer says no and the game goes on by itself', (
+  testWidgets('a wrong answer costs nothing until the players say so', (
     tester,
   ) async {
     final riddle = hearing([
@@ -163,12 +163,38 @@ void main() {
     ])..start();
     await tester.pump();
     riddle.buzz(Team.red);
+    await tester.pump(const Duration(minutes: 1));
+    expect(riddle.buzzed, Team.red);
+    expect((riddle.heard, riddle.isRight), ('euh je sais pas', false));
+
+    riddle.miss();
     await tester.pump();
-    expect(riddle.buzzed, isNull);
-    expect(riddle.wrongs, 1);
+    expect((riddle.buzzed, riddle.heard), (null, null));
     expect(riddle.counting, isTrue);
     expect(riddle.scores[Team.red], 0);
-    expect(said.last, 'Non, pas « euh je sais pas ». ${riddle.text}');
+  });
+
+  testWidgets('the players decide while the phone listens', (tester) async {
+    for (final decide in [
+      (RiddleGame riddle) => riddle.miss(),
+      (RiddleGame riddle) => riddle.reveal(),
+    ]) {
+      final late = Completer<List<String>?>();
+      var stops = 0;
+      final riddle = RiddleGame(
+        say: (_) async => true,
+        silence: () {},
+        listen: () => late.future,
+        stopListening: () => stops++,
+      )..start();
+      addTearDown(riddle.dispose);
+      riddle.buzz(Team.blue);
+      decide(riddle);
+      expect((riddle.listening, stops), (false, 1));
+      late.complete(['trop tard']);
+      await tester.pump();
+      expect(riddle.heard, isNull);
+    }
   });
 
   testWidgets('a team that answered wrong waits for the other one', (
@@ -182,19 +208,22 @@ void main() {
     await tester.pump();
     riddle.buzz(Team.red);
     await tester.pump();
+    riddle.miss();
     expect(riddle.canBuzz(Team.red), isFalse);
     riddle.buzz(Team.red);
     expect(riddle.buzzed, isNull);
     // The other way round too.
     riddle.buzz(Team.blue);
     await tester.pump();
+    riddle.miss();
     expect(
       (riddle.canBuzz(Team.red), riddle.canBuzz(Team.blue)),
       (true, false),
     );
     riddle.buzz(Team.red);
     await tester.pump();
-    expect(riddle.wrongs, 3);
+    riddle.miss();
+    expect(riddle.canBuzz(Team.red), isFalse);
     // A new riddle frees both teams.
     riddle.start();
     expect(riddle.canBuzz(Team.red), isTrue);
@@ -220,17 +249,19 @@ void main() {
     expect(said.last, said.first);
   });
 
-  testWidgets('the phone gives the points when it hears the answer', (
-    tester,
-  ) async {
+  testWidgets('the phone knows the answer among what it heard', (tester) async {
     final heard = <List<String>?>[];
     final riddle = hearing(heard)..start();
     await tester.pump();
-    heard.add(['je crois que c\'est ${riddle.answer.toUpperCase()}']);
+    final sentence = 'je crois que c\'est ${riddle.answer.toUpperCase()}';
+    heard.add(['oh', sentence]);
     riddle.buzz(Team.blue);
     await tester.pump();
+    expect((riddle.heard, riddle.isRight), (sentence, true));
+    riddle.found(Team.blue);
     expect(riddle.over, isTrue);
     expect(riddle.scores[Team.blue], 3);
+    await tester.pump();
   });
 
   testWidgets('the players judge what the phone did not get', (tester) async {
@@ -239,14 +270,14 @@ void main() {
     riddle.buzz(Team.blue);
     await tester.pump();
     riddle.reveal();
-    riddle.judge(right: true);
+    riddle.found(Team.blue);
     expect(riddle.scores[Team.blue], 3);
 
     riddle.start();
     riddle.buzz(Team.red);
     await tester.pump();
     riddle.reveal();
-    riddle.judge(right: false);
+    riddle.miss();
     expect(riddle.over, isTrue);
     expect(riddle.scores[Team.red], 0);
     await tester.pump();

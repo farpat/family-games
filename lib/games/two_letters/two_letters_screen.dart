@@ -9,6 +9,7 @@ import '../../theme.dart';
 import '../../words/groq_theme_judge.dart';
 import '../../widgets/block.dart';
 import '../../widgets/game_card.dart';
+import '../../widgets/heard_word.dart';
 import '../../widgets/menu_button.dart';
 import '../../widgets/buzzer_panel.dart';
 import '../team.dart';
@@ -516,65 +517,10 @@ class _Verdict extends StatelessWidget {
             child: Text('Pas entendu', style: appText(40 * s, weight: 800)),
           )
         else if (heard != null)
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text('« $heard »', style: appText(48 * s, weight: 800)),
-              SizedBox(width: 16 * s),
-              // Nothing when the phone does not know: the players judge.
-              SizedBox.square(
-                dimension: 48 * s,
-                child: switch (game.isRight) {
-                  null => null,
-                  true => _Badge(
-                    icon: Icons.check_rounded,
-                    label: 'Mot juste',
-                    color: AppColors.ink,
-                    scale: s,
-                  ),
-                  false => _Badge(
-                    icon: Icons.close_rounded,
-                    label: 'Mot faux',
-                    color: AppColors.alert,
-                    scale: s,
-                  ),
-                },
-              ),
-            ],
-          ),
+          HeardWord(word: heard, isRight: game.isRight, scale: s),
         SizedBox(height: 20 * s),
         buttons,
       ],
-    );
-  }
-}
-
-/// What the phone thinks of the word. On a paper disc: red cannot be seen on
-/// the colors of the teams.
-class _Badge extends StatelessWidget {
-  const _Badge({
-    required this.icon,
-    required this.label,
-    required this.color,
-    required this.scale,
-  });
-
-  final IconData icon;
-  final String label;
-  final Color color;
-  final double scale;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      liveRegion: true,
-      child: DecoratedBox(
-        decoration: const BoxDecoration(
-          color: AppColors.paper,
-          shape: BoxShape.circle,
-        ),
-        child: Icon(icon, size: 40 * scale, color: color, semanticLabel: label),
-      ),
     );
   }
 }

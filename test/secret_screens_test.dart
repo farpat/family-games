@@ -171,9 +171,9 @@ void main() {
       await tap(find.text('Indice suivant'));
       expect(find.text('Indice 2 sur 3 : 2 points'), findsOneWidget);
       await tap(find.text('BUZZ').last);
-      expect(find.text('Rien entendu'), findsOneWidget);
+      expect(find.text('Pas entendu'), findsOneWidget);
       await tap(find.text('Voir la réponse'));
-      await tap(find.text('Bonne réponse'));
+      await tap(find.text('Trouvé'));
       expect(said.last, startsWith('Bravo, équipe rouge'));
       expect(find.text('2'), findsOneWidget);
       await tap(find.text('Devinette suivante'));
