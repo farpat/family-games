@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../player_names.dart';
 import '../../sounds.dart';
 import '../../theme.dart';
 import '../../widgets/block.dart';
@@ -31,13 +32,19 @@ class _ImpostorScreenState extends State<ImpostorScreen> {
   ImpostorGame? _game;
   bool _peeking = false;
 
+  /// Kept when the players change, even with no name typed.
+  late List<String> _typedNames = PlayerNames.shared.load();
+
   /// Kept when the players change, null for the advised number.
   int? _chosenTours;
 
-  void _start(List<String> names, int tours, int? chosenTours) => setState(() {
+  void _start(List<String> typed, int tours, int? chosenTours) => setState(() {
+    _typedNames = typed;
     _chosenTours = chosenTours;
+    // With no name, the next evening starts with the usual players.
+    PlayerNames.shared.save(typed.every((name) => name.isEmpty) ? [] : typed);
     _game = ImpostorGame(
-      names: names,
+      names: cleanNames(typed),
       tours: tours,
       random: widget.random,
       played: PlayedCards.saved(impostorInfo.art.name),
@@ -66,7 +73,11 @@ class _ImpostorScreenState extends State<ImpostorScreen> {
   Widget build(BuildContext context) {
     final game = _game;
     if (game == null) {
-      return PlayersPage(tours: _chosenTours, onStart: _start);
+      return PlayersPage(
+        names: _typedNames,
+        tours: _chosenTours,
+        onStart: _start,
+      );
     }
     final s = scaleOf(context, designHeight: 600);
     Widget cardOf(int player, double scale) => _card(game, player, scale);

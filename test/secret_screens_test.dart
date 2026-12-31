@@ -181,6 +181,31 @@ void main() {
     });
   }
 
+  for (final (name, players) in [('', 4), ('Léa', 5)]) {
+    testWidgets('the next game has $players players after « $name »', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      listenTv(tester);
+      await open(tester, "L'imposteur");
+      expect(find.byType(TextField), findsNWidgets(4));
+      await tester.enterText(find.byType(TextField).first, name);
+      await tester.pump();
+      expect(
+        find.byTooltip('Retirer ce joueur'),
+        name.isEmpty ? findsNothing : findsOneWidget,
+      );
+      await press(tester, '+');
+      await press(tester, 'Distribuer les cartes');
+
+      await tester.pumpWidget(const SizedBox());
+      await open(tester, "L'imposteur");
+      expect(find.byType(TextField), findsNWidgets(players));
+    });
+  }
+
   testWidgets('the players page works with the keyboard open', (tester) async {
     tester.view.physicalSize = const Size(844, 390);
     tester.view.devicePixelRatio = 1;

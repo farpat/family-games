@@ -1,6 +1,7 @@
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 
-import '../../player_names.dart';
 import '../../theme.dart';
 import '../../widgets/block.dart';
 import '../../widgets/table_page.dart';
@@ -10,12 +11,21 @@ import 'impostor_game.dart';
 /// How many play and in how many tours, then who, in the order of the table:
 /// the phone goes round in this order.
 class PlayersPage extends StatefulWidget {
-  const PlayersPage({super.key, this.tours, required this.onStart});
+  const PlayersPage({
+    super.key,
+    required this.names,
+    this.tours,
+    required this.onStart,
+  });
+
+  /// As the players typed them last time, empty before the first game.
+  final List<String> names;
 
   /// The tours of the last game, when the players chose them.
   final int? tours;
 
-  /// [chosenTours] is null when the players kept the advised number.
+  /// The names come as typed, some empty. [chosenTours] is null when the
+  /// players kept the advised number.
   final void Function(List<String> names, int tours, int? chosenTours) onStart;
 
   @override
@@ -35,12 +45,9 @@ class _PlayersPageState extends State<PlayersPage> {
       ? _chosenTours!
       : ImpostorGame.toursFor(_fields.length);
 
-  List<String> _firstNames() {
-    final saved = PlayerNames.shared.load();
-    return saved.isEmpty
-        ? List.filled(ImpostorGame.usualPlayers, '')
-        : List.of(saved);
-  }
+  List<String> _firstNames() => widget.names.isEmpty
+      ? List.filled(ImpostorGame.usualPlayers, '')
+      : widget.names;
 
   void _add() => setState(() => _fields.add(TextEditingController()));
 
@@ -61,8 +68,7 @@ class _PlayersPageState extends State<PlayersPage> {
   void _start() {
     FocusManager.instance.primaryFocus?.unfocus();
     final typed = [for (final field in _fields) field.text.trim()];
-    PlayerNames.shared.save(typed);
-    widget.onStart(cleanNames(typed), _tours, _chosenTours);
+    widget.onStart(typed, _tours, _chosenTours);
   }
 
   @override
@@ -75,7 +81,10 @@ class _PlayersPageState extends State<PlayersPage> {
 
   @override
   Widget build(BuildContext context) {
-    final s = scaleOf(context, designHeight: 600);
+    final screen = MediaQuery.sizeOf(context);
+    final buttonScale = scaleOf(context, designHeight: 600);
+    // A tablet is taller than a phone: bigger there, still three in a row.
+    final s = buttonScale * min(screen.height / (600 * buttonScale), 1.2);
     return TablePage(
       info: impostorInfo,
       asksToLeave: false,
@@ -86,7 +95,7 @@ class _PlayersPageState extends State<PlayersPage> {
         icon: Icons.play_arrow_rounded,
         color: impostorInfo.color,
         fontSize: 26,
-        scale: s,
+        scale: buttonScale,
         onPressed: _start,
       ),
       child: SingleChildScrollView(
@@ -108,24 +117,30 @@ class _PlayersPageState extends State<PlayersPage> {
               style: appText(24 * s, weight: 600, color: AppColors.muted),
             ),
             SizedBox(height: 16 * s),
-            Wrap(
-              alignment: WrapAlignment.center,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 18 * s,
-              runSpacing: 16 * s,
-              children: [
-                for (final (index, field) in _fields.indexed)
-                  _NameField(
-                    key: ObjectKey(field),
-                    controller: field,
-                    number: index + 1,
-                    scale: s,
-                    last: index == _fields.length - 1,
-                    onRemove: _fields.length > ImpostorGame.fewestPlayers
-                        ? () => _remove(field)
-                        : null,
-                  ),
-              ],
+            ConstrainedBox(
+              // Four players: two and two, not three and one.
+              constraints: BoxConstraints(
+                maxWidth: _fields.length == 4 ? 700 * s : double.infinity,
+              ),
+              child: Wrap(
+                alignment: WrapAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 18 * s,
+                runSpacing: 16 * s,
+                children: [
+                  for (final (index, field) in _fields.indexed)
+                    _NameField(
+                      key: ObjectKey(field),
+                      controller: field,
+                      number: index + 1,
+                      scale: s,
+                      last: index == _fields.length - 1,
+                      onRemove: _fields.length > ImpostorGame.fewestPlayers
+                          ? () => _remove(field)
+                          : null,
+                    ),
+                ],
+              ),
             ),
             SizedBox(height: 12 * s),
           ],
@@ -310,13 +325,21 @@ class _NameField extends StatelessWidget {
               ),
             ),
             if (onRemove case final onRemove?)
-              IconButton(
-                tooltip: 'Retirer ce joueur',
-                onPressed: onRemove,
-                icon: Icon(
-                  Icons.close_rounded,
-                  size: 30 * s,
-                  color: AppColors.inkMuted,
+              // An empty field goes with the minus button.
+              ListenableBuilder(
+                listenable: controller,
+                builder: (context, cross) => Visibility(
+                  visible: controller.text.trim().isNotEmpty,
+                  child: cross!,
+                ),
+                child: IconButton(
+                  tooltip: 'Retirer ce joueur',
+                  onPressed: onRemove,
+                  icon: Icon(
+                    Icons.close_rounded,
+                    size: 30 * s,
+                    color: AppColors.inkMuted,
+                  ),
                 ),
               ),
           ],
