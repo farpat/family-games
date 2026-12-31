@@ -221,6 +221,7 @@ class MenuScreen extends StatelessWidget {
                               child: Padding(
                                 padding: EdgeInsets.symmetric(vertical: 12 * s),
                                 child: Column(
+                                  spacing: 26 * s,
                                   children: [
                                     for (var row = 0; row < rows; row++)
                                       Row(
@@ -253,9 +254,9 @@ class MenuScreen extends StatelessWidget {
   /// A card laid by hand on the table: never quite straight nor in line.
   Widget _laid(int index, Widget card, double s) => Padding(
     padding: EdgeInsets.fromLTRB(
-      8 * s,
+      18 * s,
       index.isOdd ? 10 * s : 0,
-      8 * s,
+      18 * s,
       index.isOdd ? 0 : 10 * s,
     ),
     child: Transform.rotate(
