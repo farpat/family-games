@@ -82,7 +82,7 @@ class _PlayersPageState extends State<PlayersPage> {
             Text('Qui joue ?', style: appText(48 * s, weight: 800)),
             SizedBox(height: 4 * s),
             Text(
-              'Dans l\'ordre de la table, le téléphone passera de main en main.',
+              'Écrivez les prénoms, dans l\'ordre de la table.',
               textAlign: TextAlign.center,
               style: appText(24 * s, weight: 600, color: AppColors.muted),
             ),
@@ -97,23 +97,28 @@ class _PlayersPageState extends State<PlayersPage> {
                   _NameField(
                     key: ObjectKey(field),
                     controller: field,
-                    hint: 'Joueur ${index + 1}',
+                    number: index + 1,
+                    color: widget.info.color,
                     scale: s,
                     last: index == _fields.length - 1,
                     onRemove: _fields.length > widget.fewest
                         ? () => _remove(field)
                         : null,
                   ),
-                if (_fields.length < PlayersPage.most)
-                  BlockButton(
-                    label: 'Ajouter',
-                    icon: Icons.person_add_rounded,
-                    fontSize: 26,
-                    scale: s,
-                    onPressed: _add,
-                  ),
               ],
             ),
+            if (_fields.length < PlayersPage.most) ...[
+              SizedBox(height: 28 * s),
+              BlockButton(
+                label: 'Ajouter un joueur',
+                icon: Icons.person_add_rounded,
+                fontSize: 26,
+                scale: s,
+                onPressed: _add,
+              ),
+            ],
+            // Room for the thickness of the button.
+            SizedBox(height: 12 * s),
           ],
         ),
       ),
@@ -125,14 +130,18 @@ class _NameField extends StatelessWidget {
   const _NameField({
     super.key,
     required this.controller,
-    required this.hint,
+    required this.number,
+    required this.color,
     required this.scale,
     required this.last,
     required this.onRemove,
   });
 
   final TextEditingController controller;
-  final String hint;
+
+  /// The place of the player around the table, from 1.
+  final int number;
+  final Color color;
   final double scale;
   final bool last;
 
@@ -150,7 +159,22 @@ class _NameField extends StatelessWidget {
         height: 72 * s < 48 ? 48 : 72 * s,
         child: Row(
           children: [
-            SizedBox(width: 22 * s),
+            SizedBox(width: 12 * s),
+            CircleAvatar(
+              radius: 23 * s,
+              backgroundColor: color,
+              child: Text(
+                '$number',
+                semanticsLabel: 'Joueur $number',
+                style: appText(
+                  26 * s,
+                  weight: 800,
+                  color: AppColors.ink,
+                  height: 1,
+                ),
+              ),
+            ),
+            SizedBox(width: 14 * s),
             Expanded(
               child: TextField(
                 controller: controller,
@@ -164,7 +188,7 @@ class _NameField extends StatelessWidget {
                 decoration: InputDecoration(
                   border: InputBorder.none,
                   counterText: '',
-                  hintText: hint,
+                  hintText: 'Prénom',
                   hintStyle: appText(
                     28 * s,
                     weight: 600,
